@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anto.carnet.*
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,6 +134,19 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                 }
                 Btn("Copier mes données", C.bg, C.ink, border = androidx.compose.foundation.BorderStroke(1.dp, C.line)) {
                     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Carnet", Store.state.toJson())); toast("Copié")
+                }
+            }
+            Lbl("Version")
+            var check by remember { mutableStateOf("") }
+            val scope = rememberCoroutineScope()
+            T("Carnet 1.0.${Updater.current(ctx)}" + if (check.isNotEmpty()) " · $check" else "", 15.sp)
+            Spacer(Modifier.height(8.dp))
+            Btn("Vérifier les mises à jour", C.bg, C.ink, border = androidx.compose.foundation.BorderStroke(1.dp, C.line)) {
+                check = "vérification…"
+                scope.launch {
+                    val l = Updater.latest()
+                    check = when { l == null -> "impossible de vérifier"; l > Updater.current(ctx) -> "nouvelle version 1.0.$l"; else -> "à jour" }
+                    if (l != null && l > Updater.current(ctx)) Updater.download(ctx)
                 }
             }
             Lbl("Données")

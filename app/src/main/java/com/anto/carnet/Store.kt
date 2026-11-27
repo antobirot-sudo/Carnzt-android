@@ -30,9 +30,10 @@ object Store {
         if (loaded) return
         app = context.applicationContext
         val f = file(app)
-        state = (if (f.exists()) parseState(f.readText()) else null) ?: seedState()
+        val raw = (if (f.exists()) parseState(f.readText()) else null) ?: seedState()
+        state = raw.withCats()
         loaded = true
-        if (!f.exists()) write()
+        if (!f.exists() || raw !== state) write()
     }
 
     private fun write() {
@@ -79,7 +80,7 @@ object Store {
     /* ---------- données ---------- */
     fun import(json: String): Boolean {
         val s = parseState(json) ?: return false
-        update { s }
+        update { s.withCats() }
         return true
     }
     fun reset() = update { seedState() }

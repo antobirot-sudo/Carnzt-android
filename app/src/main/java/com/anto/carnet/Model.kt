@@ -96,24 +96,45 @@ fun parseState(json: String): AppState? = try {
     AppState(o.optLong("at", 0L), folders, tasks, notes, fo)
 } catch (e: Exception) { null }
 
+/* ---------------- catégories ---------------- */
+
+val CATS = listOf(Folder("École", "#7c5cff"), Folder("Business", "#2f80ff"), Folder("Perso", "#ff4d8d"), Folder("Sport", "#22c55e"), Folder("Course", "#ff9f0a"))
+
+fun mapCat(f: String): String {
+    if (CATS.any { it.n == f }) return f
+    val n = norm(f)
+    val school = listOf("physique", "chimi", "math", "histoire", "geo", "francais", "anglais", "espagnol", "svt", "ses", "philo", "ecole", "lycee", "bac", "cours")
+    return when {
+        n.startsWith("course") || n.contains("running") || n == "run" -> "Course"
+        school.any { n.contains(it) } -> "École"
+        listOf("webario", "business", "client", "prospect", "ecom", "vinted", "boulot", "travail").any { n.contains(it) } -> "Business"
+        listOf("sport", "muscu", "gym", "foot", "fitness").any { n.contains(it) } -> "Sport"
+        else -> "Perso"
+    }
+}
+
+fun AppState.withCats(): AppState =
+    if (folders.map { it.n } == CATS.map { it.n }) this
+    else copy(folders = CATS, tasks = tasks.map { it.copy(f = mapCat(it.f)) }, notes = notes.map { it.copy(f = mapCat(it.f)) })
+
 /* ---------------- exemples ---------------- */
 
 fun seedState(): AppState {
     val t0 = LocalDate.now(); val now = System.currentTimeMillis()
     return AppState(
         at = 0L,
-        folders = listOf(Folder("Physique-chimie", "#7c5cff"), Folder("Maths", "#2f80ff"), Folder("Histoire", "#ff9f0a"), Folder("Webario", "#22c55e"), Folder("Perso", "#ff4d8d")),
+        folders = CATS,
         tasks = listOf(
-            Task(t = "Refaire l’exo 17", f = "Physique-chimie", due = t0.toString(), time = "17:30", p = 3),
-            Task(t = "Relire le cours de vecteurs", f = "Maths", due = t0.toString(), time = "19:00"),
-            Task(t = "Fiche Révolution française", f = "Histoire", due = t0.plusDays(1).toString(), time = "18:00"),
-            Task(t = "Préparer la tournée de prospection", f = "Webario", due = t0.plusDays(2).toString(), p = 1),
+            Task(t = "Refaire l’exo 17", f = "École", due = t0.toString(), time = "17:30", p = 3),
+            Task(t = "Relire le cours de vecteurs", f = "École", due = t0.toString(), time = "19:00"),
+            Task(t = "Fiche Révolution française", f = "École", due = t0.plusDays(1).toString(), time = "18:00"),
+            Task(t = "Préparer la tournée de prospection", f = "Business", due = t0.plusDays(2).toString(), p = 1),
         ),
         notes = listOf(
-            Note(t = "Corps purs et mélanges", f = "Physique-chimie", u = now - 7_200_000, pin = true, tags = listOf("révision"),
+            Note(t = "Corps purs et mélanges", f = "École", u = now - 7_200_000, pin = true, tags = listOf("révision"),
                 x = "## Définitions\nCorps pur : une seule espèce chimique\nMélange : plusieurs espèces chimiques\n## Formules\n= ρ = m / V\n! Toujours calculer le total avant les pourcentages"),
-            Note(t = "Vecteurs", f = "Maths", u = now - 90_000_000, tags = listOf("cours"), x = "## À retenir\nVecteurs égaux : même direction, même sens, même longueur"),
-            Note(t = "Idées de prospection", f = "Webario", u = now - 180_000_000, x = "- restaurants du quartier sans site\n- coachs sur Instagram"),
+            Note(t = "Vecteurs", f = "École", u = now - 90_000_000, tags = listOf("cours"), x = "## À retenir\nVecteurs égaux : même direction, même sens, même longueur"),
+            Note(t = "Idées de prospection", f = "Business", u = now - 180_000_000, x = "- restaurants du quartier sans site\n- coachs sur Instagram"),
         ),
     )
 }

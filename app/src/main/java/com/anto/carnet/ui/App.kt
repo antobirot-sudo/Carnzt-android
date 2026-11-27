@@ -60,6 +60,9 @@ fun CarnetApp() {
     var settings by remember { mutableStateOf(false) }
     var folderFilter by rememberSaveable { mutableStateOf("") }
     val evs = rememberEvents()
+    val ctx = LocalContext.current
+    var newVersion by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(Unit) { val l = Updater.latest(); if (l != null && l > Updater.current(ctx)) newVersion = l }
 
     fun newNote() { val n = Note(f = folderFilter.ifBlank { Store.state.folders.firstOrNull()?.n ?: "Perso" }); Store.upsertNote(n); editId = n.id }
     fun openTask(t: Task?) { sheetTask = t; sheetOpen = true }
@@ -80,6 +83,13 @@ fun CarnetApp() {
         AnimatedVisibility(editId != null, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
             val id = editId
             if (id != null) EditorScreen(id, onClose = { editId = null })
+        }
+        AnimatedVisibility(newVersion != null && editId == null, Modifier.align(Alignment.TopCenter), enter = slideInVertically { -it } + fadeIn(), exit = fadeOut()) {
+            Row(Modifier.statusBarsPadding().padding(12.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(C.ink).tap { Updater.download(ctx) }.padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                T("Nouvelle version disponible", 14.sp, C.cream, FontWeight(600), maxLines = 1)
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.clip(CircleShape).background(C.gold).padding(horizontal = 14.dp, vertical = 8.dp)) { T("Mettre à jour", 13.sp, C.ink, FontWeight(700), maxLines = 1) }
+            }
         }
         if (sheetOpen) TaskSheet(sheetTask, folderFilter, onDismiss = { sheetOpen = false })
         if (settings) SettingsSheet(onDismiss = { settings = false })
