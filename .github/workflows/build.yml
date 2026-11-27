@@ -33,16 +33,20 @@ jobs:
           ls -la app/src/main/res/font
 
       - name: Compiler
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleDebug :dynamic:assembleDebug --no-daemon --stacktrace
 
       - name: Préparer l'APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk carnet.apk
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk carnet.apk
+          cp dynamic/build/outputs/apk/debug/dynamic-debug.apk dynamic.apk
 
       - name: Publier la version
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Carnet 1.0.${{ github.run_number }}
-          body: "Télécharge **carnet.apk** ci-dessous et installe-le sur ton téléphone."
-          files: carnet.apk
+          body: "**carnet.apk** : l’appli de notes · **dynamic.apk** : l’île Dynamic. Télécharge et installe sur ton téléphone."
+          files: |
+            carnet.apk
+            dynamic.apk
           make_latest: true
