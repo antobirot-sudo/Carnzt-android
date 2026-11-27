@@ -6,6 +6,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -24,6 +28,7 @@ object Store {
     var streak by mutableIntStateOf(0)
     var lastDay by mutableLongStateOf(-1L)
     private var file: File? = null
+    private var app: Context? = null
 
     fun today(): Long = LocalDate.now().toEpochDay()
     fun shownStreak(): Int = if (lastDay >= today() - 1) streak else 0
@@ -32,7 +37,7 @@ object Store {
     fun deck(id: String) = decks.firstOrNull { it.id == id }
 
     fun load(c: Context) {
-        val f = File(c.filesDir, "fiches.json"); file = f
+        val f = File(c.filesDir, "fiches.json"); file = f; app = c.applicationContext
         if (!f.exists()) { seed(); save(); return }
         runCatching {
             val o = JSONObject(f.readText())
@@ -49,6 +54,7 @@ object Store {
             .put("cards", JSONArray().apply { cards.forEach { put(JSONObject().put("id", it.id).put("deck", it.deck).put("q", it.q).put("a", it.a).put("box", it.box).put("due", it.due)) } })
             .put("streak", streak).put("lastDay", lastDay)
         runCatching { f.writeText(o.toString()) }
+        app?.let { ctx -> CoroutineScope(Dispatchers.Default).launch { runCatching { FichesWidget().updateAll(ctx) } } }
     }
 
     private fun seed() {

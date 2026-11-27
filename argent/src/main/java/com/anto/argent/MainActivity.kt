@@ -21,6 +21,10 @@ import android.webkit.WebViewClient
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.net.HttpURLConnection
@@ -30,6 +34,8 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var insetJs = ""
+    private var pendingAdd = false
+    private var loaded = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +69,8 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (insetJs.isNotEmpty()) view.evaluateJavascript(insetJs, null)
+                loaded = true
+                if (pendingAdd) { pendingAdd = false; view.postDelayed({ view.evaluateJavascript("window.openAdd&&openAdd()", null) }, 450) }
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
@@ -71,6 +79,10 @@ class MainActivity : Activity() {
                 return true
             }
         }
+        web.setOnLongClickListener { true }
+        web.isLongClickable = false
+        web.isHapticFeedbackEnabled = false
+        pendingAdd = intent?.getBooleanExtra("add", false) == true
         setContentView(web)
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, ins ->
@@ -101,6 +113,13 @@ class MainActivity : Activity() {
                 @Suppress("DEPRECATION")
                 super.onBackPressed()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra("add", false)) {
+            if (loaded) web.postDelayed({ web.evaluateJavascript("window.openAdd&&openAdd()", null) }, 250) else pendingAdd = true
         }
     }
 
@@ -151,6 +170,12 @@ class MainActivity : Activity() {
                 val v = vibrator()
                 v.vibrate(VibrationEffect.createOneShot(ms.coerceIn(1, 80).toLong(), if (ms <= 8) 60 else 140))
             }
+        }
+
+        @JavascriptInterface
+        fun widget(json: String) {
+            getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putString("data", json).apply()
+            CoroutineScope(Dispatchers.Default).launch { runCatching { ArgentWidget().updateAll(this@MainActivity) } }
         }
 
         @JavascriptInterface

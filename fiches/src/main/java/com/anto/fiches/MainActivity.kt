@@ -41,13 +41,21 @@ import java.io.File
 sealed class Scr { data object Home : Scr(); data class Deck(val id: String) : Scr(); data class Review(val deck: String?) : Scr() }
 enum class Dlg { None, NewDeck, AddCard, Paste, Photo, Settings }
 
+object Launch { var review by mutableIntStateOf(0) }
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Store.load(this)
         Reminder.schedule(this)
+        if (intent?.getBooleanExtra("review", false) == true) Launch.review++
         setContent { MaterialTheme(colorScheme = lightColorScheme(primary = K.blue)) { App() } }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra("review", false)) Launch.review++
     }
 }
 
@@ -60,6 +68,7 @@ fun App() {
     var pastePrefill by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(Launch.review) { if (Launch.review > 0 && Store.due().isNotEmpty()) scr = Scr.Review(null) }
 
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) }
