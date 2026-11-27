@@ -1,0 +1,51 @@
+package com.anto.carnet
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.provider.CalendarContract
+import androidx.core.content.ContextCompat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+data class Ev(val title: String, val start: LocalDateTime, val end: LocalDateTime, val allDay: Boolean)
+
+object Agenda {
+    fun granted(c: Context) = ContextCompat.checkSelfPermission(c, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+
+    /** Événements à venir sur 7 jours, triés. */
+    fun upcoming(c: Context, days: Long = 7): List<Ev> {
+        if (!granted(c)) return emptyList()
+        val now = System.currentTimeMillis()
+        val startMs = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val endMs = now + days * 86_400_000L
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            android.content.ContentUris.appendId(it, startMs); android.content.ContentUris.appendId(it, endMs)
+        }.build()
+        val proj = arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.STATUS)
+        val out = mutableListOf<Ev>()
+        try {
+            c.contentResolver.query(uri, proj, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { cur ->
+                while (cur.moveToNext()) {
+                    if (cur.getInt(4) == CalendarContract.Instances.STATUS_CANCELED) continue
+                    val all = cur.getInt(3) == 1
+                    val zone = if (all) ZoneOffset.UTC else ZoneId.systemDefault()
+                    val st = LocalDateTime.ofInstant(Instant.ofEpochMilli(cur.getLong(1)), zone)
+                    val en = LocalDateTime.ofInstant(Instant.ofEpochMilli(cur.getLong(2)), zone)
+                    if (en.isBefore(LocalDateTime.now())) continue
+                    out += Ev(cur.getString(0) ?: "Sans titre", st, en, all)
+                }
+            }
+        } catch (_: Exception) {}
+        return out.sortedBy { it.start }
+    }
+
+    fun whenLabel(e: Ev): String {
+        val d = e.start.toLocalDate()
+        val day = when (d) { LocalDate.now() -> "Aujourd’hui"; LocalDate.now().plusDays(1) -> "Demain"; else -> cap1("${weekdayShort(d)} ${d.dayOfMonth}") }
+        return if (e.allDay) day else if (d == LocalDate.now()) hm(e.start.toLocalTime()) else "$day ${hm(e.start.toLocalTime())}"
+    }
+}

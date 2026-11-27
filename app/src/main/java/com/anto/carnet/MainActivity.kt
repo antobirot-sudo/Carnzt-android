@@ -1,0 +1,76 @@
+package com.anto.carnet
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.anto.carnet.ui.CarnetApp
+import com.anto.carnet.ui.Standby
+import com.anto.carnet.ui.Ui
+
+class MainActivity : ComponentActivity() {
+    private val notif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val calendar = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        Ui.calendarGranted = ok
+        Store.refreshWidgets()
+        askNotifications()
+    }
+
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notif.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        Store.ensure(this)
+        Ui.calendarGranted = Agenda.granted(this)
+        Ui.requestCalendar = { calendar.launch(Manifest.permission.READ_CALENDAR) }
+        if (savedInstanceState == null) {
+            if (!Ui.calendarGranted) calendar.launch(Manifest.permission.READ_CALENDAR) else askNotifications()
+        }
+        setContent {
+            val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            LaunchedEffect(land) { standbyWindow(land) }
+            if (land) Standby() else CarnetApp()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Ui.calendarGranted = Agenda.granted(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Store.refreshWidgets()
+    }
+
+    private fun standbyWindow(on: Boolean) {
+        val c = WindowCompat.getInsetsController(window, window.decorView)
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            c.show(WindowInsetsCompat.Type.systemBars())
+            c.isAppearanceLightStatusBars = true
+            c.isAppearanceLightNavigationBars = true
+        }
+    }
+}

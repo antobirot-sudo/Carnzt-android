@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Carnet</string>
+    <string name="widget_medium_desc">Ta prochaine tâche, ton agenda et ta journée</string>
+    <string name="widget_small_desc">Ta prochaine tâche</string>
+</resources>

@@ -1,0 +1,144 @@
+package com.anto.carnet.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.anto.carnet.*
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
+    val s = Store.state
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var title by remember { mutableStateOf(task?.t ?: "") }
+    var folder by remember { mutableStateOf(task?.f ?: defaultFolder.ifBlank { s.folders.firstOrNull()?.n ?: "" }) }
+    var due by remember { mutableStateOf(task?.due ?: today()) }
+    var time by remember { mutableStateOf(task?.time ?: "") }
+    var prio by remember { mutableIntStateOf(task?.p ?: 2) }
+    val parsed = remember(title) { parseTask(title, s.folders) }
+    val timeOk = time.isBlank() || Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(time)
+
+    fun save() {
+        val p = parsed
+        if (p.t.isBlank() || !timeOk) return
+        val t = (task ?: Task(t = "", f = "")).copy(t = p.t, f = p.f ?: folder, due = p.due ?: due, time = p.time ?: time.let { if (it.length == 4) "0$it" else it }, p = p.p ?: prio)
+        Store.upsertTask(t); onDismiss()
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = C.sheet) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding().imePadding()) {
+            T(if (task == null) "Nouvelle tâche" else "Modifier la tâche", 22.sp, serif = true, weight = FontWeight(500))
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft).padding(14.dp)) {
+                Field(title, { title = it }, "Ex : exo 18 demain 17h ! #maths", Modifier.fillMaxWidth(), onDone = { save() })
+            }
+            if (parsed.hits.isNotEmpty()) T(parsed.hits.joinToString("  ·  "), 12.sp, C.acc, FontWeight(700), modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+            Lbl("Dossier")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                s.folders.forEach { f -> Chip(f.n, folder == f.n, hex(f.c)) { folder = f.n } }
+            }
+            Lbl("Quand")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Chip("Aujourd’hui", due == today()) { due = today() }
+                Chip("Demain", due == tomorrow()) { due = tomorrow() }
+                Chip("Après-demain", due == java.time.LocalDate.now().plusDays(2).toString()) { due = java.time.LocalDate.now().plusDays(2).toString() }
+                Chip("Sans date", due.isBlank()) { due = "" }
+            }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Lbl("Heure")
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft).border(1.dp, if (timeOk) Color.Transparent else C.acc, RoundedCornerShape(14.dp)).padding(14.dp)) {
+                        Field(time, { time = it.filter { c -> c.isDigit() || c == ':' }.take(5) }, "17:30", Modifier.fillMaxWidth(), onDone = { save() })
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1.5f)) {
+                    Lbl("Priorité")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Chip("Basse", prio == 1) { prio = 1 }; Chip("Normale", prio == 2) { prio = 2 }; Chip("Haute", prio == 3) { prio = 3 }
+                    }
+                }
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (task != null) {
+                    Box(Modifier.size(50.dp).clip(CircleShape).background(C.bg).border(1.dp, C.line, CircleShape).tap { Store.deleteTask(task.id); onDismiss() }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Delete, "Supprimer", tint = C.acc)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                }
+                Btn(if (task == null) "Ajouter" else "Enregistrer", C.acc, Color.White, Modifier.weight(1f).height(50.dp)) { save() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Lbl(t: String) = Kicker(t, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp, start = 2.dp))
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsSheet(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var paste by remember { mutableStateOf("") }
+    var confirmReset by remember { mutableStateOf(false) }
+    fun toast(m: String) = Toast.makeText(ctx, m, Toast.LENGTH_SHORT).show()
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = C.sheet) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp).verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()) {
+            T("Réglages", 22.sp, serif = true, weight = FontWeight(500))
+            Lbl("Mode veille")
+            T("Tourne le téléphone à l’horizontale : l’horloge s’affiche en plein écran. Maintiens le petit rond en haut à droite pour voir ta prochaine tâche et ton agenda.", 14.sp, C.muted, lineHeight = 20.sp)
+            Lbl("Agenda")
+            if (Ui.calendarGranted) T("Connecté au calendrier du téléphone.", 15.sp)
+            else Btn("Autoriser l’accès à l’agenda", C.ink, C.cream) { Ui.requestCalendar() }
+            Lbl("Widgets")
+            T("Appui long sur l’écran d’accueil → Widgets → Carnet. Deux tailles : « Aujourd’hui » et « Prochaine tâche ».", 14.sp, C.muted, lineHeight = 20.sp)
+            Lbl("Importer depuis Carnet (web)")
+            T("Dans Carnet web : Réglages → Exporter. Colle le texte ici. Cela remplace les données actuelles.", 14.sp, C.muted, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().heightIn(min = 90.dp).clip(RoundedCornerShape(14.dp)).background(C.soft).padding(12.dp)) {
+                Field(paste, { paste = it }, "Colle ici…", Modifier.fillMaxWidth(), style = TextStyle(fontFamily = Sans, fontSize = 12.sp, color = C.ink))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Importer", C.acc, Color.White) {
+                    if (Store.import(paste.trim())) { toast("Importé : ${Store.state.notes.size} notes, ${Store.state.tasks.size} tâches"); paste = "" } else toast("Texte non reconnu")
+                }
+                Btn("Copier mes données", C.bg, C.ink, border = androidx.compose.foundation.BorderStroke(1.dp, C.line)) {
+                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Carnet", Store.state.toJson())); toast("Copié")
+                }
+            }
+            Lbl("Données")
+            Btn(if (confirmReset) "Touche encore pour confirmer" else "Repartir des exemples", C.bg, C.acc, border = androidx.compose.foundation.BorderStroke(1.dp, C.line)) {
+                if (confirmReset) { Store.reset(); confirmReset = false; toast("Exemples restaurés") } else confirmReset = true
+            }
+        }
+    }
+}
