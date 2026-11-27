@@ -15,3 +15,6 @@ dependencyResolutionManagement {
 rootProject.name = "Carnet"
 include(":app")
 include(":dynamic")
+include(":argent")
+include(":mur")
+include(":fiches")

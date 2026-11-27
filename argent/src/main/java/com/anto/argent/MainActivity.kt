@@ -1,0 +1,177 @@
+package com.anto.argent
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var insetJs = ""
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
+        web = WebView(this)
+        web.setBackgroundColor(0xFFF6F6F4.toInt())
+        web.overScrollMode = WebView.OVER_SCROLL_NEVER
+        web.isVerticalScrollBarEnabled = false
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = true
+            textZoom = 100
+            mediaPlaybackRequiresUserGesture = false
+        }
+        web.addJavascriptInterface(Bridge(), "Native")
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) {
+                if (insetJs.isNotEmpty()) view.evaluateJavascript(insetJs, null)
+            }
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val u = request.url
+                if (u.scheme == "file") return false
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) }
+                return true
+            }
+        }
+        setContentView(web)
+
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, ins ->
+            val d = resources.displayMetrics.density
+            val sb = ins.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val nb = ins.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val w = if (v.width > 0) v.width else resources.displayMetrics.widthPixels
+            var cx = w / 2f
+            var cy = sb / 2f
+            var cd = 0f
+            ins.displayCutout?.boundingRects
+                ?.firstOrNull { it.top <= sb + 4 && it.width() < w / 2 }
+                ?.let {
+                    cx = it.exactCenterX(); cy = it.exactCenterY()
+                    cd = minOf(it.width(), it.height()).toFloat()
+                }
+            insetJs = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
+            v.post { web.evaluateJavascript(insetJs, null) }
+            ins
+        }
+        web.loadUrl("file:///android_asset/index.html")
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("window.onBack?onBack():false") { r ->
+            if (r != "true") {
+                @Suppress("DEPRECATION")
+                super.onBackPressed()
+            }
+        }
+    }
+
+    override fun onResume() { super.onResume(); web.onResume() }
+    override fun onPause() { web.onPause(); super.onPause() }
+
+    private fun vibrator(): Vibrator =
+        if (Build.VERSION.SDK_INT >= 31) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        else @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+
+    private fun request(method: String, url: String, body: String): Pair<Boolean, String> {
+        var target = url
+        var m = method
+        var payload: String? = if (method == "POST") body else null
+        repeat(6) {
+            val c = (URL(target).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 15000
+                readTimeout = 20000
+                requestMethod = m
+                setRequestProperty("User-Agent", "ArgentApp/1.0")
+                if (payload != null) {
+                    doOutput = true
+                    setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+                }
+            }
+            if (payload != null) c.outputStream.use { it.write(payload!!.toByteArray()) }
+            val code = c.responseCode
+            if (code in 300..399) {
+                val loc = c.getHeaderField("Location") ?: return false to "redirection sans adresse"
+                target = URL(URL(target), loc).toString()
+                if (code != 307 && code != 308) { m = "GET"; payload = null }
+                c.disconnect()
+                return@repeat
+            }
+            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val txt = stream?.bufferedReader()?.use(BufferedReader::readText) ?: ""
+            c.disconnect()
+            return (code in 200..299) to (if (code in 200..299) txt else "HTTP $code")
+        }
+        return false to "trop de redirections"
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun buzz(ms: Int) {
+            runCatching {
+                val v = vibrator()
+                v.vibrate(VibrationEffect.createOneShot(ms.coerceIn(1, 80).toLong(), if (ms <= 8) 60 else 140))
+            }
+        }
+
+        @JavascriptInterface
+        fun copy(text: String) {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("Script Suivi Argent", text))
+        }
+
+        @JavascriptInterface
+        fun open(url: String) {
+            runOnUiThread { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+        }
+
+        @JavascriptInterface
+        fun request(id: String, method: String, url: String, body: String) {
+            thread {
+                val (ok, txt) = try { this@MainActivity.request(method, url, body) } catch (e: Exception) { false to (e.message ?: "erreur réseau") }
+                runOnUiThread {
+                    web.evaluateJavascript("window.__cb(${JSONObject.quote(id)},$ok,${JSONObject.quote(txt)})", null)
+                }
+            }
+        }
+    }
+}
