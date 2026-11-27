@@ -35,6 +35,16 @@ fun EditorScreen(id: String, onClose: () -> Unit) {
     var body by remember(id) { mutableStateOf(TextFieldValue(note.x)) }
     var folder by remember(id) { mutableStateOf(note.f) }
     var pin by remember(id) { mutableStateOf(note.pin) }
+    var pretty by remember(id) { mutableStateOf<Pretty?>(null) }
+    var prettyMode by remember(id) { mutableStateOf(false) }
+    var claudeSheet by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(prettyMode, pretty) {
+        if (prettyMode && pretty == null) {
+            val n = note.copy(t = title, x = body.text, f = folder)
+            pretty = (if (Ai.enabled(ctx)) try { Ai.pretty(ctx, n) } catch (e: Exception) { null } else null) ?: localPretty(n)
+        }
+    }
 
     fun persist() { Store.upsertNote(note.copy(t = title, x = body.text, f = folder, pin = pin, u = System.currentTimeMillis())) }
     fun close() {
@@ -60,6 +70,14 @@ fun EditorScreen(id: String, onClose: () -> Unit) {
                 Icon(Icons.Default.KeyboardArrowLeft, null, tint = C.ink); T("Retour", 15.sp, weight = FontWeight(600))
             }
             Spacer(Modifier.weight(1f))
+            Box(Modifier.height(40.dp).clip(CircleShape).background(C.ink).tap { if (prettyMode) prettyMode = false else { pretty = null; prettyMode = true } }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                T(if (prettyMode) "Modifier" else "✦ Embellir", 14.sp, C.cream, FontWeight(600), maxLines = 1)
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.height(40.dp).clip(CircleShape).background(C.acc).tap { persist(); claudeSheet = true }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                T("Claude", 14.sp, Color.White, FontWeight(600), maxLines = 1)
+            }
+            Spacer(Modifier.width(8.dp))
             Box(Modifier.size(40.dp).clip(CircleShape).background(if (pin) C.acc else C.sheet).border(1.dp, if (pin) C.acc else C.line, CircleShape).tap { pin = !pin; persist() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Star, "Épingler", tint = if (pin) Color.White else C.ink, modifier = Modifier.size(19.dp))
             }
@@ -68,7 +86,14 @@ fun EditorScreen(id: String, onClose: () -> Unit) {
                 Icon(Icons.Default.Delete, "Supprimer", tint = C.ink, modifier = Modifier.size(19.dp))
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
+        if (prettyMode) Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp)) {
+            val p = pretty
+            if (p == null) Row(Modifier.padding(vertical = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = C.acc, strokeWidth = 2.5.dp); Spacer(Modifier.width(12.dp))
+                T(if (Ai.enabled(ctx)) "Claude met ta note en page…" else "Mise en page…", 15.sp, C.muted)
+            } else PrettyView(p, note.copy(f = folder)) { pretty = null }
+            Spacer(Modifier.height(40.dp))
+        } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
             BasicTextField(title, { title = it; persist() }, textStyle = TextStyle(fontFamily = Serif, fontWeight = FontWeight(500), fontSize = 30.sp, color = C.ink, lineHeight = 34.sp),
                 cursorBrush = SolidColor(C.acc), modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner -> Box { if (title.isEmpty()) T("Titre", 30.sp, C.muted, serif = true); inner() } })
@@ -82,7 +107,7 @@ fun EditorScreen(id: String, onClose: () -> Unit) {
                 decorationBox = { inner -> Box { if (body.text.isEmpty()) T("Écris ici.\n## intertitre · - liste · [] à faire · ! à retenir · Mot : définition · = formule", 16.sp, C.muted, lineHeight = 26.sp); inner() } })
             Spacer(Modifier.height(40.dp))
         }
-        Row(Modifier.fillMaxWidth().background(C.bg).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp).navigationBarsPadding(),
+        if (!prettyMode) Row(Modifier.fillMaxWidth().background(C.bg).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp).navigationBarsPadding(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("## " to "Titre", "- " to "• Liste", "[] " to "☐ À faire", "! " to "★ À retenir", " : " to "Définition", "= " to "Formule").forEach { (k, l) ->
                 Box(Modifier.height(38.dp).clip(RoundedCornerShape(11.dp)).background(C.sheet).border(1.dp, C.line, RoundedCornerShape(11.dp)).tap { insert(k) }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
@@ -91,4 +116,5 @@ fun EditorScreen(id: String, onClose: () -> Unit) {
             }
         }
     }
+    if (claudeSheet) ClaudeEditSheet(note.copy(t = title, x = body.text, f = folder), onApply = { txt -> body = TextFieldValue(txt); pretty = null; prettyMode = false; persist(); claudeSheet = false }, onDismiss = { claudeSheet = false })
 }

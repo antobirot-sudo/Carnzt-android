@@ -85,6 +85,26 @@ object Store {
     }
     fun reset() = update { seedState() }
 
+    fun applyOrganize(r: OrgResult, moves: Set<Int>, tags: Set<Int>, merges: Set<Int>): Int {
+        var count = 0
+        update { st ->
+            var notes = st.notes
+            r.moves.forEachIndexed { i, m -> if (i in moves) { notes = notes.map { if (it.id == m.id) it.copy(f = m.folder) else it }; count++ } }
+            r.tags.forEachIndexed { i, t -> if (i in tags) { notes = notes.map { if (it.id == t.id) it.copy(tags = (it.tags + t.tags).distinct().take(5)) else it }; count++ } }
+            r.merges.forEachIndexed { i, g ->
+                if (i in merges) {
+                    val a = notes.firstOrNull { it.id == g.a }; val b = notes.firstOrNull { it.id == g.b }
+                    if (a != null && b != null) {
+                        val merged = a.copy(x = a.x.trim() + "\n\n## " + b.t + "\n" + b.x.trim(), tags = (a.tags + b.tags).distinct(), u = System.currentTimeMillis())
+                        notes = notes.filter { it.id != b.id }.map { if (it.id == a.id) merged else it }; count++
+                    }
+                }
+            }
+            st.copy(notes = notes)
+        }
+        return count
+    }
+
     /* ---------- vues ---------- */
     data class Day(val list: List<Task>, val open: List<Task>, val done: Int, val next: Task?)
 

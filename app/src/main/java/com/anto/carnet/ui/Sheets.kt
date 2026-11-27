@@ -119,6 +119,15 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Lbl("Agenda")
             if (Ui.calendarGranted) T("Connecté au calendrier du téléphone.", 15.sp)
             else Btn("Autoriser l’accès à l’agenda", C.ink, C.cream) { Ui.requestCalendar() }
+            Lbl("Claude (facultatif)")
+            var key by remember { mutableStateOf(Ai.key(ctx)) }
+            T(if (Ai.enabled(ctx)) "Clé enregistrée : Embellir, Ranger et « Modifier avec Claude » passent par Claude, directement dans l’appli." else "Sans clé, Embellir et Ranger fonctionnent en automatique, et « Claude » ouvre l’appli Claude. Avec une clé API (console.anthropic.com, payée à l’usage, séparée de ton abonnement), tout se fait ici.", 14.sp, C.muted, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft).padding(14.dp)) {
+                Field(key, { key = it.trim() }, "sk-ant-…", Modifier.fillMaxWidth(), onDone = { Ai.setKey(ctx, key); toast(if (Ai.enabled(ctx)) "Clé enregistrée" else "Clé retirée") }, style = TextStyle(fontFamily = Sans, fontSize = 13.sp, color = C.ink))
+            }
+            Spacer(Modifier.height(8.dp))
+            Btn("Enregistrer la clé", C.ink, C.cream) { Ai.setKey(ctx, key); toast(if (Ai.enabled(ctx)) "Clé enregistrée" else "Clé retirée") }
             Lbl("Widgets")
             T("Appui long sur l’écran d’accueil → Widgets → Carnet. Deux tailles : « Aujourd’hui » et « Prochaine tâche ».", 14.sp, C.muted, lineHeight = 20.sp)
             Lbl("Importer depuis Carnet (web)")

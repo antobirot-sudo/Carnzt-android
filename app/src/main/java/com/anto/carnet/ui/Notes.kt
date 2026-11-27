@@ -21,6 +21,8 @@ fun NotesScreen(filter: String, onFilter: (String) -> Unit, onOpenNote: (String)
     val s = Store.state
     var q by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf("recent") }
+    var organize by remember { mutableStateOf(false) }
+    if (organize) OrganizeSheet { organize = false }
     val nq = norm(q)
     val list = s.notes.filter { (filter.isBlank() || it.f == filter) && (nq.isBlank() || norm(it.t + " " + it.x + " " + it.tags.joinToString(" ")).contains(nq)) }
         .let { l -> when (sort) { "az" -> l.sortedBy { norm(it.t) }; "folder" -> l.sortedWith(compareBy<Note> { it.f }.thenByDescending { it.u }); else -> l.sortedWith(compareByDescending<Note> { it.pin }.thenByDescending { it.u }) } }
@@ -43,10 +45,12 @@ fun NotesScreen(filter: String, onFilter: (String) -> Unit, onOpenNote: (String)
                     items(s.folders.size) { i -> val f = s.folders[i]; Chip(f.n, filter == f.n, hex(f.c)) { onFilter(f.n) } }
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Chip("Récentes", sort == "recent") { sort = "recent" }
                     Chip("Dossier", sort == "folder") { sort = "folder" }
                     Chip("A–Z", sort == "az") { sort = "az" }
+                    Spacer(Modifier.weight(1f))
+                    Btn("✦ Ranger", C.ink, C.cream) { organize = true }
                 }
                 Spacer(Modifier.height(8.dp))
             }
