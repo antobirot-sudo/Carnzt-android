@@ -1,82 +1,83 @@
 package com.anto.argent
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
+import androidx.glance.appwidget.updateAll
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
-import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
-import org.json.JSONObject
-
-private val INK = Color(0xFF0E0E10)
-private val BLUE = Color(0xFF4C8DFF)
-private val MUTED = Color(0xFF8B8B86)
-private val RED = Color(0xFFFF7A70)
 
 val AddKey = ActionParameters.Key<Boolean>("add")
 
-private fun st(size: Int, c: Color, w: FontWeight = FontWeight.Normal) = TextStyle(color = ColorProvider(c), fontSize = size.sp, fontWeight = w)
+private fun scale(c: Context) = minOf(c.resources.displayMetrics.density, 2.6f)
 
-class ArgentWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val raw = context.getSharedPreferences("widget", Context.MODE_PRIVATE).getString("data", null)
-        val o = runCatching { JSONObject(raw ?: "{}") }.getOrDefault(JSONObject())
-        provideContent { Content(o) }
-    }
-
-    @Composable
-    private fun Content(o: JSONObject) {
-        val has = o.has("solde")
-        Column(GlanceModifier.fillMaxSize().cornerRadius(28.dp).background(INK).padding(16.dp).clickable(actionStartActivity<MainActivity>())) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(GlanceModifier.defaultWeight()) {
-                    Text("Solde actuel", style = st(12, MUTED))
-                    Text(if (has) o.optString("solde") else "Ouvre Argent", style = st(28, Color.White, FontWeight.Bold), maxLines = 1)
-                }
-                Box(GlanceModifier.size(44.dp).cornerRadius(22.dp).background(BLUE).clickable(actionStartActivity<MainActivity>(actionParametersOf(AddKey to true))), contentAlignment = Alignment.Center) {
-                    Text("+", style = st(26, Color.White, FontWeight.Bold))
-                }
-            }
-            Spacer(GlanceModifier.defaultWeight())
-            if (has) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(o.optString("mois"), style = st(13, MUTED))
-                    Spacer(GlanceModifier.defaultWeight())
-                    Text(o.optString("res"), style = st(15, if (o.optBoolean("neg")) RED else BLUE, FontWeight.Bold))
-                }
-                Spacer(GlanceModifier.height(4.dp))
-                Text("Gains ${o.optString("gain")} · Dépenses ${o.optString("dep")} · Invest. ${o.optString("inv")}", style = st(11, MUTED), maxLines = 1)
-                val last = o.optString("last")
-                if (last.isNotEmpty()) Text("Dernier : $last", style = st(11, Color(0xFFBDBDB8)), maxLines = 1)
-            }
+@Composable
+private fun Drawn(desc: String, plusDp: Int, plusPad: Int, draw: (Context, Float, Float, Float) -> Bitmap) {
+    val c = LocalContext.current
+    val s = LocalSize.current
+    val w = s.width.value.takeIf { it > 40f } ?: 170f
+    val h = s.height.value.takeIf { it > 40f } ?: 170f
+    val bmp = draw(c, w, h, scale(c))
+    Box(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
+        Image(ImageProvider(bmp), contentDescription = desc, modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+        if (plusDp > 0) Box(GlanceModifier.fillMaxSize().padding(plusPad.dp), contentAlignment = Alignment.TopEnd) {
+            Box(GlanceModifier.size(plusDp.dp).clickable(actionStartActivity<MainActivity>(actionParametersOf(AddKey to true)))) {}
         }
     }
 }
 
-class ArgentWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = ArgentWidget()
+/** Petit (2×2) : solde. */
+class SoldeWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Solde ${d.solde}", 44, 6) { c, w, h, k -> Art.small(c, d, w, h, k) } }
+    }
+}
+
+/** Moyen (4×2) : objectifs en anneaux. Garde l'ancien nom pour ne pas casser un widget déjà posé. */
+class ArgentWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Objectifs", 0, 0) { c, w, h, k -> Art.medium(c, d, w, h, k) } }
+    }
+}
+
+/** Grand (4×4) : tableau de bord. */
+class DashboardWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Tableau de bord, solde ${d.solde}", 48, 8) { c, w, h, k -> Art.large(c, d, w, h, k) } }
+    }
+}
+
+class SoldeWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = SoldeWidget() }
+class ArgentWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ArgentWidget() }
+class DashboardWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = DashboardWidget() }
+
+suspend fun updateAllWidgets(c: Context) {
+    runCatching { SoldeWidget().updateAll(c) }
+    runCatching { ArgentWidget().updateAll(c) }
+    runCatching { DashboardWidget().updateAll(c) }
 }

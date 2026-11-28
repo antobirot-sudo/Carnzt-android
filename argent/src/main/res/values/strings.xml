@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_desc">Ton solde, le résultat du mois et un bouton pour ajouter un mouvement.</string>
+    <string name="widget_desc">Tes trois objectifs en anneaux : dépenses, investissements, remboursement.</string>
+    <string name="wdesc_solde">Ton solde et sa courbe, avec un bouton pour ajouter.</string>
+    <string name="wdesc_dash">Solde, courbe, objectifs et derniers mouvements.</string>
 </resources>

@@ -20,14 +20,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <receiver
-            android:name=".ArgentWidgetReceiver"
-            android:exported="true"
-            android:label="Argent · Solde">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
+        <receiver android:name=".SoldeWidgetReceiver" android:exported="true" android:label="Argent · Solde">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_solde" />
+        </receiver>
+        <receiver android:name=".ArgentWidgetReceiver" android:exported="true" android:label="Argent · Objectifs">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_argent" />
+        </receiver>
+        <receiver android:name=".DashboardWidgetReceiver" android:exported="true" android:label="Argent · Tableau de bord">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
         </receiver>
     </application>
 </manifest>

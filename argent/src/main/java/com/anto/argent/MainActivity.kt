@@ -22,7 +22,6 @@ import android.webkit.WebViewClient
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -195,7 +194,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun widget(json: String) {
             getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putString("data", json).apply()
-            CoroutineScope(Dispatchers.Default).launch { runCatching { ArgentWidget().updateAll(this@MainActivity) } }
+            CoroutineScope(Dispatchers.Default).launch { updateAllWidgets(this@MainActivity) }
         }
 
         @JavascriptInterface
