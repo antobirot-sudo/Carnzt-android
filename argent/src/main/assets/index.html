@@ -135,7 +135,7 @@ html[data-theme=dark] .bar::before{opacity:.18}
 .bar{touch-action:none}
 .plus{position:relative;width:66px;height:66px;border-radius:33px;background:radial-gradient(circle at 32% 24%,#6CB4FF,#0A84FF 52%,#0062E0);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(10,132,255,.42),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 8px rgba(0,0,0,.16);transition:transform .25s var(--spring)}
 .plus .ms{font-size:30px;transition:transform .4s var(--spring)}
-.plus:active{transform:scale(.92)}
+.plus{transition:transform .5s var(--spring),box-shadow .3s}.plus.press{transform:scale(1.14);transition-duration:.35s}
 .app.open .plus .ms{transform:rotate(45deg)}
 /* feuilles du bas */
 #sheet{position:absolute;inset:0;z-index:35;pointer-events:none}
@@ -228,6 +228,21 @@ html[data-theme=dark] .bar::before{opacity:.18}
 .calm .hero::after{animation:none;opacity:0}
 @keyframes sheen{to{background-position:-60% 0}}
 .hero>*{position:relative;z-index:1}
+
+/* ——— Liquid Glass ——— */
+:root{--lgtint:rgba(255,255,255,.34);--lgplus:rgba(10,132,255,.8)}html[data-theme=dark]{--lgtint:rgba(40,40,46,.34);--lgplus:rgba(10,132,255,.5)}
+html.lg .bar{background:var(--lgtint);backdrop-filter:url(#lgf-bar) blur(2px) saturate(1.9) brightness(1.05);-webkit-backdrop-filter:url(#lgf-bar) blur(2px) saturate(1.9) brightness(1.05);box-shadow:0 14px 34px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.25),inset 0 0 18px rgba(255,255,255,.12)}
+html.lg[data-theme=dark] .bar{box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(255,255,255,.08),inset 0 0 18px rgba(255,255,255,.04)}
+html.lg .bar::before{opacity:.35}
+.blob{scale:1;transition:scale .45s var(--spring)}.bar.touch .blob{scale:1.07 1.05}
+html.lg .bar.drag .blob{z-index:3;background:rgba(255,255,255,.06);backdrop-filter:saturate(1.5) brightness(1.08);-webkit-backdrop-filter:saturate(1.5) brightness(1.08);box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 0 0 1px var(--lensr),inset 1px 2px 2px rgba(255,255,255,.8),inset -1px -2px 3px rgba(0,0,0,.08)}
+html.lg[data-theme=dark] .bar.drag .blob{box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 0 0 1px var(--lensr),inset 1px 2px 2px rgba(255,255,255,.3),inset -1px -2px 3px rgba(0,0,0,.3)}
+html.lg .plus{background:radial-gradient(circle at 30% 22%,rgba(120,190,255,.75),var(--lgplus) 55%,rgba(0,80,205,.85));backdrop-filter:url(#lgf-plus) blur(1.5px) saturate(1.7) brightness(1.1);-webkit-backdrop-filter:url(#lgf-plus) blur(1.5px) saturate(1.7) brightness(1.1);box-shadow:0 14px 30px rgba(10,132,255,.38),0 2px 6px rgba(0,0,0,.12),inset 0 1.5px 1px rgba(255,255,255,.85),inset 0 -2px 6px rgba(0,40,120,.25),inset 0 0 14px rgba(255,255,255,.18)}
+.plus::before{content:"";position:absolute;inset:0;border-radius:50%;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.08) 45%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.plus::after{content:"";position:absolute;left:16%;top:7%;width:52%;height:34%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%);pointer-events:none;transition:opacity .3s}
+.plus.press{box-shadow:0 18px 40px rgba(10,132,255,.5),0 0 0 6px rgba(10,132,255,.12),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 0 20px rgba(255,255,255,.3)}
+.plus svg{width:28px;height:28px;stroke:#fff;stroke-width:2.6;stroke-linecap:round;fill:none;position:relative;z-index:1;transition:transform .45s var(--spring)}
+.app.open .plus svg{transform:rotate(45deg)}
 </style>
 </head>
 <body>
@@ -243,7 +258,7 @@ html[data-theme=dark] .bar::before{opacity:.18}
  </div>
  <nav class="dock">
   <div class="bar" id="bar"><div class="blob" id="blob"></div></div>
-  <button class="plus" id="plus" aria-label="Nouveau mouvement"><span class="ms">add</span></button>
+  <button class="plus" id="plus" aria-label="Nouveau mouvement"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
  </nav>
  <div class="toast" id="toast"></div>
  <div id="sheet"><div class="scr"></div><div class="pan"><div class="hd"><div class="grab"></div><div class="hrow"></div></div><div class="bd"></div></div></div>
@@ -477,6 +492,25 @@ bar.addEventListener('pointermove',e=>{if(!bd)return;if(!bd.on){if(Math.abs(e.cl
 const bEnd=()=>{if(!bd)return;const d=bd;bd=null;if(!d.on)return;barDrag=Date.now();bar.classList.remove('drag');bar.querySelectorAll('.tab.hov').forEach(b=>b.classList.remove('hov'));
  if(d.cur==='mouv'&&tab!=='mouv'){q='';fc=null}go(d.cur,d.sx.toFixed(3)+','+d.sy.toFixed(3))};
 bar.addEventListener('pointerup',bEnd);bar.addEventListener('pointercancel',bEnd);
+/* Liquid Glass : vraie réfraction (carte de déplacement calculée pour chaque forme) */
+const LG={ok:CSS.supports('backdrop-filter','url(#a)')||CSS.supports('-webkit-backdrop-filter','url(#a)'),k:{}};
+function lgMap(w,h,r,bz,mag){const W=Math.max(2,Math.round(w)),H=Math.max(2,Math.round(h)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'),im=cx.createImageData(W,H),d=im.data;r=Math.min(r,W/2,H/2);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const px=i+.5-W/2,py=j+.5-H/2,qx=Math.abs(px)-(W/2-r),qy=Math.abs(py)-(H/2-r),ox=Math.max(qx,0),oy=Math.max(qy,0),sd=Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-r,ins=-sd;
+  let nx,ny;if(qx>0&&qy>0){const l=Math.hypot(ox,oy)||1;nx=ox/l;ny=oy/l}else if(qx>qy){nx=1;ny=0}else{nx=0;ny=1}nx*=px<0?-1:1;ny*=py<0?-1:1;
+  let dx=0,dy=0;if(ins>=0){if(ins<bz){const t=1-ins/bz,m=t*t*(1.6-.6*t);dx=-nx*m;dy=-ny*m}if(mag){dx-=px/(W/2)*mag;dy-=py/(H/2)*mag}}
+  const o=(j*W+i)*4;d[o]=Math.max(0,Math.min(255,128+dx*127));d[o+1]=Math.max(0,Math.min(255,128+dy*127));d[o+2]=128;d[o+3]=255}
+ cx.putImageData(im,0,0);return cv.toDataURL()}
+function lgFilter(id,w,h,r,bz,sc,mag){const key=[w|0,h|0,r,bz,sc,mag].join();if(LG.k[id]===key)return;LG.k[id]=key;let f=document.getElementById(id);
+ const html='<filter id="'+id+'" x="0" y="0" width="'+(w|0)+'" height="'+(h|0)+'" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="'+lgMap(w,h,r,bz,mag)+'" x="0" y="0" width="'+(w|0)+'" height="'+(h|0)+'" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+sc+'" xChannelSelector="R" yChannelSelector="G"/></filter>';
+ if(f)f.outerHTML=html;else LG.defs.insertAdjacentHTML('beforeend',html)}
+function lgSync(){if(!LG.ok)return;const b=bar.getBoundingClientRect(),t=bar.querySelector('.tab'),p=$('#plus');if(!b.width||!t)return;
+ lgFilter('lgf-bar',b.width,b.height,b.height/2,11,26,0);lgFilter('lgf-plus',p.offsetWidth,p.offsetHeight,p.offsetWidth/2,16,28,.1);
+ document.documentElement.classList.add('lg')}
+if(LG.ok){document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs id="lgdefs"></defs></svg>');LG.defs=$('#lgdefs');
+ requestAnimationFrame(()=>requestAnimationFrame(lgSync));if(window.ResizeObserver)new ResizeObserver(()=>lgSync()).observe(bar)}
+// bulle : le bouton gonfle sous le doigt comme une goutte de verre
+['#plus'].forEach(s=>{const el=$(s);if(!el)return;const on=()=>el.classList.add('press'),off=()=>el.classList.remove('press');el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))});
+bar.addEventListener('pointerdown',()=>bar.classList.add('touch'));['pointerup','pointercancel'].forEach(t=>bar.addEventListener(t,()=>bar.classList.remove('touch')));
 /* feuille du bas générique */
 const SH=$('#sheet'),PAN=SH.querySelector('.pan');
 function openSheet(title,body,right,mount){PAN.querySelector('.hrow').innerHTML='<button data-sh="close">Fermer</button><b>'+title+'</b>'+(right||'<span style="width:52px"></span>');PAN.querySelector('.bd').innerHTML=body;PAN.querySelector('.bd').scrollTop=0;PAN.style.transform='';SH.classList.add('on');buzz(6);if(mount)mount(PAN)}
