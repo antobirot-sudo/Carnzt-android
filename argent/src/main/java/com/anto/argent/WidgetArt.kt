@@ -19,6 +19,8 @@ class WData(o: JSONObject) {
     data class Ring(val k: String, val cur: String, val max: String, val p: Float, val c: Int)
     val rings: List<Ring> = o.optJSONArray("rings")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Ring(it.optString("k"), it.optString("cur"), it.optString("max"), it.optDouble("p").toFloat(), Color.parseColor(it.optString("c", "#FFFFFF"))) } }
         ?: listOf(Ring("Dépenses", "—", "—", 0f, 0xFFFF375F.toInt()), Ring("Invest.", "—", "—", 0f, 0xFF64D2FF.toInt()), Ring("Rembours.", "—", "—", 0f, 0xFF30D158.toInt()))
+    data class Mo(val m: String, val g: Float, val d: Float, val i: Float, val r: Float)
+    val mon: List<Mo> = o.optJSONArray("mon")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Mo(it.optString("m"), it.optDouble("g").toFloat(), it.optDouble("d").toFloat(), it.optDouble("i").toFloat(), it.optDouble("r").toFloat()) } } ?: emptyList()
     data class Mv(val n: String, val d: String, val v: String, val g: Boolean, val c: Int)
     val recent: List<Mv> = o.optJSONArray("recent")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Mv(it.optString("n"), it.optString("d"), it.optString("v"), it.optBoolean("g"), runCatching { Color.parseColor(it.optString("c")) }.getOrDefault(Color.GRAY)) } } ?: emptyList()
 
@@ -206,6 +208,91 @@ object Art {
             pen.text(cv, m.d, pad + s + pen.dp(10f), cyR + pen.dp(13f), 11f, Color.argb(140, 255, 255, 255), 500)
         }
         if (!d.has) pen.text(cv, "Ouvre Argent une fois pour remplir le widget", r.width() / 2, r.height() - pen.dp(30f), 12f, Color.argb(170, 255, 255, 255), 500, Paint.Align.CENTER)
+        return b
+    }
+
+    /** Petit, variante : les anneaux seuls, en grand, façon Activité. */
+    fun ringsOnly(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+        val (b, cv, r) = canvas(wDp, hDp, k, 24f)
+        val pen = Pen(c, k)
+        cv.drawColor(0xFF000000.toInt())
+        glow(cv, r.width() / 2, r.height() * .42f, r.width() * .7f, d.rings[0].c, .16f)
+        val outer = minOf(r.width(), r.height() - pen.dp(30f)) * .44f
+        val cx = r.width() / 2; val cy = pen.dp(12f) + outer
+        rings(cv, cx, cy, outer, d.rings, outer * .25f, pen.dp(2.5f))
+        val y = r.height() - pen.dp(13f); val third = r.width() / 3
+        d.rings.forEachIndexed { j, ri -> pen.text(cv, "${(ri.p * 100).toInt()}%", third * j + third / 2, y, 13f, ri.c, 700, Paint.Align.CENTER) }
+        return b
+    }
+
+    /** Moyen, variante claire : le mois en cours, net et lisible. */
+    fun month(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+        val (b, cv, r) = canvas(wDp, hDp, k, 24f)
+        val pen = Pen(c, k)
+        cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height(), 0xFFFFFFFF.toInt(), 0xFFF2F2F7.toInt(), Shader.TileMode.CLAMP) })
+        val pad = pen.dp(16f)
+        pen.text(cv, d.mois.uppercase(), pad, pad + pen.dp(10f), 11f, 0xFF8E8E93.toInt(), 700, track = .08f)
+        val col = if (d.neg) 0xFFFF3B30.toInt() else 0xFF34C759.toInt()
+        val z = pen.fit(d.res, 28f, wDp - 90f, 700, -.03f)
+        pen.text(cv, d.res, pad, pad + pen.dp(14f) + pen.dp(z), z, col, 700, track = -.03f)
+        plus(cv, pen, r.width() - pad - pen.dp(17f), pad + pen.dp(17f), pen.dp(18f), 0xFF007AFF.toInt())
+        // barre empilée gains / dépenses / invest.
+        val gN = d.gain.filter { it.isDigit() }.toFloatOrNull() ?: 0f
+        val dN = d.dep.filter { it.isDigit() }.toFloatOrNull() ?: 0f
+        val iN = d.inv.filter { it.isDigit() }.toFloatOrNull() ?: 0f
+        val tot = (gN + dN + iN).takeIf { it > 0f } ?: 1f
+        val by = r.height() * .56f; val bh = pen.dp(9f); var x = pad; val bw = r.width() - pad * 2
+        cv.drawRoundRect(RectF(pad, by, pad + bw, by + bh), bh / 2, bh / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE5E5EA.toInt() })
+        cv.save(); cv.clipPath(Path().apply { addRoundRect(RectF(pad, by, pad + bw, by + bh), bh / 2, bh / 2, Path.Direction.CW) })
+        listOf(gN to 0xFF34C759.toInt(), dN to 0xFFFF2D55.toInt(), iN to 0xFF32ADE6.toInt()).forEach { (v, cc) ->
+            val w = bw * v / tot; cv.drawRect(x, by, x + w, by + bh, Paint().apply { color = cc }); x += w + if (w > 0) pen.dp(2f) else 0f
+        }
+        cv.restore()
+        val ly = by + bh + pen.dp(20f); val third = bw / 3
+        listOf(Triple("Gains", d.gain, 0xFF34C759.toInt()), Triple("Dépenses", d.dep, 0xFFFF2D55.toInt()), Triple("Invest.", d.inv, 0xFF32ADE6.toInt())).forEachIndexed { j, (l, v, cc) ->
+            val lx = pad + third * j
+            cv.drawCircle(lx + pen.dp(4f), ly - pen.dp(4f), pen.dp(4f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cc })
+            pen.text(cv, l, lx + pen.dp(12f), ly, 11.5f, 0xFF6C6C70.toInt(), 600)
+            pen.text(cv, v, lx, ly + pen.dp(19f), 15f, 0xFF000000.toInt(), 700)
+        }
+        return b
+    }
+
+    /** Grand, variante : six mois en barres, façon Santé. */
+    fun bars(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+        val (b, cv, r) = canvas(wDp, hDp, k, 26f)
+        val pen = Pen(c, k)
+        cv.drawColor(0xFF0E0E12.toInt())
+        glow(cv, r.width() * .9f, 0f, r.width() * .7f, 0xFF30D158.toInt(), .14f)
+        glow(cv, 0f, r.height(), r.width() * .8f, 0xFFFF375F.toInt(), .14f)
+        val pad = pen.dp(18f)
+        pen.text(cv, "SIX DERNIERS MOIS", pad, pad + pen.dp(10f), 11f, Color.argb(160, 255, 255, 255), 700, track = .08f)
+        plus(cv, pen, r.width() - pad - pen.dp(15f), pad + pen.dp(13f), pen.dp(16f), 0xFF0A84FF.toInt())
+        pen.text(cv, d.solde, pad, pad + pen.dp(44f), 30f, Color.WHITE, 700, track = -.03f)
+        pen.text(cv, "${d.mois} ${d.res}", pad, pad + pen.dp(64f), 12.5f, if (d.neg) 0xFFFF453A.toInt() else 0xFF30D158.toInt(), 600)
+        val top = pad + pen.dp(86f); val bottom = r.height() - pad - pen.dp(64f)
+        val ms = d.mon.ifEmpty { listOf(WData.Mo("", 0f, 0f, 0f, 0f)) }
+        val mx = ms.maxOf { maxOf(it.g, it.d + it.i) }.takeIf { it > 0f } ?: 1f
+        val mid = top + (bottom - top) * .55f
+        val up = mid - top; val down = bottom - mid
+        val slot = (r.width() - pad * 2) / ms.size; val bw = minOf(slot * .42f, pen.dp(22f))
+        cv.drawLine(pad, mid, r.width() - pad, mid, Paint().apply { color = Color.argb(46, 255, 255, 255); strokeWidth = pen.dp(.8f) })
+        ms.forEachIndexed { j, m ->
+            val cx = pad + slot * j + slot / 2; val last = j == ms.size - 1; val a = if (last) 255 else 150
+            val gh = up * m.g / mx; val dh = down * m.d / mx * (up / down).coerceAtMost(1.6f); val ih = down * m.i / mx * (up / down).coerceAtMost(1.6f)
+            val rr = bw / 2.6f
+            cv.drawRoundRect(RectF(cx - bw / 2, mid - gh.coerceAtLeast(pen.dp(2f)), cx + bw / 2, mid - pen.dp(1.5f)), rr, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, 48, 209, 88) })
+            cv.drawRoundRect(RectF(cx - bw / 2, mid + pen.dp(1.5f), cx + bw / 2, mid + pen.dp(1.5f) + dh.coerceAtMost(down).coerceAtLeast(pen.dp(2f))), rr, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, 255, 55, 95) })
+            if (ih > 1f) cv.drawRoundRect(RectF(cx - bw / 2, mid + pen.dp(3f) + dh, cx + bw / 2, (mid + pen.dp(3f) + dh + ih).coerceAtMost(bottom)), rr, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, 100, 210, 255) })
+            pen.text(cv, m.m, cx, bottom + pen.dp(16f), 11f, if (last) Color.WHITE else Color.argb(140, 255, 255, 255), if (last) 700 else 500, Paint.Align.CENTER)
+            pen.text(cv, (if (m.r >= 0) "+" else "−") + kotlin.math.abs(m.r).toInt(), cx, top - pen.dp(4f), 10f, if (m.r >= 0) 0xFF30D158.toInt() else 0xFFFF453A.toInt(), 600, Paint.Align.CENTER)
+        }
+        val ly = r.height() - pad; val third = (r.width() - pad * 2) / 3
+        listOf("Gains" to 0xFF30D158.toInt(), "Dépenses" to 0xFFFF375F.toInt(), "Invest." to 0xFF64D2FF.toInt()).forEachIndexed { j, (l, cc) ->
+            val lx = pad + third * j
+            cv.drawRoundRect(RectF(lx, ly - pen.dp(9f), lx + pen.dp(9f), ly), pen.dp(3f), pen.dp(3f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cc })
+            pen.text(cv, l, lx + pen.dp(14f), ly, 11.5f, Color.argb(200, 255, 255, 255), 600)
+        }
         return b
     }
 }

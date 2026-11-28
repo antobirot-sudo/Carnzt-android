@@ -1,0 +1,375 @@
+package com.anto.argent
+
+import android.content.Context
+import android.graphics.Typeface
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** État partagé entre la page web et l'île native. */
+object Isl {
+    var camX by mutableFloatStateOf(-1f)   // dp
+    var camY by mutableFloatStateOf(18f)
+    var camD by mutableFloatStateOf(0f)
+    var solde by mutableStateOf("")
+    var prog by mutableFloatStateOf(0f)
+    var openReq by mutableIntStateOf(0)
+    var closeReq by mutableIntStateOf(0)
+    var isOpen by mutableStateOf(false)
+}
+
+data class NCat(val icon: String, val label: String, val color: Color)
+private val CATS = mapOf(
+    'd' to listOf(NCat("checkroom", "Vêtements", Color(0xFFDB6A9E)), NCat("devices", "High-tech", Color(0xFF4F86C6)), NCat("bed", "Chambre", Color(0xFF2E9C8A)), NCat("sports_soccer", "Loisirs & sport", Color(0xFF9B6BDF)), NCat("restaurant", "Nourriture & sorties", Color(0xFFE2645A)), NCat("school", "Scolaire & divers", Color(0xFF5B6B82)), NCat("autorenew", "Abonnements", Color(0xFF8A8A86))),
+    'g' to listOf(NCat("language", "Webario", Color(0xFF4C8DFF)), NCat("nfc", "Cartes NFC", Color(0xFF2E9C8A)), NCat("sell", "Vinted", Color(0xFFDB6A9E)), NCat("redeem", "Étrennes", Color(0xFFE2645A)), NCat("child_care", "Baby-sitting", Color(0xFF9B6BDF)), NCat("more_horiz", "Autre", Color(0xFF8A8A86))),
+    'i' to listOf(NCat("auto_awesome", "Outils IA", Color(0xFF9B6BDF)), NCat("web", "Sites", Color(0xFF4F86C6)), NCat("campaign", "Publicité", Color(0xFFE2645A)), NCat("inventory_2", "Produit", Color(0xFF2E9C8A)), NCat("recycling", "Achat-revente", Color(0xFFDB6A9E)), NCat("more_horiz", "Autre", Color(0xFF8A8A86))),
+)
+private val TYPES = listOf('d' to "Dépense", 'g' to "Gain", 'i' to "Invest.")
+private val DAYS = listOf("Aujourd’hui", "Hier", "Avant-hier")
+private val BLUE = Color(0xFF0A84FF)
+private val KEY = Color(0xFF1C1C1E)
+private val GRAY = Color(0xFF8E8E93)
+
+private val typefaces = HashMap<String, Typeface>()
+private fun inter(c: Context, w: Int): FontFamily = FontFamily(typefaces.getOrPut("i$w") {
+    runCatching { Typeface.Builder(c.assets, "fonts/inter.ttf").setFontVariationSettings("'wght' $w").build() }.getOrNull() ?: Typeface.DEFAULT
+})
+private fun symbols(c: Context): FontFamily = FontFamily(typefaces.getOrPut("s") {
+    runCatching { Typeface.Builder(c.assets, "fonts/symbols.ttf").setFontVariationSettings("'FILL' 0, 'wght' 400").build() }.getOrNull() ?: Typeface.DEFAULT
+})
+
+private fun tick(c: Context, strong: Boolean = false) {
+    runCatching {
+        val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) (c.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        else @Suppress("DEPRECATION") (c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+        if (Build.VERSION.SDK_INT >= 29) v.vibrate(VibrationEffect.createPredefined(if (strong) VibrationEffect.EFFECT_CLICK else VibrationEffect.EFFECT_TICK))
+        else v.vibrate(VibrationEffect.createOneShot(if (strong) 18 else 6, 120))
+    }
+}
+
+private enum class Ph { Idle, Open, Saving, Done, Closing }
+
+/** Donnée d'une saisie, envoyée à la page pour l'ajouter au tableau. */
+data class Entry(val type: Char, val amount: Double, val cat: Int, val pro: Boolean, val dayOff: Int, val note: String)
+
+@Composable
+fun IslandLayer(screenW: Dp, onSave: (Entry, (String) -> Unit) -> Unit) {
+    val c = androidx.compose.ui.platform.LocalContext.current
+    val focus = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val f400 = remember { inter(c, 400) }; val f600 = remember { inter(c, 600) }; val f700 = remember { inter(c, 700) }
+    val sym = remember { symbols(c) }
+
+    val rs = maxOf(28f, Isl.camD + 10f)
+    val camX = if (Isl.camX < 0) screenW.value / 2 else Isl.camX
+    val top = Isl.camY - rs / 2
+    val W = minOf(screenW.value - 24f, 360f)
+    val H = rs + 10f + 476f
+    val pillW = minOf(screenW.value - 60f, 264f)
+    val pillH = maxOf(40f, rs + 6f)
+
+    var ph by remember { mutableStateOf(Ph.Idle) }
+    val sw = remember { Animatable(rs) }; val sh = remember { Animatable(rs) }; val sr = remember { Animatable(rs / 2) }
+    val panelA = remember { Animatable(0f) }; val pillA = remember { Animatable(0f) }; val ringA = remember { Animatable(1f) }; val scrimA = remember { Animatable(0f) }
+    val halo = remember { Animatable(0f) }
+
+    var type by remember { mutableStateOf('d') }
+    var cat by remember { mutableIntStateOf(4) }
+    var pro by remember { mutableStateOf(false) }
+    var day by remember { mutableIntStateOf(0) }
+    var note by remember { mutableStateOf("") }
+    var amt by remember { mutableStateOf("") }
+    var saved by remember { mutableStateOf(false) }
+    var pillText by remember { mutableStateOf("") }
+    var pillSolde by remember { mutableStateOf("") }
+    var pillCat by remember { mutableStateOf(CATS.getValue('d')[4]) }
+    val shake = remember { Animatable(0f) }
+    var pop by remember { mutableIntStateOf(0) }
+
+    val springOpen = spring<Float>(dampingRatio = .78f, stiffness = 420f)
+    val springSoft = spring<Float>(dampingRatio = .86f, stiffness = 520f)
+
+    fun shapeTo(w: Float, h: Float, r: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
+        scope.launch { sw.animateTo(w, spec) }; scope.launch { sh.animateTo(h, spec) }; scope.launch { sr.animateTo(r, spec) }
+    }
+
+    fun open() {
+        if (ph == Ph.Open || ph == Ph.Saving) return
+        type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
+        ph = Ph.Open; Isl.isOpen = true; tick(c)
+        scope.launch { pillA.animateTo(0f, tween(100)) }
+        scope.launch { ringA.animateTo(0f, tween(90)) }
+        scope.launch { scrimA.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+        shapeTo(W, H, 44f, springOpen)
+        scope.launch { delay(90); panelA.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+    }
+
+    fun toIdle() {
+        ph = Ph.Closing; Isl.isOpen = false
+        scope.launch { panelA.animateTo(0f, tween(110)) }
+        scope.launch { pillA.animateTo(0f, tween(110)) }
+        scope.launch { scrimA.animateTo(0f, tween(240, easing = FastOutSlowInEasing)) }
+        scope.launch {
+            delay(60)
+            val spec = tween<Float>(380, easing = FastOutSlowInEasing)
+            launch { sw.animateTo(rs, spec) }; launch { sr.animateTo(rs / 2, spec) }
+            sh.animateTo(rs, spec)
+            ph = Ph.Idle
+            ringA.animateTo(1f, tween(220))
+            halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); halo.snapTo(0f)
+        }
+        focus.clearFocus()
+    }
+
+    fun save() {
+        val v = amt.replace(',', '.').toDoubleOrNull() ?: 0.0
+        if (v <= 0) { tick(c, true); scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320, easing = LinearEasing)); shake.snapTo(0f) }; return }
+        ph = Ph.Saving; saved = true; tick(c, true); focus.clearFocus()
+        val e = Entry(type, (v * 100).roundToInt() / 100.0, cat, pro, day, note.trim())
+        pillCat = CATS.getValue(type)[cat]
+        pillText = (if (type == 'g') "+" else "−") + amt + " €"
+        onSave(e) { s -> pillSolde = s }
+        scope.launch {
+            delay(380)
+            panelA.animateTo(0f, tween(120))
+            scope.launch { scrimA.animateTo(0f, tween(260)) }
+            Isl.isOpen = false
+            shapeTo(pillW, pillH, pillH / 2, springSoft)
+            delay(120); ph = Ph.Done
+            pillA.animateTo(1f, tween(220))
+            delay(2600)
+            if (ph == Ph.Done) toIdle()
+        }
+    }
+
+    LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
+    LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && (ph == Ph.Open)) toIdle() }
+    LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }
+
+    Box(Modifier.fillMaxSize()) {
+        if (scrimA.value > 0.01f) Box(
+            Modifier.fillMaxSize().graphicsLayer { alpha = scrimA.value }.background(Color(0x7A000000))
+                .pointerInput(Unit) { detectTapGestures { if (ph == Ph.Open) toIdle() } }
+        )
+
+        // la forme noire unique, ancrée sur la caméra
+        val w = sw.value; val h = sh.value; val r = sr.value.coerceIn(0f, minOf(w, h) / 2)
+        Box(
+            Modifier
+                .offset { IntOffset(((camX - w / 2).dp.toPx()).roundToInt(), (top.dp.toPx()).roundToInt()) }
+                .size(w.dp, h.dp)
+                .clip(RoundedCornerShape(r.dp))
+                .background(Color.Black)
+        ) {
+            // anneau au repos
+            if (ringA.value > 0.01f) {
+                val press = remember { MutableInteractionSource() }
+                val pressed by press.collectIsPressedAsState()
+                val sc by animateFloatAsState(if (pressed) .86f else 1f, spring(.6f, 600f), label = "p")
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = ringA.value; scaleX = sc; scaleY = sc }
+                    .pointerInput(Unit) {
+                        detectTapGestures(onPress = {
+                            val job = scope.launch { delay(280); if (ph == Ph.Idle) open() }
+                            val ok = tryAwaitRelease()
+                            if (ph == Ph.Idle && ok) { job.cancel(); open() } else job.cancel()
+                        })
+                    }) {
+                    Canvas(Modifier.fillMaxSize().padding(1.dp)) {
+                        val stroke = 2.6.dp.toPx(); val rad = size.minDimension / 2 - stroke / 2
+                        drawCircle(Color(0xFF2A2A2C), rad, style = Stroke(stroke))
+                        drawArc(Color(0xFF4C8DFF), -90f, 360f * Isl.prog.coerceIn(0.004f, 1f), false,
+                            topLeft = Offset(size.width / 2 - rad, size.height / 2 - rad), size = androidx.compose.ui.geometry.Size(rad * 2, rad * 2), style = Stroke(stroke, cap = StrokeCap.Round))
+                    }
+                }
+            }
+            // contenu de la saisie, posé à sa taille finale pour ne jamais être recalculé pendant l'animation
+            if (panelA.value > 0.01f) Box(
+                Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(W.dp, H.dp)
+                    .graphicsLayer { alpha = panelA.value; translationY = (1f - panelA.value) * -10.dp.toPx() }
+            ) {
+                Panel(rs, f400, f600, f700, sym, type, cat, pro, day, note, amt, saved, shake.value, pop,
+                    onType = { t -> if (t != type) { type = t; cat = 0; pro = t != 'd'; tick(c) } },
+                    onCat = { i -> cat = i; tick(c) }, onPro = { p -> pro = p; tick(c) },
+                    onDay = { day = (day + 1) % 3; tick(c) }, onNote = { note = it },
+                    onKey = { k ->
+                        tick(c)
+                        when {
+                            k == "⌫" -> amt = amt.dropLast(1)
+                            k == "," && (amt.contains(',') || amt.isEmpty()) -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
+                            k != "," && amt.contains(',') && amt.substringAfter(',').length >= 2 -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
+                            amt.length >= 7 -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
+                            else -> { amt = (if (amt == "0" && k != ",") "" else amt) + k; pop++ }
+                        }
+                    },
+                    onSave = { save() })
+            }
+            // pilule de confirmation
+            if (pillA.value > 0.01f) Row(
+                Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(pillW.dp, pillH.dp).graphicsLayer { alpha = pillA.value; translationY = (1f - pillA.value) * 6.dp.toPx() }
+                    .clickable(remember { MutableInteractionSource() }, null) { if (ph == Ph.Done) toIdle() }
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(pillCat.color), contentAlignment = Alignment.Center) {
+                    Text(pillCat.icon, fontFamily = sym, fontSize = 15.sp, color = Color.White)
+                }
+                Spacer(Modifier.width(9.dp))
+                Text(pillText, fontFamily = f700, fontSize = 14.sp, color = Color.White, maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                if (pillSolde.isNotEmpty()) Text("Solde ", fontFamily = f400, fontSize = 12.sp, color = GRAY)
+                Text(pillSolde, fontFamily = f600, fontSize = 12.sp, color = Color(0xFF4C8DFF), maxLines = 1)
+            }
+        }
+        // halo après fermeture
+        if (halo.value > 0f && ph == Ph.Idle) Box(
+            Modifier.offset { IntOffset(((camX - rs / 2).dp.toPx()).roundToInt(), (top.dp.toPx()).roundToInt()) }.size(rs.dp)
+                .graphicsLayer { val s = 1f + halo.value * .9f; scaleX = s; scaleY = s; alpha = (1f - halo.value) * .5f }
+                .background(Color(0xFF4C8DFF), CircleShape)
+        )
+    }
+}
+
+@Composable
+private fun Panel(
+    rs: Float, f400: FontFamily, f600: FontFamily, f700: FontFamily, sym: FontFamily,
+    type: Char, cat: Int, pro: Boolean, day: Int, note: String, amt: String, saved: Boolean, shake: Float, pop: Int,
+    onType: (Char) -> Unit, onCat: (Int) -> Unit, onPro: (Boolean) -> Unit, onDay: () -> Unit, onNote: (String) -> Unit, onKey: (String) -> Unit, onSave: () -> Unit
+) {
+    val cats = CATS.getValue(type)
+    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = (rs + 10f).dp, bottom = 16.dp)) {
+        Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Nouveau mouvement", fontFamily = f400, fontSize = 13.sp, color = GRAY, modifier = Modifier.weight(1f))
+            listOf(false to "Perso", true to "Pro").forEach { (v, l) ->
+                val on = pro == v
+                Box(Modifier.padding(start = 4.dp).clip(CircleShape).background(if (on) Color.White else Color.Transparent).border(1.dp, if (on) Color.White else Color(0xFF2C2C2E), CircleShape)
+                    .clickable(remember { MutableInteractionSource() }, null) { onPro(v) }.padding(horizontal = 11.dp, vertical = 3.dp)) {
+                    Text(l, fontFamily = f600, fontSize = 12.sp, color = if (on) Color.Black else GRAY)
+                }
+            }
+        }
+        // sélecteur à pastille glissante
+        val idx = TYPES.indexOfFirst { it.first == type }
+        val thumb by animateFloatAsState(idx.toFloat(), spring(.8f, 500f), label = "seg")
+        BoxWithConstraints(Modifier.padding(top = 10.dp).fillMaxWidth().height(34.dp).clip(RoundedCornerShape(10.dp)).background(KEY).padding(2.dp)) {
+            val cw = maxWidth / 3
+            Box(Modifier.offset(x = cw * thumb).width(cw).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Color(0xFF3A3A3C)))
+            Row(Modifier.fillMaxSize()) {
+                TYPES.forEach { (t, l) ->
+                    Box(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { onType(t) }, contentAlignment = Alignment.Center) {
+                        Text(l, fontFamily = if (t == type) f600 else f400, fontSize = 13.sp, color = if (t == type) Color.White else GRAY)
+                    }
+                }
+            }
+        }
+        // montant
+        val popA = remember { Animatable(1f) }
+        LaunchedEffect(pop) { if (pop > 0) { popA.snapTo(.86f); popA.animateTo(1f, spring(.45f, 700f)) } }
+        val sx = if (shake > 0f) kotlin.math.sin(shake * Math.PI * 6).toFloat() * (1f - shake) * 10f else 0f
+        Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(58.dp).graphicsLayer { translationX = sx.dp.toPx(); scaleX = popA.value; scaleY = popA.value },
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-2).sp, color = if (amt.isEmpty()) Color(0xFF3A3A3C) else Color.White, maxLines = 1)
+            Text(" €", fontFamily = f600, fontSize = 22.sp, color = Color(0xFF636366))
+        }
+        Text(cats[cat].label, fontFamily = f600, fontSize = 12.sp, color = cats[cat].color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().height(16.dp))
+        Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            cats.forEachIndexed { i, cc ->
+                val on = i == cat
+                val s by animateFloatAsState(if (on) 1.1f else 1f, spring(.55f, 500f), label = "c")
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(RoundedCornerShape(13.dp)).background(if (on) cc.color else KEY)
+                        .clickable(remember { MutableInteractionSource() }, null) { onCat(i) }, contentAlignment = Alignment.Center) {
+                        Text(cc.icon, fontFamily = sym, fontSize = 20.sp, color = if (on) Color.White else cc.color)
+                    }
+                }
+            }
+        }
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth().height(36.dp)) {
+            Row(Modifier.fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(KEY).clickable(remember { MutableInteractionSource() }, null) { onDay() }.padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("calendar_today", fontFamily = sym, fontSize = 16.sp, color = GRAY)
+                Spacer(Modifier.width(5.dp))
+                Text(DAYS[day], fontFamily = f400, fontSize = 13.sp, color = Color.White)
+            }
+            Spacer(Modifier.width(6.dp))
+            val fm = LocalFocusManager.current
+            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(KEY).padding(horizontal = 11.dp), contentAlignment = Alignment.CenterStart) {
+                if (note.isEmpty()) Text("Note (facultatif)", fontFamily = f400, fontSize = 14.sp, color = Color(0xFF636366))
+                BasicTextField(note, { if (it.length <= 60) onNote(it) }, singleLine = true,
+                    textStyle = TextStyle(fontFamily = f400, fontSize = 14.sp, color = Color.White), cursorBrush = SolidColor(BLUE),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { fm.clearFocus() }),
+                    modifier = Modifier.fillMaxWidth())
+            }
+        }
+        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf(listOf("1", "2", "3", "⌫"), listOf("4", "5", "6", ","), listOf("7", "8", "9", "0")).forEach { rowK ->
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    rowK.forEach { k ->
+                        val src = remember { MutableInteractionSource() }
+                        val pressed by src.collectIsPressedAsState()
+                        val s by animateFloatAsState(if (pressed) .92f else 1f, spring(.6f, 900f), label = "k")
+                        Box(Modifier.weight(1f).height(42.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(RoundedCornerShape(12.dp))
+                            .background(if (pressed) Color(0xFF3A3A3C) else KEY).clickable(src, null) { onKey(k) }, contentAlignment = Alignment.Center) {
+                            if (k == "⌫") Text("backspace", fontFamily = sym, fontSize = 22.sp, color = Color.White)
+                            else Text(k, fontFamily = f400, fontSize = 20.sp, color = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        val src = remember { MutableInteractionSource() }
+        val pressed by src.collectIsPressedAsState()
+        val s by animateFloatAsState(if (pressed) .97f else 1f, spring(.6f, 800f), label = "ok")
+        val doneA by animateFloatAsState(if (saved) 1f else 0f, tween(260), label = "d")
+        Box(Modifier.fillMaxWidth().height(48.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape).background(BLUE).clickable(src, null) { if (!saved) onSave() }, contentAlignment = Alignment.Center) {
+            Text("Enregistrer", fontFamily = f600, fontSize = 16.sp, color = Color.White, modifier = Modifier.graphicsLayer { alpha = 1f - doneA; scaleX = 1f - doneA * .1f; scaleY = 1f - doneA * .1f })
+            Text("check", fontFamily = sym, fontSize = 26.sp, color = Color.White, modifier = Modifier.graphicsLayer { alpha = doneA; scaleX = .6f + doneA * .4f; scaleY = .6f + doneA * .4f })
+        }
+    }
+}

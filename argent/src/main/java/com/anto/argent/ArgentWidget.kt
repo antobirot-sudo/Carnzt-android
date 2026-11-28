@@ -72,6 +72,35 @@ class DashboardWidget : GlanceAppWidget() {
     }
 }
 
+/** Variantes à comparer. */
+class RingsWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Anneaux", 0, 0) { c, w, h, k -> Art.ringsOnly(c, d, w, h, k) } }
+    }
+}
+
+class MonthWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Ce mois ${d.res}", 52, 8) { c, w, h, k -> Art.month(c, d, w, h, k) } }
+    }
+}
+
+class BarsWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val d = WData.load(context)
+        provideContent { Drawn("Six derniers mois", 48, 8) { c, w, h, k -> Art.bars(c, d, w, h, k) } }
+    }
+}
+
+class RingsWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = RingsWidget() }
+class MonthWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = MonthWidget() }
+class BarsWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = BarsWidget() }
+
 class SoldeWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = SoldeWidget() }
 class ArgentWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ArgentWidget() }
 class DashboardWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = DashboardWidget() }
@@ -80,4 +109,7 @@ suspend fun updateAllWidgets(c: Context) {
     runCatching { SoldeWidget().updateAll(c) }
     runCatching { ArgentWidget().updateAll(c) }
     runCatching { DashboardWidget().updateAll(c) }
+    runCatching { RingsWidget().updateAll(c) }
+    runCatching { MonthWidget().updateAll(c) }
+    runCatching { BarsWidget().updateAll(c) }
 }

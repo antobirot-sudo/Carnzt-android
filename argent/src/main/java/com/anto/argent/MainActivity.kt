@@ -1,7 +1,13 @@
 package com.anto.argent
 
 import android.annotation.SuppressLint
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import android.widget.FrameLayout
+import android.view.ViewGroup
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -31,7 +37,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var insetJs = ""
     private var pendingAdd = false
@@ -71,7 +77,7 @@ class MainActivity : Activity() {
                 if (insetJs.isNotEmpty()) view.evaluateJavascript(insetJs, null)
                 applyTheme()
                 loaded = true
-                if (pendingAdd) { pendingAdd = false; view.postDelayed({ view.evaluateJavascript("window.openAdd&&openAdd()", null) }, 450) }
+                if (pendingAdd) { pendingAdd = false; view.postDelayed({ Isl.openReq++ }, 350) }
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
@@ -84,7 +90,26 @@ class MainActivity : Activity() {
         web.isLongClickable = false
         web.isHapticFeedbackEnabled = false
         pendingAdd = intent?.getBooleanExtra("add", false) == true
-        setContentView(web)
+        val island = ComposeView(this).apply {
+            setContent {
+                IslandLayer(LocalConfiguration.current.screenWidthDp.dp) { e, done ->
+                    val js = JSONObject().put("type", e.type.toString()).put("amount", e.amount).put("cat", e.cat).put("pro", e.pro).put("dayOff", e.dayOff).put("note", e.note)
+                    web.evaluateJavascript("window.nativeAdd?nativeAdd($js):''") { r -> done(r.trim('"')) }
+                }
+            }
+        }
+        val root = FrameLayout(this)
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(island, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (Isl.isOpen) { Isl.closeReq++; return }
+                web.evaluateJavascript("window.onBack?onBack():false") { r ->
+                    if (r != "true") { isEnabled = false; onBackPressedDispatcher.onBackPressed(); isEnabled = true }
+                }
+            }
+        })
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, ins ->
             val d = resources.displayMetrics.density
@@ -100,21 +125,12 @@ class MainActivity : Activity() {
                     cx = it.exactCenterX(); cy = it.exactCenterY()
                     cd = minOf(it.width(), it.height()).toFloat()
                 }
+            Isl.camX = cx / d; Isl.camY = cy / d; Isl.camD = cd / d
             insetJs = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
             v.post { web.evaluateJavascript(insetJs, null) }
             ins
         }
         web.loadUrl("file:///android_asset/index.html")
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        web.evaluateJavascript("window.onBack?onBack():false") { r ->
-            if (r != "true") {
-                @Suppress("DEPRECATION")
-                super.onBackPressed()
-            }
-        }
     }
 
     private fun isDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -138,7 +154,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra("add", false)) {
-            if (loaded) web.postDelayed({ web.evaluateJavascript("window.openAdd&&openAdd()", null) }, 250) else pendingAdd = true
+            if (loaded) web.postDelayed({ Isl.openReq++ }, 200) else pendingAdd = true
         }
     }
 
@@ -195,6 +211,15 @@ class MainActivity : Activity() {
         fun widget(json: String) {
             getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putString("data", json).apply()
             CoroutineScope(Dispatchers.Default).launch { updateAllWidgets(this@MainActivity) }
+        }
+
+        @JavascriptInterface
+        fun openIsland() { runOnUiThread { Isl.openReq++ } }
+
+        @JavascriptInterface
+        fun islandState(json: String) {
+            val o = runCatching { JSONObject(json) }.getOrNull() ?: return
+            runOnUiThread { Isl.solde = o.optString("solde"); Isl.prog = o.optDouble("prog", 0.0).toFloat() }
         }
 
         @JavascriptInterface

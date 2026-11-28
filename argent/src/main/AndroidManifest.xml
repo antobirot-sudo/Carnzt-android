@@ -32,5 +32,17 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
         </receiver>
+        <receiver android:name=".RingsWidgetReceiver" android:exported="true" android:label="Argent · Anneaux">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rings" />
+        </receiver>
+        <receiver android:name=".MonthWidgetReceiver" android:exported="true" android:label="Argent · Ce mois">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month" />
+        </receiver>
+        <receiver android:name=".BarsWidgetReceiver" android:exported="true" android:label="Argent · Six mois">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_bars" />
+        </receiver>
     </application>
 </manifest>
