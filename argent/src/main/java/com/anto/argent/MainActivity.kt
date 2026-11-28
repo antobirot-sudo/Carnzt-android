@@ -70,6 +70,15 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = true
             textZoom = 100
             mediaPlaybackRequiresUserGesture = false
+            offscreenPreRaster = true
+        }
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+        // écran Samsung : on demande la fréquence la plus haute disponible (120 Hz si le téléphone l'a)
+        runCatching {
+            val disp = if (Build.VERSION.SDK_INT >= 30) display else @Suppress("DEPRECATION") windowManager.defaultDisplay
+            val cur = disp!!.mode
+            val best = disp.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }.maxByOrNull { it.refreshRate }
+            if (best != null) window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
         }
         web.addJavascriptInterface(Bridge(), "Native")
         web.webViewClient = object : WebViewClient() {
@@ -94,7 +103,10 @@ class MainActivity : ComponentActivity() {
             setContent {
                 IslandLayer(LocalConfiguration.current.screenWidthDp.dp) { e, done ->
                     val js = JSONObject().put("type", e.type.toString()).put("amount", e.amount).put("cat", e.cat).put("pro", e.pro).put("dayOff", e.dayOff).put("note", e.note)
-                    web.evaluateJavascript("window.nativeAdd?nativeAdd($js):''") { r -> done(r.trim('"')) }
+                    web.evaluateJavascript("window.nativeAdd?nativeAdd($js):null") { r ->
+                        val o = runCatching { JSONObject(r) }.getOrNull()
+                        if (o != null) done(Saved(o.optDouble("old").toFloat(), o.optDouble("new").toFloat()))
+                    }
                 }
             }
         }

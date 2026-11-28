@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -98,8 +99,14 @@ private enum class Ph { Idle, Open, Saving, Done, Closing }
 /** Donnée d'une saisie, envoyée à la page pour l'ajouter au tableau. */
 data class Entry(val type: Char, val amount: Double, val cat: Int, val pro: Boolean, val dayOff: Int, val note: String)
 
+private val FR = java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE)
+private fun euro0(v: Float) = FR.format(Math.round(v)) + " €"
+
+/** Résultat renvoyé par la page après un ajout : ancien et nouveau solde. */
+data class Saved(val old: Float, val new: Float)
+
 @Composable
-fun IslandLayer(screenW: Dp, onSave: (Entry, (String) -> Unit) -> Unit) {
+fun IslandLayer(screenW: Dp, onSave: (Entry, (Saved) -> Unit) -> Unit) {
     val c = androidx.compose.ui.platform.LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -111,13 +118,19 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (String) -> Unit) -> Unit) {
     val top = Isl.camY - rs / 2
     val W = minOf(screenW.value - 24f, 360f)
     val H = rs + 10f + 476f
-    val pillW = minOf(screenW.value - 60f, 264f)
-    val pillH = maxOf(40f, rs + 6f)
+    val pillW = minOf(screenW.value - 48f, 290f)
+    val pillH = maxOf(42f, rs + 8f)
 
     var ph by remember { mutableStateOf(Ph.Idle) }
+    // valeurs animées : lues seulement pendant la mise en page et le dessin, jamais pendant la composition
     val sw = remember { Animatable(rs) }; val sh = remember { Animatable(rs) }; val sr = remember { Animatable(rs / 2) }
+    val bump = remember { Animatable(1f) }
     val panelA = remember { Animatable(0f) }; val pillA = remember { Animatable(0f) }; val ringA = remember { Animatable(1f) }; val scrimA = remember { Animatable(0f) }
-    val halo = remember { Animatable(0f) }
+    val halo = remember { Animatable(0f) }; val fly = remember { Animatable(0f) }; val flyA = remember { Animatable(0f) }
+    val count = remember { Animatable(0f) }
+    var showPanel by remember { mutableStateOf(false) }; var showPill by remember { mutableStateOf(false) }
+    var showRing by remember { mutableStateOf(true) }; var showScrim by remember { mutableStateOf(false) }
+    var showFly by remember { mutableStateOf(false) }; var showHalo by remember { mutableStateOf(false) }
 
     var type by remember { mutableStateOf('d') }
     var cat by remember { mutableIntStateOf(4) }
@@ -126,96 +139,129 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (String) -> Unit) -> Unit) {
     var note by remember { mutableStateOf("") }
     var amt by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf(false) }
-    var pillText by remember { mutableStateOf("") }
-    var pillSolde by remember { mutableStateOf("") }
+    var flyText by remember { mutableStateOf("") }
+    var flyGain by remember { mutableStateOf(false) }
     var pillCat by remember { mutableStateOf(CATS.getValue('d')[4]) }
+    var soldeTxt by remember { mutableStateOf("") }
     val shake = remember { Animatable(0f) }
     var pop by remember { mutableIntStateOf(0) }
+    val ringP by animateFloatAsState(Isl.prog.coerceIn(0.004f, 1f), tween(900, easing = FastOutSlowInEasing), label = "ring")
 
-    val springOpen = spring<Float>(dampingRatio = .78f, stiffness = 420f)
-    val springSoft = spring<Float>(dampingRatio = .86f, stiffness = 520f)
+    val springOpen = spring<Float>(dampingRatio = .82f, stiffness = 340f)
+    val springPill = spring<Float>(dampingRatio = .8f, stiffness = 300f)
+    val ease = tween<Float>(360, easing = FastOutSlowInEasing)
 
     fun shapeTo(w: Float, h: Float, r: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
         scope.launch { sw.animateTo(w, spec) }; scope.launch { sh.animateTo(h, spec) }; scope.launch { sr.animateTo(r, spec) }
     }
+    fun shakeIt() { tick(c, true); scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320, easing = LinearEasing)); shake.snapTo(0f) } }
 
     fun open() {
         if (ph == Ph.Open || ph == Ph.Saving) return
         type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
         ph = Ph.Open; Isl.isOpen = true; tick(c)
-        scope.launch { pillA.animateTo(0f, tween(100)) }
-        scope.launch { ringA.animateTo(0f, tween(90)) }
-        scope.launch { scrimA.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+        showPanel = true; showScrim = true
+        scope.launch { pillA.animateTo(0f, tween(90)); showPill = false }
+        scope.launch { ringA.animateTo(0f, tween(80)); showRing = false }
+        scope.launch { scrimA.animateTo(1f, tween(280, easing = FastOutSlowInEasing)) }
         shapeTo(W, H, 44f, springOpen)
-        scope.launch { delay(90); panelA.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+        scope.launch { delay(70); panelA.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
     }
 
     fun toIdle() {
-        ph = Ph.Closing; Isl.isOpen = false
-        scope.launch { panelA.animateTo(0f, tween(110)) }
-        scope.launch { pillA.animateTo(0f, tween(110)) }
-        scope.launch { scrimA.animateTo(0f, tween(240, easing = FastOutSlowInEasing)) }
+        ph = Ph.Closing; Isl.isOpen = false; focus.clearFocus()
+        scope.launch { panelA.animateTo(0f, tween(100)); showPanel = false }
+        scope.launch { pillA.animateTo(0f, tween(120)); showPill = false }
+        scope.launch { scrimA.animateTo(0f, tween(240, easing = FastOutSlowInEasing)); showScrim = false }
         scope.launch {
-            delay(60)
-            val spec = tween<Float>(380, easing = FastOutSlowInEasing)
-            launch { sw.animateTo(rs, spec) }; launch { sr.animateTo(rs / 2, spec) }
-            sh.animateTo(rs, spec)
-            ph = Ph.Idle
-            ringA.animateTo(1f, tween(220))
-            halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); halo.snapTo(0f)
+            delay(50)
+            launch { sw.animateTo(rs, ease) }; launch { sr.animateTo(rs / 2, ease) }
+            sh.animateTo(rs, ease)
+            ph = Ph.Idle; showRing = true
+            ringA.animateTo(1f, tween(200))
+            showHalo = true; halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); showHalo = false
         }
-        focus.clearFocus()
     }
 
     fun save() {
         val v = amt.replace(',', '.').toDoubleOrNull() ?: 0.0
-        if (v <= 0) { tick(c, true); scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320, easing = LinearEasing)); shake.snapTo(0f) }; return }
+        if (v <= 0) { shakeIt(); return }
         ph = Ph.Saving; saved = true; tick(c, true); focus.clearFocus()
         val e = Entry(type, (v * 100).roundToInt() / 100.0, cat, pro, day, note.trim())
         pillCat = CATS.getValue(type)[cat]
-        pillText = (if (type == 'g') "+" else "−") + amt + " €"
-        onSave(e) { s -> pillSolde = s }
+        flyGain = type == 'g'
+        flyText = (if (flyGain) "+" else "−") + amt + " €"
+        soldeTxt = ""
+        onSave(e) { s -> scope.launch { count.snapTo(s.old); soldeTxt = euro0(s.old); delay(700); count.animateTo(s.new, tween(820, easing = FastOutSlowInEasing)) { soldeTxt = euro0(value) }; tick(c); bump.animateTo(1.05f, tween(110)); bump.animateTo(1f, spring(.5f, 500f)) } }
         scope.launch {
-            delay(380)
-            panelA.animateTo(0f, tween(120))
-            scope.launch { scrimA.animateTo(0f, tween(260)) }
+            delay(260)
+            // le montant quitte le clavier et vole jusqu'à la pilule pendant que la forme se rétracte
+            fly.snapTo(0f); flyA.snapTo(1f); showFly = true
+            scope.launch { panelA.animateTo(0f, tween(140)); showPanel = false }
+            scope.launch { scrimA.animateTo(0f, tween(320, easing = FastOutSlowInEasing)); showScrim = false }
             Isl.isOpen = false
-            shapeTo(pillW, pillH, pillH / 2, springSoft)
-            delay(120); ph = Ph.Done
-            pillA.animateTo(1f, tween(220))
-            delay(2600)
+            shapeTo(pillW, pillH, pillH / 2, springPill)
+            launch { fly.animateTo(1f, springPill) }
+            delay(300); ph = Ph.Done; showPill = true
+            launch { pillA.animateTo(1f, tween(200)) }
+            flyA.animateTo(0f, tween(160)); showFly = false
+            delay(2800)
             if (ph == Ph.Done) toIdle()
         }
     }
 
     LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
-    LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && (ph == Ph.Open)) toIdle() }
+    LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && ph == Ph.Open) toIdle() }
     LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }
 
+    val onType: (Char) -> Unit = remember { { t: Char -> if (t != type) { type = t; cat = 0; pro = t != 'd'; tick(c) } } }
+    val onCat: (Int) -> Unit = remember { { i: Int -> cat = i; tick(c) } }
+    val onPro: (Boolean) -> Unit = remember { { p: Boolean -> pro = p; tick(c) } }
+    val onDay: () -> Unit = remember { { day = (day + 1) % 3; tick(c) } }
+    val onNote: (String) -> Unit = remember { { s: String -> note = s } }
+    val onKey: (String) -> Unit = remember {
+        { k: String ->
+            tick(c)
+            when {
+                k == "⌫" -> amt = amt.dropLast(1)
+                k == "," && (amt.contains(',') || amt.isEmpty()) -> shakeIt()
+                k != "," && amt.contains(',') && amt.substringAfter(',').length >= 2 -> shakeIt()
+                amt.length >= 7 -> shakeIt()
+                else -> { amt = (if (amt == "0" && k != ",") "" else amt) + k; pop++ }
+            }
+        }
+    }
+    val onSaveClick: () -> Unit = remember { { save() } }
+
     Box(Modifier.fillMaxSize()) {
-        if (scrimA.value > 0.01f) Box(
-            Modifier.fillMaxSize().graphicsLayer { alpha = scrimA.value }.background(Color(0x7A000000))
+        if (showScrim) Box(
+            Modifier.fillMaxSize().graphicsLayer { alpha = scrimA.value }.background(Color(0x80000000))
                 .pointerInput(Unit) { detectTapGestures { if (ph == Ph.Open) toIdle() } }
         )
 
-        // la forme noire unique, ancrée sur la caméra
-        val w = sw.value; val h = sh.value; val r = sr.value.coerceIn(0f, minOf(w, h) / 2)
         Box(
             Modifier
-                .offset { IntOffset(((camX - w / 2).dp.toPx()).roundToInt(), (top.dp.toPx()).roundToInt()) }
-                .size(w.dp, h.dp)
-                .clip(RoundedCornerShape(r.dp))
+                .offset { IntOffset((camX.dp.toPx() - sw.value.dp.toPx() / 2).roundToInt(), top.dp.roundToPx()) }
+                .layout { m, _ ->
+                    val w = sw.value.dp.roundToPx().coerceAtLeast(1); val h = sh.value.dp.roundToPx().coerceAtLeast(1)
+                    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
+                    layout(w, h) { p.place(0, 0) }
+                }
+                .graphicsLayer {
+                    val r = sr.value.coerceIn(0f, minOf(sw.value, sh.value) / 2)
+                    shape = RoundedCornerShape(r.dp); clip = true
+                    scaleX = bump.value; scaleY = bump.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, .5f)
+                }
                 .background(Color.Black)
         ) {
-            // anneau au repos
-            if (ringA.value > 0.01f) {
+            if (showRing) {
                 val press = remember { MutableInteractionSource() }
                 val pressed by press.collectIsPressedAsState()
                 val sc by animateFloatAsState(if (pressed) .86f else 1f, spring(.6f, 600f), label = "p")
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = ringA.value; scaleX = sc; scaleY = sc }
                     .pointerInput(Unit) {
                         detectTapGestures(onPress = {
-                            val job = scope.launch { delay(280); if (ph == Ph.Idle) open() }
+                            val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
                             val ok = tryAwaitRelease()
                             if (ph == Ph.Idle && ok) { job.cancel(); open() } else job.cancel()
                         })
@@ -223,52 +269,48 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (String) -> Unit) -> Unit) {
                     Canvas(Modifier.fillMaxSize().padding(1.dp)) {
                         val stroke = 2.6.dp.toPx(); val rad = size.minDimension / 2 - stroke / 2
                         drawCircle(Color(0xFF2A2A2C), rad, style = Stroke(stroke))
-                        drawArc(Color(0xFF4C8DFF), -90f, 360f * Isl.prog.coerceIn(0.004f, 1f), false,
+                        drawArc(Color(0xFF4C8DFF), -90f, 360f * ringP, false,
                             topLeft = Offset(size.width / 2 - rad, size.height / 2 - rad), size = androidx.compose.ui.geometry.Size(rad * 2, rad * 2), style = Stroke(stroke, cap = StrokeCap.Round))
                     }
                 }
             }
-            // contenu de la saisie, posé à sa taille finale pour ne jamais être recalculé pendant l'animation
-            if (panelA.value > 0.01f) Box(
+            if (showPanel) Box(
                 Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(W.dp, H.dp)
                     .graphicsLayer { alpha = panelA.value; translationY = (1f - panelA.value) * -10.dp.toPx() }
             ) {
-                Panel(rs, f400, f600, f700, sym, type, cat, pro, day, note, amt, saved, shake.value, pop,
-                    onType = { t -> if (t != type) { type = t; cat = 0; pro = t != 'd'; tick(c) } },
-                    onCat = { i -> cat = i; tick(c) }, onPro = { p -> pro = p; tick(c) },
-                    onDay = { day = (day + 1) % 3; tick(c) }, onNote = { note = it },
-                    onKey = { k ->
-                        tick(c)
-                        when {
-                            k == "⌫" -> amt = amt.dropLast(1)
-                            k == "," && (amt.contains(',') || amt.isEmpty()) -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
-                            k != "," && amt.contains(',') && amt.substringAfter(',').length >= 2 -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
-                            amt.length >= 7 -> scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320)); shake.snapTo(0f) }
-                            else -> { amt = (if (amt == "0" && k != ",") "" else amt) + k; pop++ }
-                        }
-                    },
-                    onSave = { save() })
+                Panel(rs, f400, f600, f700, sym, type, cat, pro, day, note, amt, saved, shake.value, pop, onType, onCat, onPro, onDay, onNote, onKey, onSaveClick)
             }
-            // pilule de confirmation
-            if (pillA.value > 0.01f) Row(
-                Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(pillW.dp, pillH.dp).graphicsLayer { alpha = pillA.value; translationY = (1f - pillA.value) * 6.dp.toPx() }
+            if (showPill) Row(
+                Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(pillW.dp, pillH.dp)
+                    .graphicsLayer { alpha = pillA.value; translationY = (1f - pillA.value) * 4.dp.toPx() }
                     .clickable(remember { MutableInteractionSource() }, null) { if (ph == Ph.Done) toIdle() }
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(pillCat.color), contentAlignment = Alignment.Center) {
-                    Text(pillCat.icon, fontFamily = sym, fontSize = 15.sp, color = Color.White)
+                Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(pillCat.color), contentAlignment = Alignment.Center) {
+                    Text(pillCat.icon, fontFamily = sym, fontSize = 16.sp, color = Color.White)
                 }
                 Spacer(Modifier.width(9.dp))
-                Text(pillText, fontFamily = f700, fontSize = 14.sp, color = Color.White, maxLines = 1)
+                Text(flyText, fontFamily = f700, fontSize = 15.sp, color = if (flyGain) Color(0xFF30D158) else Color.White, maxLines = 1)
                 Spacer(Modifier.weight(1f))
-                if (pillSolde.isNotEmpty()) Text("Solde ", fontFamily = f400, fontSize = 12.sp, color = GRAY)
-                Text(pillSolde, fontFamily = f600, fontSize = 12.sp, color = Color(0xFF4C8DFF), maxLines = 1)
+                Text("Solde ", fontFamily = f400, fontSize = 12.sp, color = GRAY)
+                Text(soldeTxt, fontFamily = f600, fontSize = 13.sp, color = Color(0xFF4C8DFF), maxLines = 1)
             }
         }
-        // halo après fermeture
-        if (halo.value > 0f && ph == Ph.Idle) Box(
-            Modifier.offset { IntOffset(((camX - rs / 2).dp.toPx()).roundToInt(), (top.dp.toPx()).roundToInt()) }.size(rs.dp)
+        // le montant qui vole du clavier vers la pilule
+        if (showFly) {
+            val startY = top + rs + 113f; val endY = top + pillH / 2
+            val startX = camX; val endX = camX - pillW / 2 + 44f + flyText.length * 4.3f
+            Text(flyText, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-1.5).sp, color = if (flyGain) Color(0xFF30D158) else Color.White, maxLines = 1, softWrap = false,
+                modifier = Modifier.wrapContentSize(unbounded = true)
+                    .layout { m, cons -> val p = m.measure(cons.copy(minWidth = 0, minHeight = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)); layout(0, 0) {
+                        val t = fly.value
+                        val x = (startX + (endX - startX) * t).dp.roundToPx(); val y = (startY + (endY - startY) * t).dp.roundToPx()
+                        p.placeWithLayer(x - p.width / 2, y - p.height / 2) { val s = 1f - t * (1f - 15f / 50f); scaleX = s; scaleY = s; alpha = flyA.value }
+                    } })
+        }
+        if (showHalo) Box(
+            Modifier.offset { IntOffset(((camX - rs / 2).dp.toPx()).roundToInt(), top.dp.roundToPx()) }.size(rs.dp)
                 .graphicsLayer { val s = 1f + halo.value * .9f; scaleX = s; scaleY = s; alpha = (1f - halo.value) * .5f }
                 .background(Color(0xFF4C8DFF), CircleShape)
         )
