@@ -27,7 +27,8 @@ android {
             }
         }
     }
-    buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("debug") } }
+    // non débogable : le code tourne compilé et optimisé, les animations ne saccadent plus
+    buildTypes { getByName("debug") { signingConfig = signingConfigs.getByName("debug"); isDebuggable = false } }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -39,6 +40,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))
     implementation("androidx.compose.runtime:runtime")

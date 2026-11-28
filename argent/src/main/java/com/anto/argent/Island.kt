@@ -107,6 +107,15 @@ data class Saved(val old: Float, val new: Float)
 
 @Composable
 fun IslandLayer(screenW: Dp, onBusy: (Boolean) -> Unit = {}, onSave: (Entry, (Saved) -> Unit) -> Unit) {
+    // la taille de police du téléphone ne doit pas déformer l'île : tout est dessiné à l'échelle 1
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, 1f)) {
+        IslandBody(screenW, onBusy, onSave)
+    }
+}
+
+@Composable
+private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (Saved) -> Unit) -> Unit) {
     val c = androidx.compose.ui.platform.LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -218,6 +227,8 @@ fun IslandLayer(screenW: Dp, onBusy: (Boolean) -> Unit = {}, onSave: (Entry, (Sa
     }
 
     LaunchedEffect(ph == Ph.Idle) { onBusy(ph != Ph.Idle) }
+    // préchauffe : le panneau est composé une fois, invisible, pour que la première ouverture ne saccade pas
+    LaunchedEffect(Unit) { delay(500); if (ph == Ph.Idle) { panelA.snapTo(0f); showPanel = true; delay(120); if (ph == Ph.Idle) showPanel = false } }
     LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
     LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && ph == Ph.Open) toIdle() }
     LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }

@@ -144,8 +144,9 @@ class MainActivity : ComponentActivity() {
                     cd = minOf(it.width(), it.height()).toFloat()
                 }
             Isl.camX = cx / d; Isl.camY = cy / d; Isl.camD = cd / d
-            insetJs = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
-            v.post { web.evaluateJavascript(insetJs, null) }
+            val js = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
+            // on ne repousse les marges à la page que si elles changent : pas de recalcul pendant une animation
+            if (js != insetJs) { insetJs = js; v.post { web.evaluateJavascript(insetJs, null) } }
             ins
         }
         web.loadUrl("file:///android_asset/index.html")
