@@ -101,7 +101,13 @@ class MainActivity : ComponentActivity() {
         pendingAdd = intent?.getBooleanExtra("add", false) == true
         val island = ComposeView(this).apply {
             setContent {
-                IslandLayer(LocalConfiguration.current.screenWidthDp.dp) { e, done ->
+                IslandLayer(LocalConfiguration.current.screenWidthDp.dp, onBusy = { busy ->
+                    // l'heure et les notifications s'effacent pendant l'animation de l'île
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        if (busy) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
+                    }
+                }) { e, done ->
                     val js = JSONObject().put("type", e.type.toString()).put("amount", e.amount).put("cat", e.cat).put("pro", e.pro).put("dayOff", e.dayOff).put("note", e.note)
                     web.evaluateJavascript("window.nativeAdd?nativeAdd($js):null") { r ->
                         val o = runCatching { JSONObject(r) }.getOrNull()
@@ -125,8 +131,8 @@ class MainActivity : ComponentActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, ins ->
             val d = resources.displayMetrics.density
-            val sb = ins.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            val nb = ins.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val sb = ins.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            val nb = ins.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars()).bottom
             val w = if (v.width > 0) v.width else resources.displayMetrics.widthPixels
             var cx = w / 2f
             var cy = sb / 2f

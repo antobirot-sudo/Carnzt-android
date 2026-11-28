@@ -106,7 +106,7 @@ private fun euro0(v: Float) = FR.format(Math.round(v)) + " €"
 data class Saved(val old: Float, val new: Float)
 
 @Composable
-fun IslandLayer(screenW: Dp, onSave: (Entry, (Saved) -> Unit) -> Unit) {
+fun IslandLayer(screenW: Dp, onBusy: (Boolean) -> Unit = {}, onSave: (Entry, (Saved) -> Unit) -> Unit) {
     val c = androidx.compose.ui.platform.LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -156,30 +156,35 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (Saved) -> Unit) -> Unit) {
     }
     fun shakeIt() { tick(c, true); scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320, easing = LinearEasing)); shake.snapTo(0f) } }
 
+    // Une seule chorégraphie qui se chevauche : chaque élément part pendant que le précédent finit, jamais l'un après l'autre.
+    val shrink = spring<Float>(dampingRatio = .86f, stiffness = 420f)
+    val soft = FastOutSlowInEasing
+
     fun open() {
         if (ph == Ph.Open || ph == Ph.Saving) return
         type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
         ph = Ph.Open; Isl.isOpen = true; tick(c)
-        showPanel = true; showScrim = true
-        scope.launch { pillA.animateTo(0f, tween(90)); showPill = false }
-        scope.launch { ringA.animateTo(0f, tween(80)); showRing = false }
-        scope.launch { scrimA.animateTo(1f, tween(280, easing = FastOutSlowInEasing)) }
+        showPanel = true; showScrim = true;
+        scope.launch { pillA.animateTo(0f, tween(110)); showPill = false }
+        scope.launch { ringA.animateTo(0f, tween(150, easing = soft)); showRing = false }
+        scope.launch { scrimA.animateTo(1f, tween(320, easing = soft)) }
         shapeTo(W, H, 44f, springOpen)
-        scope.launch { delay(70); panelA.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
+        scope.launch { delay(40); panelA.animateTo(1f, tween(280, easing = soft)) }
     }
 
     fun toIdle() {
         ph = Ph.Closing; Isl.isOpen = false; focus.clearFocus()
-        scope.launch { panelA.animateTo(0f, tween(100)); showPanel = false }
-        scope.launch { pillA.animateTo(0f, tween(120)); showPill = false }
-        scope.launch { scrimA.animateTo(0f, tween(240, easing = FastOutSlowInEasing)); showScrim = false }
+        scope.launch { panelA.animateTo(0f, tween(120)); showPanel = false }
+        scope.launch { pillA.animateTo(0f, tween(160, easing = soft)); showPill = false }
+        scope.launch { scrimA.animateTo(0f, tween(260, easing = soft)); showScrim = false }
+        // l'anneau revient pendant que la forme se rétracte, pas après
+        showRing = true
+        scope.launch { delay(140); ringA.animateTo(1f, tween(280, easing = soft)) }
+        scope.launch { delay(170); showHalo = true; halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = soft)); showHalo = false }
         scope.launch {
-            delay(50)
-            launch { sw.animateTo(rs, ease) }; launch { sr.animateTo(rs / 2, ease) }
-            sh.animateTo(rs, ease)
-            ph = Ph.Idle; showRing = true
-            ringA.animateTo(1f, tween(200))
-            showHalo = true; halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); showHalo = false
+            launch { sw.animateTo(rs, shrink) }; launch { sr.animateTo(rs / 2, shrink) }
+            sh.animateTo(rs, shrink)
+            if (ph == Ph.Closing) ph = Ph.Idle
         }
     }
 
@@ -192,24 +197,27 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (Saved) -> Unit) -> Unit) {
         flyGain = type == 'g'
         flyText = (if (flyGain) "+" else "−") + amt + " €"
         soldeTxt = ""
-        onSave(e) { s -> scope.launch { count.snapTo(s.old); soldeTxt = euro0(s.old); delay(700); count.animateTo(s.new, tween(820, easing = FastOutSlowInEasing)) { soldeTxt = euro0(value) }; tick(c); bump.animateTo(1.05f, tween(110)); bump.animateTo(1f, spring(.5f, 500f)) } }
+        onSave(e) { s -> scope.launch { count.snapTo(s.old); soldeTxt = euro0(s.old); delay(650); count.animateTo(s.new, tween(820, easing = soft)) { soldeTxt = euro0(value) }; tick(c); bump.animateTo(1.05f, tween(110)); bump.animateTo(1f, spring(.5f, 500f)) } }
         scope.launch {
-            delay(260)
-            // le montant quitte le clavier et vole jusqu'à la pilule pendant que la forme se rétracte
+            delay(190)
+            // le montant quitte le clavier et vole jusqu'à la pilule pendant que la forme se rétracte ;
+            // la pilule apparaît pendant le vol, le texte qui vole s'efface en se posant
             fly.snapTo(0f); flyA.snapTo(1f); showFly = true
-            scope.launch { panelA.animateTo(0f, tween(140)); showPanel = false }
-            scope.launch { scrimA.animateTo(0f, tween(320, easing = FastOutSlowInEasing)); showScrim = false }
+            pillA.snapTo(0f); showPill = true
+            launch { panelA.animateTo(0f, tween(130)); showPanel = false }
+            launch { scrimA.animateTo(0f, tween(340, easing = soft)); showScrim = false }
             Isl.isOpen = false
             shapeTo(pillW, pillH, pillH / 2, springPill)
-            launch { fly.animateTo(1f, springPill) }
-            delay(300); ph = Ph.Done; showPill = true
-            launch { pillA.animateTo(1f, tween(200)) }
-            flyA.animateTo(0f, tween(160)); showFly = false
+            launch { fly.animateTo(1f, spring(dampingRatio = .88f, stiffness = 260f)) }
+            launch { delay(230); pillA.animateTo(1f, tween(240, easing = soft)) }
+            delay(280); ph = Ph.Done
+            flyA.animateTo(0f, tween(200, easing = soft)); showFly = false
             delay(2800)
             if (ph == Ph.Done) toIdle()
         }
     }
 
+    LaunchedEffect(ph == Ph.Idle) { onBusy(ph != Ph.Idle) }
     LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
     LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && ph == Ph.Open) toIdle() }
     LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }
@@ -258,7 +266,7 @@ fun IslandLayer(screenW: Dp, onSave: (Entry, (Saved) -> Unit) -> Unit) {
                 val press = remember { MutableInteractionSource() }
                 val pressed by press.collectIsPressedAsState()
                 val sc by animateFloatAsState(if (pressed) .86f else 1f, spring(.6f, 600f), label = "p")
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = ringA.value; scaleX = sc; scaleY = sc }
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = ringA.value; val g = .72f + .28f * ringA.value; scaleX = sc * g; scaleY = sc * g }
                     .pointerInput(Unit) {
                         detectTapGestures(onPress = {
                             val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
