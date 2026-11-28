@@ -8,5 +8,5 @@
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
-    <color name="bg">#F6F6F4</color>
+    <color name="bg">#F2F2F7</color>
 </resources>

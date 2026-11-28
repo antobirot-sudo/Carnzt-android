@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -55,7 +56,7 @@ class MainActivity : Activity() {
         }
 
         web = WebView(this)
-        web.setBackgroundColor(0xFFF6F6F4.toInt())
+        web.setBackgroundColor(if (isDark()) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
         web.overScrollMode = WebView.OVER_SCROLL_NEVER
         web.isVerticalScrollBarEnabled = false
         web.settings.apply {
@@ -69,6 +70,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (insetJs.isNotEmpty()) view.evaluateJavascript(insetJs, null)
+                applyTheme()
                 loaded = true
                 if (pendingAdd) { pendingAdd = false; view.postDelayed({ view.evaluateJavascript("window.openAdd&&openAdd()", null) }, 450) }
             }
@@ -114,6 +116,24 @@ class MainActivity : Activity() {
                 super.onBackPressed()
             }
         }
+    }
+
+    private fun isDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun applyTheme() {
+        val dark = isDark()
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+        web.setBackgroundColor(if (dark) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
+        window.decorView.setBackgroundColor(if (dark) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
+        web.evaluateJavascript("window.setTheme&&setTheme($dark)", null)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyTheme()
     }
 
     override fun onNewIntent(intent: Intent) {
