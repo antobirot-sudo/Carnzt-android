@@ -69,11 +69,15 @@ object Glass {
             drawBitmap(w, null, android.graphics.RectF(ox, oy, ox + w.width * sc, oy + w.height * sc), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
         }
         // dépoli léger (réduction puis agrandissement filtrés)
-        val f = 5
-        val small = Bitmap.createScaledBitmap(src, max(2, wPx / f), max(2, hPx / f), true)
+        // dépoli très léger, comme le menu : le centre reste presque net
+        val small = Bitmap.createScaledBitmap(src, max(2, (wPx / 1.8f).toInt()), max(2, (hPx / 1.8f).toInt()), true)
         val frost = Bitmap.createScaledBitmap(small, wPx, hPx, true)
-        return refract(frost, wPx, hPx, 24f * k, 18f * k, 15f * k)
+        return refract(frost, wPx, hPx, 24f * k, 26f * k, 24f * k)
     }
+
+    // même profil que le menu : surface « squircle », déviation forte au ras du bord qui s'éteint vite
+    private fun slope(x0: Float): Float { val x = max(x0, .04f); return Math.pow((1 - Math.pow((1 - x).toDouble(), 4.0)), -.75).toFloat() * Math.pow((1 - x).toDouble(), 3.0).toFloat() }
+    private val S0 = slope(.04f)
 
     /** Courbure des bords : chaque pixel proche du bord va chercher sa couleur plus vers l'intérieur, R, V et B un peu décalés. */
     private fun refract(b: Bitmap, W: Int, H: Int, rad: Float, bz: Float, S: Float): Bitmap {
@@ -93,13 +97,19 @@ object Glass {
                 var nx: Float; var ny: Float
                 if (qx > 0f && qy > 0f) { val l = hypot(ox, oy).takeIf { it > 0f } ?: 1f; nx = ox / l; ny = oy / l } else if (qx > qy) { nx = 1f; ny = 0f } else { nx = 0f; ny = 1f }
                 if (px < 0) nx = -nx; if (py < 0) ny = -ny
-                val t = 1f - ins / bz; val m = t * t * (1.6f - .6f * t) * S
-                fun at(s: Float): Int {
-                    val x = (i - nx * m * s).roundToInt().coerceIn(0, W - 1); val y = (j - ny * m * s).roundToInt().coerceIn(0, H - 1)
-                    return inp[y * W + x]
+                val m = slope(ins / bz) / S0 * S
+                // échantillonnage bilinéaire : pas d'escalier sur les bords courbés
+                fun at(s: Float, ch: Int): Int {
+                    val fx = (i - nx * m * s).coerceIn(0f, W - 1f); val fy = (j - ny * m * s).coerceIn(0f, H - 1f)
+                    val x0 = fx.toInt(); val y0 = fy.toInt(); val x1 = min(x0 + 1, W - 1); val y1 = min(y0 + 1, H - 1)
+                    val ax = fx - x0; val ay = fy - y0
+                    fun v(p: Int) = (p shr ch) and 0xFF
+                    val top = v(inp[y0 * W + x0]) * (1 - ax) + v(inp[y0 * W + x1]) * ax
+                    val bot = v(inp[y1 * W + x0]) * (1 - ax) + v(inp[y1 * W + x1]) * ax
+                    return (top * (1 - ay) + bot * ay).roundToInt()
                 }
-                val cr = at(1f); val cg = at(.9f); val cb = at(.8f)
-                out[o] = Color.argb(255, Color.red(cr), Color.green(cg), Color.blue(cb))
+                // rouge, vert et bleu déviés un peu différemment : la dispersion colorée du menu
+                out[o] = Color.argb(255, at(1f, 16), at(.9f, 8), at(.8f, 0))
             }
         }
         return Bitmap.createBitmap(out, W, H, Bitmap.Config.ARGB_8888)
