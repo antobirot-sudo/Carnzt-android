@@ -152,9 +152,18 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             if (NotifHub.enabled(ctx)) T("Messages sur l’île : activés.", 15.sp)
             else {
-                Btn("Autoriser l’accès aux notifications", C.ink, C.cream) { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                // va directement sur l'interrupteur de Carnet (Android 11+), sinon sur la liste
+                Btn("Activer les messages sur l’île", C.ink, C.cream) {
+                    val cn = android.content.ComponentName(ctx, NotifListener::class.java).flattenToString()
+                    runCatching { ctx.startActivity(android.content.Intent("android.settings.NOTIFICATION_LISTENER_DETAIL_SETTINGS").putExtra("android.provider.extra.NOTIFICATION_LISTENER_COMPONENT_NAME", cn).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                }
+                Spacer(Modifier.height(8.dp))
+                T("Interrupteur grisé ? Débloque d’abord : ⋮ en haut à droite › Autoriser les paramètres restreints, puis reviens ici.", 12.sp, C.muted, lineHeight = 17.sp)
                 Spacer(Modifier.height(6.dp))
-                T("Si l’option est grisée : Paramètres › Applications › Carnet › ⋮ › Autoriser les paramètres restreints, puis réessaie.", 12.sp, C.muted, lineHeight = 17.sp)
+                Btn("Débloquer (infos de l’appli)", C.soft, C.ink) {
+                    runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
             }
             Lbl("Claude (facultatif)")
             var key by remember { mutableStateOf(Ai.key(ctx)) }
