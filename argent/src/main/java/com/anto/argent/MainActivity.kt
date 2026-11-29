@@ -175,8 +175,9 @@ class MainActivity : ComponentActivity() {
     // Android donne la position exacte du widget touché : on la garde pour y caler le fond d'écran derrière le verre
     private fun widgetPos(i: Intent?) {
         val wid = i?.getIntExtra("wid", -1) ?: -1
+        if (wid < 0 || i?.getBooleanExtra("add", false) == true) return
+        if (!Glass.allowed()) { getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putBoolean("glassAsked", false).apply(); askGlass() }
         val sb = i?.sourceBounds ?: return
-        if (wid < 0) return
         Glass.savePos(this, wid, sb)
         CoroutineScope(Dispatchers.Default).launch { updateAllWidgets(applicationContext) }
     }
