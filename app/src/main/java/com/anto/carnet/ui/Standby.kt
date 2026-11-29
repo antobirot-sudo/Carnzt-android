@@ -136,8 +136,8 @@ private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over }
 private data class Dims(val w: Dp, val h: Dp, val r: Dp)
 
 /**
- * L'île du mode veille, en haut à droite : un rond au repos, une pilule horizontale quand un minuteur,
- * un chrono ou un message est là (comme la Dynamic Island de l'iPhone), et un appui la fait grandir vers le bas.
+ * L'île du mode veille, en haut à droite, inspirée de l'iPhone Duo : un rond au repos, une bande verticale
+ * qui descend quand un minuteur, un chrono ou un message est là, et un appui la fait éclore en grand panneau vertical.
  * Appui long : la vue d'ensemble (tâche, agenda).
  */
 @Composable
@@ -172,11 +172,11 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     }
     val d = when (mode) {
         IM.Idle -> if (pressed) Dims(32.dp, 32.dp, 16.dp) else Dims(22.dp, 22.dp, 11.dp)
-        IM.Pill -> if (both) Dims(if (pressed) 212.dp else 204.dp, 38.dp, 19.dp) else Dims(if (pressed) 152.dp else 144.dp, if (pressed) 40.dp else 38.dp, 20.dp)
-        IM.Peek -> Dims(244.dp, 40.dp, 20.dp)
-        IM.Expand -> Dims(330.dp, if (both) 172.dp else 164.dp, 42.dp)
-        IM.Done -> Dims(330.dp, 142.dp, 42.dp)
-        IM.Notif -> Dims(340.dp, if (phase == 3) 214.dp else 150.dp, 40.dp)
+        IM.Pill -> if (both) Dims(if (pressed) 50.dp else 46.dp, if (pressed) 206.dp else 196.dp, 23.dp) else Dims(if (pressed) 50.dp else 46.dp, if (pressed) 136.dp else 128.dp, 23.dp)
+        IM.Peek -> Dims(46.dp, 140.dp, 23.dp)
+        IM.Expand -> Dims(232.dp, 300.dp, 38.dp)
+        IM.Done -> Dims(232.dp, 268.dp, 38.dp)
+        IM.Notif -> Dims(262.dp, if (phase == 3) 320.dp else 262.dp, 38.dp)
         IM.Over -> Dims(360.dp, 196.dp, 44.dp)
     }
     val spr = spring<Dp>(dampingRatio = 0.72f, stiffness = 380f)
@@ -243,38 +243,30 @@ private val Tnum = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnu
 private fun Num(s: String, col: Color, size: androidx.compose.ui.unit.TextUnit, w: Int = 600, modifier: Modifier = Modifier) =
     Text(s, color = col, fontSize = size, fontFamily = Sans, fontWeight = FontWeight(w), maxLines = 1, style = Tnum, modifier = modifier)
 
-/** Pilule : comme l'iPhone, un repère à gauche et le temps à droite (minuteur à gauche, chrono à droite quand les deux tournent). */
+/** Bande verticale : l'anneau en haut, le temps dessous (minuteur puis chrono quand les deux tournent). */
 @Composable
 private fun PillContent(now: Long, both: Boolean) {
-    Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (both) {
-            Ring(Timer.progress(now), Orange, 20.dp, 3.dp, track = Orange.copy(alpha = 0.22f))
-            Spacer(Modifier.width(7.dp))
-            Num(Timer.fmt(Timer.remaining(now)), Orange, 15.sp)
-            Spacer(Modifier.weight(1f))
-            Num(Chrono.fmt(Chrono.elapsed(now)), Cyan, 15.sp)
-            Spacer(Modifier.width(7.dp))
-            Ring((Chrono.elapsed(now) % 60_000) / 60_000f, Cyan, 20.dp, 3.dp, track = Cyan.copy(alpha = 0.22f))
-        } else if (Timer.active) {
-            Ring(Timer.progress(now), Orange, 22.dp, 3.5.dp, track = Orange.copy(alpha = 0.22f)) { if (!Timer.running) PauseGlyph(Orange, 8.dp) }
-            Spacer(Modifier.weight(1f))
-            Num(Timer.fmt(Timer.remaining(now)), if (Timer.running) Orange else Orange.copy(alpha = 0.6f), 17.sp)
-        } else {
-            val el = Chrono.elapsed(now)
-            Ring((el % 60_000) / 60_000f, Cyan, 22.dp, 3.5.dp, track = Cyan.copy(alpha = 0.22f)) { if (!Chrono.running) PauseGlyph(Cyan, 8.dp) }
-            Spacer(Modifier.weight(1f))
-            Num(Chrono.fmt(el), if (Chrono.running) Cyan else Cyan.copy(alpha = 0.6f), 17.sp)
-        }
+    @Composable fun one(p: Float, col: Color, s: String, run: Boolean) {
+        Ring(p, col, 26.dp, 3.5.dp, track = col.copy(alpha = 0.22f)) { if (!run) PauseGlyph(col, 9.dp) }
+        Spacer(Modifier.height(8.dp))
+        Num(s, if (run) col else col.copy(alpha = 0.6f), if (s.length > 5) 10.sp else 13.sp, 700)
+    }
+    Column(Modifier.fillMaxSize().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val el = Chrono.elapsed(now)
+        if (Timer.active) one(Timer.progress(now), Orange, Timer.fmt(Timer.remaining(now)), Timer.running)
+        if (both) { Spacer(Modifier.height(12.dp)); Box(Modifier.width(18.dp).height(1.dp).background(Color.White.copy(alpha = 0.15f))); Spacer(Modifier.height(12.dp)) }
+        if (Chrono.active) one((el % 60_000) / 60_000f, Cyan, Chrono.fmt(el), Chrono.running)
     }
 }
 
 @Composable
 private fun PeekContent(m: Msg) {
-    Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        MsgImage(m, 26.dp)
-        Spacer(Modifier.width(10.dp))
-        T(m.title.ifBlank { m.app }, 14.sp, Color.White, FontWeight(600), maxLines = 1, modifier = Modifier.weight(1f))
-        m.icon?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(20.dp).clip(RoundedCornerShape(6.dp))) }
+    Column(Modifier.fillMaxSize().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        MsgImage(m, 32.dp)
+        Spacer(Modifier.height(10.dp))
+        m.icon?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(22.dp).clip(RoundedCornerShape(6.dp))) }
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF8E7CFF)))
     }
 }
 
@@ -286,20 +278,18 @@ private fun RoundBtn(bg: Color, size: Dp = 46.dp, onClick: () -> Unit, content: 
 @Composable
 private fun TimerPanel(now: Long, collapse: () -> Unit) {
     val ctx = LocalContext.current
-    Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Ring(Timer.progress(now), Orange, 128.dp, 9.dp, track = Orange.copy(alpha = 0.16f)) { Num(Timer.fmt(Timer.remaining(now)), Color.White, 28.sp, 300) }
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            T(if (Timer.running) "Minuteur" else "Minuteur · pause", 13.sp, Orange, FontWeight(600), maxLines = 1)
-            T("Fin à " + hm(java.time.LocalTime.now().plusSeconds(Timer.remaining(now) / 1000)), 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RoundBtn(Orange.copy(alpha = 0.24f), 46.dp, { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
-                    if (Timer.running) PauseGlyph(Orange, 18.dp) else Icon(Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(26.dp))
-                }
-                RoundBtn(Color(0xFF2C2C2E), 46.dp, { Timer.add(ctx, 60_000) }) { T("+1", 14.sp, Color.White, FontWeight(700)) }
-                RoundBtn(Color(0xFF2C2C2E), 46.dp, { Timer.stop(ctx); collapse() }) { CloseGlyph(Color.White, 15.dp) }
+    Column(Modifier.fillMaxSize().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        T(if (Timer.running) "Minuteur" else "Minuteur · pause", 13.sp, Orange, FontWeight(600), maxLines = 1)
+        T("Fin à " + hm(java.time.LocalTime.now().plusSeconds(Timer.remaining(now) / 1000)), 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
+        Spacer(Modifier.height(12.dp))
+        Ring(Timer.progress(now), Orange, 140.dp, 10.dp, track = Orange.copy(alpha = 0.16f)) { Num(Timer.fmt(Timer.remaining(now)), Color.White, 30.sp, 300) }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RoundBtn(Color(0xFF2C2C2E), 46.dp, { Timer.add(ctx, 60_000) }) { T("+1", 14.sp, Color.White, FontWeight(700)) }
+            RoundBtn(Orange.copy(alpha = 0.24f), 46.dp, { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
+                if (Timer.running) PauseGlyph(Orange, 18.dp) else Icon(Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(26.dp))
             }
+            RoundBtn(Color(0xFF2C2C2E), 46.dp, { Timer.stop(ctx); collapse() }) { CloseGlyph(Color.White, 15.dp) }
         }
     }
 }
@@ -308,19 +298,17 @@ private fun TimerPanel(now: Long, collapse: () -> Unit) {
 private fun ChronoPanel(now: Long) {
     val ctx = LocalContext.current
     val el = Chrono.elapsed(now)
-    Row(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Ring((el % 60_000) / 60_000f, Cyan, 128.dp, 9.dp, track = Cyan.copy(alpha = 0.16f)) { Num(Chrono.fmt(el, true), Color.White, if (el >= 3_600_000) 22.sp else 26.sp, 300) }
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            T(if (Chrono.running) "Chronomètre" else "Chrono · pause", 13.sp, Cyan, FontWeight(600), maxLines = 1)
-            val last = Chrono.laps.lastOrNull()
-            T(if (last != null) "Tour ${Chrono.laps.size} · ${Chrono.fmt(last, true)}" else "Aucun tour", 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RoundBtn(Cyan.copy(alpha = 0.24f), 46.dp, { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }) {
-                    if (Chrono.running) PauseGlyph(Cyan, 18.dp) else Icon(Icons.Default.PlayArrow, null, tint = Cyan, modifier = Modifier.size(26.dp))
-                }
-                RoundBtn(Color(0xFF2C2C2E), 46.dp, { if (Chrono.running) Chrono.lap(ctx) else Chrono.reset(ctx) }) { T(if (Chrono.running) "Tour" else "Zéro", 12.sp, Color.White, FontWeight(700)) }
+    Column(Modifier.fillMaxSize().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        T(if (Chrono.running) "Chronomètre" else "Chrono · pause", 13.sp, Cyan, FontWeight(600), maxLines = 1)
+        val last = Chrono.laps.lastOrNull()
+        T(if (last != null) "Tour ${Chrono.laps.size} · ${Chrono.fmt(last, true)}" else "Aucun tour", 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
+        Spacer(Modifier.height(12.dp))
+        Ring((el % 60_000) / 60_000f, Cyan, 140.dp, 10.dp, track = Cyan.copy(alpha = 0.16f)) { Num(Chrono.fmt(el, true), Color.White, if (el >= 3_600_000) 24.sp else 28.sp, 300) }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RoundBtn(Color(0xFF2C2C2E), 46.dp, { if (Chrono.running) Chrono.lap(ctx) else Chrono.reset(ctx) }) { T(if (Chrono.running) "Tour" else "Zéro", 12.sp, Color.White, FontWeight(700)) }
+            RoundBtn(Cyan.copy(alpha = 0.24f), 46.dp, { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }) {
+                if (Chrono.running) PauseGlyph(Cyan, 18.dp) else Icon(Icons.Default.PlayArrow, null, tint = Cyan, modifier = Modifier.size(26.dp))
             }
         }
     }
@@ -330,20 +318,20 @@ private fun ChronoPanel(now: Long) {
 private fun BothPanel(now: Long) {
     val ctx = LocalContext.current
     val el = Chrono.elapsed(now)
-    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(0, 1).forEach { i ->
             val col = if (i == 0) Orange else Cyan
             val run = if (i == 0) Timer.running else Chrono.running
-            Row(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).background(col.copy(alpha = 0.1f)).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Ring(if (i == 0) Timer.progress(now) else (el % 60_000) / 60_000f, col, 30.dp, 4.dp, track = col.copy(alpha = 0.2f))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    T(if (i == 0) "Minuteur" else "Chronomètre", 11.sp, col, FontWeight(600))
-                    Num(if (i == 0) Timer.fmt(Timer.remaining(now)) else Chrono.fmt(el, true), Color.White, 24.sp, 300)
+            Column(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(28.dp)).background(col.copy(alpha = 0.1f)).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Ring(if (i == 0) Timer.progress(now) else (el % 60_000) / 60_000f, col, 22.dp, 3.dp, track = col.copy(alpha = 0.2f))
+                    Spacer(Modifier.width(8.dp))
+                    T(if (i == 0) "Minuteur" else "Chronomètre", 12.sp, col, FontWeight(600), modifier = Modifier.weight(1f))
+                    RoundBtn(col.copy(alpha = 0.24f), 36.dp, { if (i == 0) { if (run) Timer.pause(ctx) else Timer.resume(ctx) } else { if (run) Chrono.pause(ctx) else Chrono.start(ctx) } }) {
+                        if (run) PauseGlyph(col, 13.dp) else Icon(Icons.Default.PlayArrow, null, tint = col, modifier = Modifier.size(20.dp))
+                    }
                 }
-                RoundBtn(col.copy(alpha = 0.24f), 40.dp, { if (i == 0) { if (run) Timer.pause(ctx) else Timer.resume(ctx) } else { if (run) Chrono.pause(ctx) else Chrono.start(ctx) } }) {
-                    if (run) PauseGlyph(col, 15.dp) else Icon(Icons.Default.PlayArrow, null, tint = col, modifier = Modifier.size(22.dp))
-                }
+                Num(if (i == 0) Timer.fmt(Timer.remaining(now)) else Chrono.fmt(el, true), Color.White, 34.sp, 300)
             }
         }
     }
@@ -351,18 +339,15 @@ private fun BothPanel(now: Long) {
 
 @Composable
 private fun DonePanel(glow: Float, dismiss: () -> Unit) {
-    Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
-            Box(Modifier.size(96.dp).graphicsLayer { scaleX = 1f + 0.08f * glow; scaleY = 1f + 0.08f * glow; alpha = 0.35f * glow }.clip(CircleShape).background(Orange))
-            Ring(1f, Orange, 84.dp, 7.dp) { Num("0:00", Color.White, 20.sp, 400) }
+            Box(Modifier.size(126.dp).graphicsLayer { scaleX = 1f + 0.08f * glow; scaleY = 1f + 0.08f * glow; alpha = 0.35f * glow }.clip(CircleShape).background(Orange))
+            Ring(1f, Orange, 112.dp, 9.dp) { Num("0:00", Color.White, 24.sp, 400) }
         }
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            T("Minuteur", 13.sp, Color(0xFF8E8E93), FontWeight(600))
-            T("Terminé", 28.sp, Color.White, FontWeight(600), maxLines = 1)
-            Spacer(Modifier.height(10.dp))
-            Box(Modifier.width(110.dp).height(38.dp).clip(CircleShape).background(Orange).tap(dismiss), contentAlignment = Alignment.Center) { T("OK", 15.sp, Color.Black, FontWeight(700)) }
-        }
+        Spacer(Modifier.height(14.dp))
+        T("Minuteur terminé", 17.sp, Color.White, FontWeight(600), maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.width(140.dp).height(42.dp).clip(CircleShape).background(Orange).tap(dismiss), contentAlignment = Alignment.Center) { T("OK", 15.sp, Color.Black, FontWeight(700)) }
     }
 }
 
@@ -375,26 +360,20 @@ private fun MsgImage(m: Msg, size: Dp) {
 
 @Composable
 private fun NotifPanel(m: Msg, pinned: Boolean, onOpen: () -> Unit, onClose: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                MsgImage(m, 44.dp)
-                if (m.avatar != null && m.icon != null) androidx.compose.foundation.Image(m.icon.asImageBitmap(), null, Modifier.size(18.dp).align(Alignment.BottomEnd).clip(RoundedCornerShape(5.dp)).border(1.5.dp, Color.Black, RoundedCornerShape(5.dp)))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                T(m.title.ifBlank { m.app }, 16.sp, Color.White, FontWeight(600), maxLines = 1)
-                T("${m.app} · maintenant", 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
-            }
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 20.dp)) {
+        Box {
+            MsgImage(m, 52.dp)
+            if (m.avatar != null && m.icon != null) androidx.compose.foundation.Image(m.icon.asImageBitmap(), null, Modifier.size(20.dp).align(Alignment.BottomEnd).clip(RoundedCornerShape(6.dp)).border(1.5.dp, Color.Black, RoundedCornerShape(6.dp)))
         }
-        T(m.text, 14.sp, Color.White.copy(alpha = 0.88f), maxLines = if (pinned) 3 else 2, lineHeight = 19.sp, modifier = Modifier.padding(top = 10.dp))
-        if (pinned) {
-            Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).height(38.dp).clip(CircleShape).background(Color.White).tap(onOpen), contentAlignment = Alignment.Center) { T("Ouvrir dans ${m.app}", 14.sp, Color.Black, FontWeight(600), maxLines = 1) }
-                Box(Modifier.width(92.dp).height(38.dp).clip(CircleShape).background(Color(0xFF2C2C2E)).tap(onClose), contentAlignment = Alignment.Center) { T("Fermer", 14.sp, Color.White, FontWeight(600)) }
-            }
-        }
+        Spacer(Modifier.height(12.dp))
+        T(m.title.ifBlank { m.app }, 17.sp, Color.White, FontWeight(600), maxLines = 2, lineHeight = 21.sp)
+        T("${m.app} · maintenant", 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
+        T(m.text, 14.sp, Color.White.copy(alpha = 0.88f), maxLines = if (pinned) 5 else 4, lineHeight = 19.sp, modifier = Modifier.padding(top = 10.dp))
+        Spacer(Modifier.weight(1f))
+        if (pinned) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).height(40.dp).clip(CircleShape).background(Color.White).tap(onOpen), contentAlignment = Alignment.Center) { T("Ouvrir", 14.sp, Color.Black, FontWeight(600), maxLines = 1) }
+            Box(Modifier.weight(1f).height(40.dp).clip(CircleShape).background(Color(0xFF2C2C2E)).tap(onClose), contentAlignment = Alignment.Center) { T("Fermer", 14.sp, Color.White, FontWeight(600)) }
+        } else T("Touche pour lire en entier", 12.sp, Color(0xFF8E7CFF), FontWeight(600))
     }
 }
 
