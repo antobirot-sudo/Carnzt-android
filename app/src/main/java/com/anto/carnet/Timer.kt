@@ -112,3 +112,32 @@ class TimerReceiver : BroadcastReceiver() {
         try { NotificationManagerCompat.from(context).notify(43, n) } catch (_: SecurityException) {}
     }
 }
+
+/** Chronomètre : compte vers le haut, avec des tours. Gardé même si l'appli est fermée. */
+object Chrono {
+    var running by mutableStateOf(false)
+    var startAt by mutableLongStateOf(0L)
+    var acc by mutableLongStateOf(0L)
+    var laps by mutableStateOf(listOf<Long>())
+
+    val active get() = running || acc > 0
+    fun elapsed(now: Long = System.currentTimeMillis()) = acc + if (running) now - startAt else 0L
+
+    private fun prefs(c: Context) = c.getSharedPreferences("chrono", Context.MODE_PRIVATE)
+    private fun save(c: Context) = prefs(c).edit().putBoolean("run", running).putLong("start", startAt).putLong("acc", acc).putString("laps", laps.joinToString(",")).apply()
+    fun load(c: Context) {
+        val p = prefs(c); running = p.getBoolean("run", false); startAt = p.getLong("start", 0); acc = p.getLong("acc", 0)
+        laps = p.getString("laps", "")!!.split(",").mapNotNull { it.toLongOrNull() }
+    }
+
+    fun start(c: Context) { if (running) return; startAt = System.currentTimeMillis(); running = true; save(c) }
+    fun pause(c: Context) { if (!running) return; acc = elapsed(); running = false; save(c) }
+    fun reset(c: Context) { running = false; acc = 0; laps = emptyList(); save(c) }
+    fun lap(c: Context) { if (running) { laps = laps + elapsed(); save(c) } }
+
+    fun fmt(ms: Long, tenths: Boolean = false): String {
+        val s = ms / 1000; val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60; val d = (ms % 1000) / 100
+        val base = if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+        return if (tenths && h == 0L) "$base,$d" else base
+    }
+}

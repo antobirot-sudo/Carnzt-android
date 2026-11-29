@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Store.ensure(this)
         Timer.load(this)
+        Chrono.load(this)
         Ui.calendarGranted = Agenda.granted(this)
         Ui.requestCalendar = { calendar.launch(Manifest.permission.READ_CALENDAR) }
         if (savedInstanceState == null) {
@@ -65,6 +66,10 @@ class MainActivity : ComponentActivity() {
 
     private fun standbyWindow(on: Boolean) {
         val c = WindowCompat.getInsetsController(window, window.decorView)
+        // l'île se cale sur la caméra : on autorise le dessin autour du trou de la caméra
+        if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = if (on) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+        }
         if (on) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
