@@ -28,6 +28,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.launch
 import com.anto.carnet.*
 import kotlinx.coroutines.launch
 
@@ -117,7 +119,33 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Lbl("Mode veille")
             T("Tourne le téléphone à l’horizontale : l’horloge s’affiche en plein écran. Maintiens le petit rond en haut à droite pour voir ta prochaine tâche et ton agenda.", 14.sp, C.muted, lineHeight = 20.sp)
             Lbl("Agenda")
-            if (Ui.calendarGranted) T("Connecté au calendrier du téléphone.", 15.sp)
+            if (Ui.calendarGranted) {
+                T("Choisis les agendas affichés. Par défaut, seuls les tiens : les agendas partagés avec toi (famille, jours fériés…) sont masqués.", 14.sp, C.muted, lineHeight = 20.sp)
+                Spacer(Modifier.height(8.dp))
+                val cals = remember { Agenda.calendars(ctx) }
+                var sel by remember { mutableStateOf(Agenda.chosen(ctx)) }
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft)) {
+                    cals.forEach { k ->
+                        val on = k.id in sel
+                        Row(Modifier.fillMaxWidth().tap {
+                            sel = if (on) sel - k.id else sel + k.id
+                            Agenda.setChosen(ctx, sel); Ui.agendaV++
+                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { runCatching { com.anto.carnet.widget.MediumWidget().updateAll(ctx); com.anto.carnet.widget.SmallWidget().updateAll(ctx) } }
+                        }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(12.dp).clip(CircleShape).background(Color(k.color or (0xFF shl 24))))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                T(k.name, 15.sp, maxLines = 1)
+                                T(if (Agenda.mine(k)) k.account else "Partagé · ${k.owner}", 12.sp, C.muted, maxLines = 1)
+                            }
+                            Box(Modifier.size(24.dp).clip(CircleShape).background(if (on) C.ink else Color.Transparent).border(1.5.dp, if (on) C.ink else C.muted, CircleShape), contentAlignment = Alignment.Center) {
+                                if (on) T("✓", 13.sp, C.cream, FontWeight(700))
+                            }
+                        }
+                    }
+                    if (cals.isEmpty()) T("Aucun agenda trouvé sur le téléphone.", 14.sp, C.muted, modifier = Modifier.padding(14.dp))
+                }
+            }
             else Btn("Autoriser l’accès à l’agenda", C.ink, C.cream) { Ui.requestCalendar() }
             Lbl("Claude (facultatif)")
             var key by remember { mutableStateOf(Ai.key(ctx)) }

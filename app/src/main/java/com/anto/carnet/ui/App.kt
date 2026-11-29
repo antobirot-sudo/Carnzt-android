@@ -32,6 +32,7 @@ import java.time.LocalDateTime
 
 object Ui {
     var calendarGranted by mutableStateOf(false)
+    var agendaV by mutableStateOf(0)
     var requestCalendar: () -> Unit = {}
 }
 
@@ -47,7 +48,7 @@ fun rememberEvents(): List<Ev> {
     val ctx = LocalContext.current
     val now = rememberNow(60_000)
     var evs by remember { mutableStateOf(emptyList<Ev>()) }
-    LaunchedEffect(Ui.calendarGranted, now.minute / 5) { evs = withContext(Dispatchers.IO) { Agenda.upcoming(ctx) } }
+    LaunchedEffect(Ui.calendarGranted, Ui.agendaV, now.minute / 5) { evs = withContext(Dispatchers.IO) { Agenda.upcoming(ctx) } }
     return evs
 }
 
