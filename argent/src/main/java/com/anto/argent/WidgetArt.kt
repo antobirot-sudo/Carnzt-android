@@ -40,7 +40,8 @@ object Art {
     private class Pen(val c: Context, val k: Float) {
         fun dp(v: Float) = v * k
         fun text(cv: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, w: Int, align: Paint.Align = Paint.Align.LEFT, maxW: Float = 0f, track: Float = 0f) {
-            val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = tf(c, w); textSize = dp(size); this.color = color; textAlign = align; letterSpacing = track }
+            val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = tf(c, w); textSize = dp(size); this.color = color; textAlign = align; letterSpacing = track
+                if (Color.luminance(color) > .45f) setShadowLayer(dp(2.4f), 0f, dp(.8f), Color.argb(80, 0, 10, 30)) }
             val t = if (maxW > 0) TextUtils.ellipsize(s, p, dp(maxW), TextUtils.TruncateAt.END).toString() else s
             cv.drawText(t, x, y, p)
         }
@@ -53,8 +54,46 @@ object Art {
         val w = (wDp * k).toInt().coerceAtLeast(40); val h = (hDp * k).toInt().coerceAtLeast(40)
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b); val r = RectF(0f, 0f, w.toFloat(), h.toFloat())
-        cv.clipPath(Path().apply { addRoundRect(r, radius * k, radius * k, Path.Direction.CW) })
         return Triple(b, cv, r)
+    }
+
+    private fun a(c: Int, al: Int) = Color.argb(al, Color.red(c), Color.green(c), Color.blue(c))
+
+    /** Corps de verre liquide : verre fumé translucide (le fond d'écran passe à travers), reflet du haut, éclat diagonal, ombre interne. */
+    private fun glass(cv: Canvas, r: RectF, k: Float, tint: Int = 0, tintA: Int = 0) {
+        cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height(), Color.argb(84, 14, 18, 30), Color.argb(122, 6, 8, 16), Shader.TileMode.CLAMP) })
+        if (tintA > 0) cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, r.width(), r.height(), a(tint, tintA), a(tint, tintA / 3), Shader.TileMode.CLAMP) })
+        cv.drawRect(0f, 0f, r.width(), r.height() * .5f, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height() * .5f, Color.argb(54, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP) })
+        glow(cv, r.width() * .16f, -r.height() * .05f, maxOf(r.width(), r.height()) * .7f, Color.WHITE, .13f)
+        val sh = k * 26f
+        cv.drawRect(0f, r.height() - sh, r.width(), r.height(), Paint().apply { shader = LinearGradient(0f, r.height() - sh, 0f, r.height(), Color.TRANSPARENT, Color.argb(54, 0, 0, 0), Shader.TileMode.CLAMP) })
+    }
+
+    /** Bord du verre : épaisseur réfractée (bande claire), liseré spéculaire en dégradé, puis découpe anticrénelée des coins. */
+    private fun seal(b: Bitmap, cv: Canvas, r: RectF, k: Float, radius: Float): Bitmap {
+        val rad = radius * k
+        val i2 = k * 3.5f
+        cv.drawRoundRect(RectF(i2, i2, r.width() - i2, r.height() - i2), rad - i2, rad - i2, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = k * 5f
+            shader = LinearGradient(0f, 0f, r.width() * .4f, r.height(), Color.argb(40, 255, 255, 255), Color.argb(6, 255, 255, 255), Shader.TileMode.CLAMP) })
+        val i1 = k * .9f
+        cv.drawRoundRect(RectF(i1, i1, r.width() - i1, r.height() - i1), rad - i1, rad - i1, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = k * 1.4f
+            shader = LinearGradient(0f, 0f, r.width(), r.height(), intArrayOf(Color.argb(240, 255, 255, 255), Color.argb(46, 255, 255, 255), Color.argb(18, 255, 255, 255), Color.argb(150, 255, 255, 255)), floatArrayOf(0f, .32f, .62f, 1f), Shader.TileMode.CLAMP) })
+        val out = Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW); fillType = Path.FillType.INVERSE_WINDING }
+        cv.drawPath(out, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        return b
+    }
+
+    /** Petit panneau de verre intérieur (cartouche teinté). */
+    private fun pane(cv: Canvas, rr: RectF, rad: Float, k: Float, cols: IntArray) {
+        cv.drawRoundRect(rr, rad, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(rr.left, rr.top, rr.right, rr.bottom, cols, null, Shader.TileMode.CLAMP) })
+        cv.save(); cv.clipPath(Path().apply { addRoundRect(rr, rad, rad, Path.Direction.CW) })
+        cv.drawRect(rr.left, rr.top, rr.right, rr.top + rr.height() * .5f, Paint().apply { shader = LinearGradient(0f, rr.top, 0f, rr.top + rr.height() * .5f, Color.argb(60, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP) })
+        cv.restore()
+        cv.drawRoundRect(RectF(rr.left + k * .7f, rr.top + k * .7f, rr.right - k * .7f, rr.bottom - k * .7f), rad, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = k * 1.1f
+            shader = LinearGradient(rr.left, rr.top, rr.right, rr.bottom, intArrayOf(Color.argb(210, 255, 255, 255), Color.argb(30, 255, 255, 255), Color.argb(120, 255, 255, 255)), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP) })
     }
 
     private fun glow(cv: Canvas, x: Float, y: Float, r: Float, color: Int, alpha: Float) {
@@ -102,11 +141,23 @@ object Art {
                 cv.drawCircle(ex + sw * .12f, ey + sw * .18f, sw / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(110, 0, 0, 0) })
                 cv.drawArc(box, -90f, over, false, Paint(base).apply { color = darker(r.c, .9f) })
             }
+            val hl = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = sw * .16f; color = Color.argb(120, 255, 255, 255) }
+            val hr = rad - sw * .24f
+            cv.drawArc(RectF(cx - hr, cy - hr, cx + hr, cy + hr), -86f, (sweep - 8f).coerceAtLeast(.5f), false, hl)
+            val tr = rad + sw * .3f
+            cv.drawArc(RectF(cx - tr, cy - tr, cx + tr, cy + tr), 0f, 360f, false, Paint(hl).apply { strokeWidth = sw * .08f; color = Color.argb(34, 255, 255, 255) })
         }
     }
 
     private fun plus(cv: Canvas, pen: Pen, cx: Float, cy: Float, r: Float, bg: Int) {
-        cv.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
+        val solid = Color.alpha(bg) > 200
+        val top = if (solid) Color.argb(235, minOf(255, Color.red(bg) + 90), minOf(255, Color.green(bg) + 90), 255) else Color.argb(110, 255, 255, 255)
+        val bot = if (solid) Color.argb(220, Color.red(bg), Color.green(bg), Color.blue(bg)) else Color.argb(36, 255, 255, 255)
+        cv.drawCircle(cx, cy + r * .12f, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(50, 0, 10, 40) })
+        cv.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx - r * .35f, cy - r * .45f, r * 1.5f, top, bot, Shader.TileMode.CLAMP) })
+        cv.drawOval(RectF(cx - r * .62f, cy - r * .86f, cx + r * .3f, cy - r * .2f), Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx - r * .16f, cy - r * .6f, r * .55f, Color.argb(170, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP) })
+        cv.drawCircle(cx, cy, r - pen.dp(.6f), Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = pen.dp(1f)
+            shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, intArrayOf(Color.argb(230, 255, 255, 255), Color.argb(30, 255, 255, 255), Color.argb(140, 255, 255, 255)), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP) })
         val l = r * .42f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = pen.dp(2.4f); strokeCap = Paint.Cap.ROUND }
         cv.drawLine(cx - l, cy, cx + l, cy, p); cv.drawLine(cx, cy - l, cx, cy + l, p)
@@ -117,9 +168,8 @@ object Art {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
         val cols = if (d.neg) intArrayOf(0xFFFF6C86.toInt(), 0xFFFA2D48.toInt(), 0xFFC8102E.toInt()) else intArrayOf(0xFF5BE38A.toInt(), 0xFF26B36B.toInt(), 0xFF138A72.toInt())
-        cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, r.width() * .6f, r.height(), cols, floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP) })
-        glow(cv, r.width() * .1f, r.height() * .05f, r.width() * .7f, Color.WHITE, .22f)
-        sheen(cv, r, .45f, 46)
+        glass(cv, r, k, cols[1], 70)
+        glow(cv, r.width() * .9f, r.height() * 1.05f, r.width() * .8f, cols[0], .35f)
         val pad = pen.dp(15f)
         pen.text(cv, "SOLDE", pad, pad + pen.dp(10f), 11f, Color.argb(210, 255, 255, 255), 700, track = .08f)
         plus(cv, pen, r.width() - pad - pen.dp(13f), pad + pen.dp(11f), pen.dp(14f), Color.argb(64, 255, 255, 255))
@@ -127,18 +177,17 @@ object Art {
         pen.text(cv, d.solde, pad, pad + pen.dp(14f) + pen.dp(z), z, Color.WHITE, 700, track = -.03f)
         pen.text(cv, "${d.mois} ${d.res}", pad, pad + pen.dp(30f) + pen.dp(z), 12f, Color.argb(235, 255, 255, 255), 600, maxW = wDp - 30f)
         spark(cv, d.ser, 0f, r.height() * .62f, r.width(), r.height() - pen.dp(14f), Color.WHITE, Color.argb(90, 255, 255, 255), pen.dp(2.2f))
-        return b
+        return seal(b, cv, r, k, 24f)
     }
 
     /** Moyen : tes trois objectifs en anneaux, sur fond nuit avec des halos de couleur. */
     fun medium(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        cv.drawColor(0xFF0B0B0F.toInt())
-        glow(cv, r.width() * .12f, r.height() * 1.0f, r.height() * 1.1f, d.rings[0].c, .30f)
-        glow(cv, r.width() * .55f, -r.height() * .15f, r.height() * .9f, d.rings[1].c, .20f)
-        glow(cv, r.width() * 1.0f, r.height() * .85f, r.height() * .9f, d.rings[2].c, .20f)
-        sheen(cv, r, .4f, 18)
+        glass(cv, r, k)
+        glow(cv, r.width() * .12f, r.height() * 1.0f, r.height() * 1.1f, d.rings[0].c, .22f)
+        glow(cv, r.width() * .55f, -r.height() * .15f, r.height() * .9f, d.rings[1].c, .14f)
+        glow(cv, r.width() * 1.0f, r.height() * .85f, r.height() * .9f, d.rings[2].c, .14f)
         val pad = pen.dp(16f)
         val outer = (r.height() - pad * 2) / 2f
         val cx = pad + outer; val cy = r.height() / 2f
@@ -153,20 +202,18 @@ object Art {
             pen.text(cv, cur, x0, top + pen.dp(31f), z, Color.WHITE, 700, maxW = colW * .6f, track = -.02f)
             pen.text(cv, " / ${ri.max}", x0 + pen.width(cur, z, 700, -.02f), top + pen.dp(31f), 12.5f, Color.argb(140, 255, 255, 255), 500, maxW = colW * .45f)
         }
-        return b
+        return seal(b, cv, r, k, 24f)
     }
 
     /** Grand : tableau de bord complet. */
     fun large(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 26f)
         val pen = Pen(c, k)
-        cv.drawColor(0xFF0E0E12.toInt())
+        glass(cv, r, k)
         val topH = r.height() * .5f
         val top = RectF(0f, 0f, r.width(), topH)
-        cv.drawRect(top, Paint().apply { shader = LinearGradient(0f, 0f, r.width(), topH, intArrayOf(0xFF5E5CE6.toInt(), 0xFF0A84FF.toInt(), 0xFF32ADE6.toInt()), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP) })
-        glow(cv, r.width() * .85f, 0f, r.width() * .6f, Color.WHITE, .18f)
-        glow(cv, 0f, topH, r.width() * .6f, 0xFFBF5AF2.toInt(), .35f)
-        sheen(cv, top, .5f, 40)
+        val m6 = k * 7f
+        pane(cv, RectF(m6, m6, r.width() - m6, topH), k * 19f, k, intArrayOf(Color.argb(150, 94, 92, 230), Color.argb(130, 10, 132, 255), Color.argb(120, 50, 173, 230)))
         val pad = pen.dp(18f)
         pen.text(cv, "SOLDE ACTUEL", pad, pad + pen.dp(10f), 11f, Color.argb(215, 255, 255, 255), 700, track = .08f)
         plus(cv, pen, r.width() - pad - pen.dp(15f), pad + pen.dp(13f), pen.dp(16f), Color.argb(64, 255, 255, 255))
@@ -208,31 +255,31 @@ object Art {
             pen.text(cv, m.d, pad + s + pen.dp(10f), cyR + pen.dp(13f), 11f, Color.argb(140, 255, 255, 255), 500)
         }
         if (!d.has) pen.text(cv, "Ouvre Argent une fois pour remplir le widget", r.width() / 2, r.height() - pen.dp(30f), 12f, Color.argb(170, 255, 255, 255), 500, Paint.Align.CENTER)
-        return b
+        return seal(b, cv, r, k, 26f)
     }
 
     /** Petit, variante : les anneaux seuls, en grand, façon Activité. */
     fun ringsOnly(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        cv.drawColor(0xFF000000.toInt())
-        glow(cv, r.width() / 2, r.height() * .42f, r.width() * .7f, d.rings[0].c, .16f)
+        glass(cv, r, k)
+        glow(cv, r.width() / 2, r.height() * .42f, r.width() * .7f, d.rings[0].c, .14f)
         val outer = minOf(r.width(), r.height() - pen.dp(30f)) * .44f
         val cx = r.width() / 2; val cy = pen.dp(12f) + outer
         rings(cv, cx, cy, outer, d.rings, outer * .25f, pen.dp(2.5f))
         val y = r.height() - pen.dp(13f); val third = r.width() / 3
         d.rings.forEachIndexed { j, ri -> pen.text(cv, "${(ri.p * 100).toInt()}%", third * j + third / 2, y, 13f, ri.c, 700, Paint.Align.CENTER) }
-        return b
+        return seal(b, cv, r, k, 24f)
     }
 
     /** Moyen, variante claire : le mois en cours, net et lisible. */
     fun month(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height(), 0xFFFFFFFF.toInt(), 0xFFF2F2F7.toInt(), Shader.TileMode.CLAMP) })
+        glass(cv, r, k, 0xFF0A84FF.toInt(), 40)
         val pad = pen.dp(16f)
-        pen.text(cv, d.mois.uppercase(), pad, pad + pen.dp(10f), 11f, 0xFF8E8E93.toInt(), 700, track = .08f)
-        val col = if (d.neg) 0xFFFF3B30.toInt() else 0xFF34C759.toInt()
+        pen.text(cv, d.mois.uppercase(), pad, pad + pen.dp(10f), 11f, Color.argb(190, 255, 255, 255), 700, track = .08f)
+        val col = if (d.neg) 0xFFFF6B6B.toInt() else 0xFF5EF08A.toInt()
         val z = pen.fit(d.res, 28f, wDp - 90f, 700, -.03f)
         pen.text(cv, d.res, pad, pad + pen.dp(14f) + pen.dp(z), z, col, 700, track = -.03f)
         plus(cv, pen, r.width() - pad - pen.dp(17f), pad + pen.dp(17f), pen.dp(18f), 0xFF007AFF.toInt())
@@ -242,7 +289,7 @@ object Art {
         val iN = d.inv.filter { it.isDigit() }.toFloatOrNull() ?: 0f
         val tot = (gN + dN + iN).takeIf { it > 0f } ?: 1f
         val by = r.height() * .56f; val bh = pen.dp(9f); var x = pad; val bw = r.width() - pad * 2
-        cv.drawRoundRect(RectF(pad, by, pad + bw, by + bh), bh / 2, bh / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE5E5EA.toInt() })
+        cv.drawRoundRect(RectF(pad, by, pad + bw, by + bh), bh / 2, bh / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(46, 255, 255, 255) })
         cv.save(); cv.clipPath(Path().apply { addRoundRect(RectF(pad, by, pad + bw, by + bh), bh / 2, bh / 2, Path.Direction.CW) })
         listOf(gN to 0xFF34C759.toInt(), dN to 0xFFFF2D55.toInt(), iN to 0xFF32ADE6.toInt()).forEach { (v, cc) ->
             val w = bw * v / tot; cv.drawRect(x, by, x + w, by + bh, Paint().apply { color = cc }); x += w + if (w > 0) pen.dp(2f) else 0f
@@ -252,19 +299,19 @@ object Art {
         listOf(Triple("Gains", d.gain, 0xFF34C759.toInt()), Triple("Dépenses", d.dep, 0xFFFF2D55.toInt()), Triple("Invest.", d.inv, 0xFF32ADE6.toInt())).forEachIndexed { j, (l, v, cc) ->
             val lx = pad + third * j
             cv.drawCircle(lx + pen.dp(4f), ly - pen.dp(4f), pen.dp(4f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cc })
-            pen.text(cv, l, lx + pen.dp(12f), ly, 11.5f, 0xFF6C6C70.toInt(), 600)
-            pen.text(cv, v, lx, ly + pen.dp(19f), 15f, 0xFF000000.toInt(), 700)
+            pen.text(cv, l, lx + pen.dp(12f), ly, 11.5f, Color.argb(190, 255, 255, 255), 600)
+            pen.text(cv, v, lx, ly + pen.dp(19f), 15f, Color.WHITE, 700)
         }
-        return b
+        return seal(b, cv, r, k, 24f)
     }
 
     /** Grand, variante : six mois en barres, façon Santé. */
     fun bars(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 26f)
         val pen = Pen(c, k)
-        cv.drawColor(0xFF0E0E12.toInt())
-        glow(cv, r.width() * .9f, 0f, r.width() * .7f, 0xFF30D158.toInt(), .14f)
-        glow(cv, 0f, r.height(), r.width() * .8f, 0xFFFF375F.toInt(), .14f)
+        glass(cv, r, k)
+        glow(cv, r.width() * .9f, 0f, r.width() * .7f, 0xFF30D158.toInt(), .12f)
+        glow(cv, 0f, r.height(), r.width() * .8f, 0xFFFF375F.toInt(), .12f)
         val pad = pen.dp(18f)
         pen.text(cv, "SIX DERNIERS MOIS", pad, pad + pen.dp(10f), 11f, Color.argb(160, 255, 255, 255), 700, track = .08f)
         plus(cv, pen, r.width() - pad - pen.dp(15f), pad + pen.dp(13f), pen.dp(16f), 0xFF0A84FF.toInt())
@@ -293,6 +340,6 @@ object Art {
             cv.drawRoundRect(RectF(lx, ly - pen.dp(9f), lx + pen.dp(9f), ly), pen.dp(3f), pen.dp(3f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cc })
             pen.text(cv, l, lx + pen.dp(14f), ly, 11.5f, Color.argb(200, 255, 255, 255), 600)
         }
-        return b
+        return seal(b, cv, r, k, 26f)
     }
 }
