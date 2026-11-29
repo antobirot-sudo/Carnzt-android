@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Store.ensure(this)
+        Timer.load(this)
         Ui.calendarGranted = Agenda.granted(this)
         Ui.requestCalendar = { calendar.launch(Manifest.permission.READ_CALENDAR) }
         if (savedInstanceState == null) {
@@ -52,11 +53,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Timer.fg = true
         Ui.calendarGranted = Agenda.granted(this)
     }
 
     override fun onPause() {
         super.onPause()
+        Timer.fg = false
         Store.refreshWidgets()
     }
 

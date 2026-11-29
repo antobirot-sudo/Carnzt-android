@@ -1,6 +1,17 @@
 package com.anto.carnet.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -117,28 +128,191 @@ private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifi
     }
 }
 
+private enum class IM { Idle, Timer, TimerX, Done, Peek, Notif, Over }
+
+/**
+ * L'île du mode veille, inspirée de la Dynamic Island de l'iPhone :
+ * — minuteur en cours : pilule avec l'anneau orange et le compte à rebours ; un appui l'ouvre en grand (pause, +1 min, arrêt) ;
+ * — fin du minuteur : l'île s'ouvre et pulse en orange ;
+ * — message reçu (Discord, WhatsApp…) : l'île s'étire avec l'icône, puis s'ouvre sur le message ; un appui le garde ouvert pour le lire ou l'ouvrir ;
+ * — appui long : la vue d'ensemble (tâche, agenda).
+ */
 @Composable
 private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: Store.Day, evs: List<Ev>, modifier: Modifier) {
+    val ctx = LocalContext.current
     var pressed by remember { mutableStateOf(false) }
+    var timerX by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    val now = timerNow()
+    val msg = NotifHub.last
+    var phase by remember { mutableIntStateOf(0) } // 0 rien, 1 aperçu, 2 ouvert, 3 gardé ouvert
+    LaunchedEffect(msg?.key) {
+        if (msg == null || System.currentTimeMillis() - msg.at > 15_000) return@LaunchedEffect
+        setOpen(false); timerX = false
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        phase = 1; delay(900); phase = 2; delay(6500); if (phase == 2) phase = 0
+    }
     LaunchedEffect(open) { if (open) { delay(9000); setOpen(false) } }
-    val spr = spring<Dp>(dampingRatio = 0.6f, stiffness = 360f)
-    val iw by animateDpAsState(if (open) 360.dp else if (pressed) 32.dp else 22.dp, spr, label = "w")
-    val ih by animateDpAsState(if (open) 196.dp else if (pressed) 32.dp else 22.dp, spr, label = "h")
-    val rad by animateDpAsState(if (open) 44.dp else 16.dp, spr, label = "r")
-    val bg by animateColorAsState(if (open) Color(0xFF0D0C0B) else if (pressed) Color(0xB3969AA0) else Color(0x8C78787E), label = "c")
+    LaunchedEffect(timerX) { if (timerX) { delay(8000); timerX = false } }
+    LaunchedEffect(Timer.done) { if (Timer.done) { setOpen(false); timerX = false; phase = 0 } }
+
+    val mode = when {
+        open -> IM.Over
+        Timer.done -> IM.Done
+        phase == 1 && msg != null -> IM.Peek
+        phase >= 2 && msg != null -> IM.Notif
+        timerX && Timer.active -> IM.TimerX
+        Timer.active -> IM.Timer
+        else -> IM.Idle
+    }
+    val (tw, th, tr) = when (mode) {
+        IM.Idle -> Triple(if (pressed) 32.dp else 22.dp, if (pressed) 32.dp else 22.dp, 16.dp)
+        IM.Timer -> Triple(if (pressed) 152.dp else 144.dp, if (pressed) 40.dp else 36.dp, 20.dp)
+        IM.Peek -> Triple(236.dp, 40.dp, 20.dp)
+        IM.TimerX -> Triple(360.dp, 148.dp, 44.dp)
+        IM.Done -> Triple(360.dp, 128.dp, 44.dp)
+        IM.Notif -> Triple(360.dp, if (phase == 3) 196.dp else 136.dp, 40.dp)
+        IM.Over -> Triple(360.dp, 196.dp, 44.dp)
+    }
+    val spr = spring<Dp>(dampingRatio = 0.7f, stiffness = 380f)
+    val iw by animateDpAsState(tw, spr, label = "w")
+    val ih by animateDpAsState(th, spr, label = "h")
+    val rad by animateDpAsState(tr, spr, label = "r")
+    val idle = mode == IM.Idle
+    val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
+    val pulse = rememberInfiniteTransition(label = "p")
+    val glow by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "g")
+    val sc = if (mode == IM.Done) 1f + 0.025f * glow else 1f
 
     Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
-        .pointerInput(open) {
+        .pointerInput(mode, phase) {
             detectTapGestures(
-                onPress = { if (!open) { pressed = true; tryAwaitRelease(); pressed = false } },
-                onLongPress = { if (!open) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(true) } },
-                onTap = { if (open) setOpen(false) },
+                onPress = { if (mode == IM.Idle || mode == IM.Timer) { pressed = true; tryAwaitRelease(); pressed = false } },
+                onLongPress = { if (mode != IM.Over) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(true) } },
+                onTap = {
+                    when (mode) {
+                        IM.Timer -> { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); timerX = true }
+                        IM.TimerX -> timerX = false
+                        IM.Done -> Timer.silence(ctx)
+                        IM.Peek -> phase = 3
+                        IM.Notif -> phase = if (phase == 3) 0 else 3
+                        IM.Over -> setOpen(false)
+                        IM.Idle -> {}
+                    }
+                },
             )
         }, contentAlignment = Alignment.TopEnd) {
-        Box(Modifier.size(iw, ih).shadow(if (open) 24.dp else 0.dp, RoundedCornerShape(rad)).clip(RoundedCornerShape(rad)).background(bg)) {
-            AnimatedVisibility(open, enter = fadeIn(tween(260, delayMillis = 160)) + scaleIn(tween(380, delayMillis = 100), initialScale = 0.85f), exit = fadeOut(tween(90))) {
-                IslandContent(nx, day, evs)
+        Box(Modifier.size(iw, ih).graphicsLayer { scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) }
+            .shadow(if (idle || mode == IM.Timer || mode == IM.Peek) 0.dp else 24.dp, RoundedCornerShape(rad), ambientColor = if (mode == IM.Done) Orange else Color.Black, spotColor = if (mode == IM.Done) Orange else Color.Black)
+            .clip(RoundedCornerShape(rad)).background(bg)
+            .then(if (!idle) Modifier.border(1.dp, (if (mode == IM.Done) Orange.copy(alpha = 0.5f * glow) else Color.White.copy(alpha = 0.08f)), RoundedCornerShape(rad)) else Modifier)) {
+            AnimatedContent(mode, transitionSpec = {
+                (fadeIn(tween(220, delayMillis = 90)) + scaleIn(tween(320, delayMillis = 60), initialScale = 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
+            }, label = "isl") { m ->
+                when (m) {
+                    IM.Idle -> Box(Modifier)
+                    IM.Timer -> TimerCompact(now)
+                    IM.TimerX -> TimerExpanded(now) { timerX = false }
+                    IM.Done -> TimerDone { Timer.silence(ctx) }
+                    IM.Peek -> msg?.let { NotifPeek(it) } ?: Box(Modifier)
+                    IM.Notif -> msg?.let { NotifOpen(it, phase == 3, onOpen = { runCatching { it.open?.send() }; phase = 0 }, onClose = { phase = 0 }) } ?: Box(Modifier)
+                    IM.Over -> IslandContent(nx, day, evs)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimerCompact(now: Long) {
+    Row(Modifier.requiredSize(144.dp, 36.dp).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Ring(Timer.progress(now), Orange, 22.dp, 3.5.dp, track = Orange.copy(alpha = 0.22f)) { if (!Timer.running) PauseGlyph(Orange, 8.dp) }
+        Spacer(Modifier.weight(1f))
+        Text(Timer.fmt(Timer.remaining(now)), color = if (Timer.running) Orange else Orange.copy(alpha = 0.6f), fontSize = 17.sp, fontFamily = Sans, fontWeight = FontWeight(600), maxLines = 1,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+    }
+}
+
+@Composable
+private fun RoundBtn(bg: Color, size: Dp = 52.dp, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.size(size).clip(CircleShape).background(bg).tap(onClick), contentAlignment = Alignment.Center, content = content)
+}
+
+@Composable
+private fun TimerExpanded(now: Long, collapse: () -> Unit) {
+    val ctx = LocalContext.current
+    Row(Modifier.requiredSize(360.dp, 148.dp).padding(horizontal = 22.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring(Timer.progress(now), Orange, 16.dp, 2.5.dp, track = Orange.copy(alpha = 0.22f))
+                Spacer(Modifier.width(7.dp))
+                T(if (Timer.running) "Minuteur" else "Minuteur · en pause", 13.sp, Orange, FontWeight(600), maxLines = 1)
+            }
+            Text(Timer.fmt(Timer.remaining(now)), color = Orange, fontSize = 52.sp, lineHeight = 56.sp, fontFamily = Sans, fontWeight = FontWeight(300), maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"), modifier = Modifier.padding(top = 2.dp))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                RoundBtn(Orange.copy(alpha = 0.22f), onClick = { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
+                    if (Timer.running) PauseGlyph(Orange, 20.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(28.dp))
+                }
+                RoundBtn(Color(0xFF3A3A3C), onClick = { Timer.stop(ctx); collapse() }) { CloseGlyph(Color.White, 18.dp) }
+            }
+            Box(Modifier.clip(CircleShape).background(Color(0xFF2C2C2E)).tap { Timer.add(ctx, 60_000) }.padding(horizontal = 14.dp, vertical = 6.dp)) { T("+1 min", 13.sp, Color.White, FontWeight(600), maxLines = 1) }
+        }
+    }
+}
+
+@Composable
+private fun TimerDone(dismiss: () -> Unit) {
+    Row(Modifier.requiredSize(360.dp, 128.dp).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        Ring(1f, Orange, 56.dp, 6.dp) { T("0:00", 13.sp, Orange, FontWeight(700)) }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            T("Minuteur", 13.sp, Color(0xFF8E8E93), FontWeight(600))
+            T("Terminé", 30.sp, Color.White, FontWeight(600), maxLines = 1)
+        }
+        RoundBtn(Orange, 58.dp, onClick = dismiss) { T("OK", 17.sp, Color.Black, FontWeight(700)) }
+    }
+}
+
+@Composable
+private fun MsgImage(m: Msg, size: Dp) {
+    val b = m.avatar ?: m.icon
+    if (b != null) androidx.compose.foundation.Image(b.asImageBitmap(), null, Modifier.size(size).clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    else Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF5865F2)), contentAlignment = Alignment.Center) { T(m.app.take(1), 14.sp, Color.White, FontWeight(700)) }
+}
+
+@Composable
+private fun NotifPeek(m: Msg) {
+    Row(Modifier.requiredSize(236.dp, 40.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        MsgImage(m, 26.dp)
+        Spacer(Modifier.width(10.dp))
+        T(m.title.ifBlank { m.app }, 14.sp, Color.White, FontWeight(600), maxLines = 1, modifier = Modifier.weight(1f))
+        m.icon?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(20.dp).clip(RoundedCornerShape(6.dp))) }
+    }
+}
+
+@Composable
+private fun NotifOpen(m: Msg, pinned: Boolean, onOpen: () -> Unit, onClose: () -> Unit) {
+    Column(Modifier.requiredSize(360.dp, if (pinned) 196.dp else 136.dp).padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                MsgImage(m, 44.dp)
+                if (m.avatar != null && m.icon != null) androidx.compose.foundation.Image(m.icon.asImageBitmap(), null, Modifier.size(18.dp).align(Alignment.BottomEnd).clip(RoundedCornerShape(5.dp)).border(1.5.dp, Color.Black, RoundedCornerShape(5.dp)))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                T(m.title.ifBlank { m.app }, 16.sp, Color.White, FontWeight(600), maxLines = 1)
+                T("${m.app} · maintenant", 12.sp, Color(0xFF8E8E93), FontWeight(500), maxLines = 1)
+            }
+        }
+        T(m.text, 14.sp, Color.White.copy(alpha = 0.88f), maxLines = if (pinned) 3 else 2, lineHeight = 19.sp, modifier = Modifier.padding(top = 10.dp))
+        if (pinned) {
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f).height(38.dp).clip(CircleShape).background(Color.White).tap(onOpen), contentAlignment = Alignment.Center) { T("Ouvrir dans ${m.app}", 14.sp, Color.Black, FontWeight(600), maxLines = 1) }
+                Box(Modifier.width(92.dp).height(38.dp).clip(CircleShape).background(Color(0xFF2C2C2E)).tap(onClose), contentAlignment = Alignment.Center) { T("Fermer", 14.sp, Color.White, FontWeight(600)) }
             }
         }
     }

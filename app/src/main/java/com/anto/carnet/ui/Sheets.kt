@@ -147,6 +147,15 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                 }
             }
             else Btn("Autoriser l’accès à l’agenda", C.ink, C.cream) { Ui.requestCalendar() }
+            Lbl("Île du mode veille")
+            T("En mode horizontal, l’île affiche ton minuteur et les messages reçus (Discord, WhatsApp, SMS…). Pour les messages, Android doit autoriser Carnet à lire les notifications. Rien n’est gardé ni envoyé ailleurs.", 14.sp, C.muted, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            if (NotifHub.enabled(ctx)) T("Messages sur l’île : activés.", 15.sp)
+            else {
+                Btn("Autoriser l’accès aux notifications", C.ink, C.cream) { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                Spacer(Modifier.height(6.dp))
+                T("Si l’option est grisée : Paramètres › Applications › Carnet › ⋮ › Autoriser les paramètres restreints, puis réessaie.", 12.sp, C.muted, lineHeight = 17.sp)
+            }
             Lbl("Claude (facultatif)")
             var key by remember { mutableStateOf(Ai.key(ctx)) }
             T(if (Ai.enabled(ctx)) "Clé enregistrée : Embellir, Ranger et « Modifier avec Claude » passent par Claude, directement dans l’appli." else "Sans clé, Embellir et Ranger fonctionnent en automatique, et « Claude » ouvre l’appli Claude. Avec une clé API (console.anthropic.com, payée à l’usage, séparée de ton abonnement), tout se fait ici.", 14.sp, C.muted, lineHeight = 20.sp)
