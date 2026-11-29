@@ -99,6 +99,8 @@ class MainActivity : ComponentActivity() {
         web.isLongClickable = false
         web.isHapticFeedbackEnabled = false
         pendingAdd = intent?.getBooleanExtra("add", false) == true
+        widgetPos(intent)
+        askGlass()
         val island = ComposeView(this).apply {
             setContent {
                 IslandLayer(LocalConfiguration.current.screenWidthDp.dp, onBusy = { busy ->
@@ -170,14 +172,54 @@ class MainActivity : ComponentActivity() {
         applyTheme()
     }
 
+    // Android donne la position exacte du widget touché : on la garde pour y caler le fond d'écran derrière le verre
+    private fun widgetPos(i: Intent?) {
+        val wid = i?.getIntExtra("wid", -1) ?: -1
+        val sb = i?.sourceBounds ?: return
+        if (wid < 0) return
+        Glass.savePos(this, wid, sb)
+        CoroutineScope(Dispatchers.Default).launch { updateAllWidgets(applicationContext) }
+    }
+
+    private fun anyWidget(): Boolean {
+        val m = android.appwidget.AppWidgetManager.getInstance(this)
+        return listOf(SoldeWidgetReceiver::class.java, ArgentWidgetReceiver::class.java, DashboardWidgetReceiver::class.java, RingsWidgetReceiver::class.java, MonthWidgetReceiver::class.java, BarsWidgetReceiver::class.java)
+            .any { runCatching { m.getAppWidgetIds(android.content.ComponentName(this, it)).isNotEmpty() }.getOrDefault(false) }
+    }
+
+    private fun askGlass() {
+        val sp = getSharedPreferences("widget", Context.MODE_PRIVATE)
+        if (Glass.allowed() || sp.getBoolean("glassAsked", false) || !anyWidget()) return
+        sp.edit().putBoolean("glassAsked", true).apply()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Widgets en verre réel")
+            .setMessage("Pour que tes widgets montrent ton fond d'écran à travers le verre, comme sur iPhone, Android demande l'accès « tous les fichiers ». Argent s'en sert uniquement pour lire ton fond d'écran.\n\nEnsuite, touche chaque widget une fois pour qu'il se cale.")
+            .setPositiveButton("Autoriser") { _, _ ->
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))) }
+                    .onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } }
+            }
+            .setNegativeButton("Plus tard", null)
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume(); web.onResume()
+        // accès accordé ou fond d'écran changé : on redessine les widgets
+        CoroutineScope(Dispatchers.Default).launch {
+            val sp = getSharedPreferences("widget", Context.MODE_PRIVATE)
+            val key = "${Glass.allowed()}:" + runCatching { android.app.WallpaperManager.getInstance(applicationContext).getWallpaperId(android.app.WallpaperManager.FLAG_SYSTEM) }.getOrDefault(0)
+            if (sp.getString("glassKey", "") != key) { sp.edit().putString("glassKey", key).apply(); updateAllWidgets(applicationContext) }
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        widgetPos(intent)
         if (intent.getBooleanExtra("add", false)) {
             if (loaded) web.postDelayed({ Isl.openReq++ }, 200) else pendingAdd = true
         }
     }
 
-    override fun onResume() { super.onResume(); web.onResume() }
     override fun onPause() { web.onPause(); super.onPause() }
 
     private fun vibrator(): Vibrator =

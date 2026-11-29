@@ -15,6 +15,7 @@ import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
@@ -27,17 +28,21 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 
 val AddKey = ActionParameters.Key<Boolean>("add")
+val WidKey = ActionParameters.Key<Int>("wid")
 
 private fun scale(c: Context) = minOf(c.resources.displayMetrics.density, 2.6f)
 
 @Composable
-private fun Drawn(desc: String, plusDp: Int, plusPad: Int, draw: (Context, Float, Float, Float) -> Bitmap) {
+private fun Drawn(desc: String, plusDp: Int, plusPad: Int, wid: Int, draw: (Context, Float, Float, Float, Bitmap?) -> Bitmap) {
     val c = LocalContext.current
     val s = LocalSize.current
     val w = s.width.value.takeIf { it > 40f } ?: 170f
     val h = s.height.value.takeIf { it > 40f } ?: 170f
-    val bmp = draw(c, w, h, scale(c))
-    Box(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
+    val k = scale(c)
+    // le vrai fond d'écran, réfracté par le verre (si l'accès est autorisé et la position du widget connue)
+    val bg = runCatching { Glass.backdrop(c, wid, (w * k).toInt().coerceAtLeast(40), (h * k).toInt().coerceAtLeast(40), k) }.getOrNull()
+    val bmp = draw(c, w, h, k, bg)
+    Box(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>(actionParametersOf(WidKey to wid)))) {
         Image(ImageProvider(bmp), contentDescription = desc, modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
         if (plusDp > 0) Box(GlanceModifier.fillMaxSize().padding(plusPad.dp), contentAlignment = Alignment.TopEnd) {
             Box(GlanceModifier.size(plusDp.dp).clickable(actionStartActivity<MainActivity>(actionParametersOf(AddKey to true)))) {}
@@ -50,7 +55,8 @@ class SoldeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Solde ${d.solde}", 44, 6) { c, w, h, k -> Art.small(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Solde ${d.solde}", 44, 6, wid) { c, w, h, k, bg -> Art.small(c, d, w, h, k, bg) } }
     }
 }
 
@@ -59,7 +65,8 @@ class ArgentWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Objectifs", 0, 0) { c, w, h, k -> Art.medium(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Objectifs", 0, 0, wid) { c, w, h, k, bg -> Art.medium(c, d, w, h, k, bg) } }
     }
 }
 
@@ -68,7 +75,8 @@ class DashboardWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Tableau de bord, solde ${d.solde}", 48, 8) { c, w, h, k -> Art.large(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Tableau de bord, solde ${d.solde}", 48, 8, wid) { c, w, h, k, bg -> Art.large(c, d, w, h, k, bg) } }
     }
 }
 
@@ -77,7 +85,8 @@ class RingsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Anneaux", 0, 0) { c, w, h, k -> Art.ringsOnly(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Anneaux", 0, 0, wid) { c, w, h, k, bg -> Art.ringsOnly(c, d, w, h, k, bg) } }
     }
 }
 
@@ -85,7 +94,8 @@ class MonthWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Ce mois ${d.res}", 52, 8) { c, w, h, k -> Art.month(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Ce mois ${d.res}", 52, 8, wid) { c, w, h, k, bg -> Art.month(c, d, w, h, k, bg) } }
     }
 }
 
@@ -93,7 +103,8 @@ class BarsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val d = WData.load(context)
-        provideContent { Drawn("Six derniers mois", 48, 8) { c, w, h, k -> Art.bars(c, d, w, h, k) } }
+        val wid = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrDefault(-1)
+        provideContent { Drawn("Six derniers mois", 48, 8, wid) { c, w, h, k, bg -> Art.bars(c, d, w, h, k, bg) } }
     }
 }
 

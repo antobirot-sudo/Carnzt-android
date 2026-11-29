@@ -60,7 +60,12 @@ object Art {
     private fun a(c: Int, al: Int) = Color.argb(al, Color.red(c), Color.green(c), Color.blue(c))
 
     /** Corps de verre liquide : verre fumé translucide (le fond d'écran passe à travers), reflet du haut, éclat diagonal, ombre interne. */
-    private fun glass(cv: Canvas, r: RectF, k: Float, tint: Int = 0, tintA: Int = 0) {
+    private fun glass(cv: Canvas, r: RectF, k: Float, tint: Int = 0, tintA: Int = 0, bg: Bitmap? = null) {
+        if (bg != null) {
+            // verre clair : le fond d'écran réfracté, plus vif, avec un voile léger pour la lisibilité
+            cv.drawBitmap(bg, null, r, Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.45f); postConcat(ColorMatrix(floatArrayOf(1.04f, 0f, 0f, 0f, 6f, 0f, 1.04f, 0f, 0f, 6f, 0f, 0f, 1.04f, 0f, 6f, 0f, 0f, 0f, 1f, 0f))) }) })
+            cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height(), Color.argb(34, 10, 14, 26), Color.argb(70, 4, 6, 14), Shader.TileMode.CLAMP) })
+        } else
         cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height(), Color.argb(84, 14, 18, 30), Color.argb(122, 6, 8, 16), Shader.TileMode.CLAMP) })
         if (tintA > 0) cv.drawRect(r, Paint().apply { shader = LinearGradient(0f, 0f, r.width(), r.height(), a(tint, tintA), a(tint, tintA / 3), Shader.TileMode.CLAMP) })
         cv.drawRect(0f, 0f, r.width(), r.height() * .5f, Paint().apply { shader = LinearGradient(0f, 0f, 0f, r.height() * .5f, Color.argb(54, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP) })
@@ -164,11 +169,11 @@ object Art {
     }
 
     /** Petit : le solde, sur un dégradé vif façon icône Apple Music (rouge si le mois est négatif, vert sinon). */
-    fun small(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun small(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
         val cols = if (d.neg) intArrayOf(0xFFFF6C86.toInt(), 0xFFFA2D48.toInt(), 0xFFC8102E.toInt()) else intArrayOf(0xFF5BE38A.toInt(), 0xFF26B36B.toInt(), 0xFF138A72.toInt())
-        glass(cv, r, k, cols[1], 70)
+        glass(cv, r, k, cols[1], 70, bg)
         glow(cv, r.width() * .9f, r.height() * 1.05f, r.width() * .8f, cols[0], .35f)
         val pad = pen.dp(15f)
         pen.text(cv, "SOLDE", pad, pad + pen.dp(10f), 11f, Color.argb(210, 255, 255, 255), 700, track = .08f)
@@ -181,10 +186,10 @@ object Art {
     }
 
     /** Moyen : tes trois objectifs en anneaux, sur fond nuit avec des halos de couleur. */
-    fun medium(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun medium(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        glass(cv, r, k)
+        glass(cv, r, k, bg = bg)
         glow(cv, r.width() * .12f, r.height() * 1.0f, r.height() * 1.1f, d.rings[0].c, .22f)
         glow(cv, r.width() * .55f, -r.height() * .15f, r.height() * .9f, d.rings[1].c, .14f)
         glow(cv, r.width() * 1.0f, r.height() * .85f, r.height() * .9f, d.rings[2].c, .14f)
@@ -206,10 +211,10 @@ object Art {
     }
 
     /** Grand : tableau de bord complet. */
-    fun large(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun large(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 26f)
         val pen = Pen(c, k)
-        glass(cv, r, k)
+        glass(cv, r, k, bg = bg)
         val topH = r.height() * .5f
         val top = RectF(0f, 0f, r.width(), topH)
         val m6 = k * 7f
@@ -259,10 +264,10 @@ object Art {
     }
 
     /** Petit, variante : les anneaux seuls, en grand, façon Activité. */
-    fun ringsOnly(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun ringsOnly(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        glass(cv, r, k)
+        glass(cv, r, k, bg = bg)
         glow(cv, r.width() / 2, r.height() * .42f, r.width() * .7f, d.rings[0].c, .14f)
         val outer = minOf(r.width(), r.height() - pen.dp(30f)) * .44f
         val cx = r.width() / 2; val cy = pen.dp(12f) + outer
@@ -273,10 +278,10 @@ object Art {
     }
 
     /** Moyen, variante claire : le mois en cours, net et lisible. */
-    fun month(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun month(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 24f)
         val pen = Pen(c, k)
-        glass(cv, r, k, 0xFF0A84FF.toInt(), 40)
+        glass(cv, r, k, 0xFF0A84FF.toInt(), 40, bg)
         val pad = pen.dp(16f)
         pen.text(cv, d.mois.uppercase(), pad, pad + pen.dp(10f), 11f, Color.argb(190, 255, 255, 255), 700, track = .08f)
         val col = if (d.neg) 0xFFFF6B6B.toInt() else 0xFF5EF08A.toInt()
@@ -306,10 +311,10 @@ object Art {
     }
 
     /** Grand, variante : six mois en barres, façon Santé. */
-    fun bars(c: Context, d: WData, wDp: Float, hDp: Float, k: Float): Bitmap {
+    fun bars(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, bg: Bitmap? = null): Bitmap {
         val (b, cv, r) = canvas(wDp, hDp, k, 26f)
         val pen = Pen(c, k)
-        glass(cv, r, k)
+        glass(cv, r, k, bg = bg)
         glow(cv, r.width() * .9f, 0f, r.width() * .7f, 0xFF30D158.toInt(), .12f)
         glow(cv, 0f, r.height(), r.width() * .8f, 0xFFFF375F.toInt(), .12f)
         val pad = pen.dp(18f)
