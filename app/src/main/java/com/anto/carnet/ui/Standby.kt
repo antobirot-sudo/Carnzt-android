@@ -1,6 +1,8 @@
 package com.anto.carnet.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
@@ -254,7 +256,7 @@ private fun TimerExpanded(now: Long, collapse: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RoundBtn(Orange.copy(alpha = 0.22f), onClick = { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
-                    if (Timer.running) PauseGlyph(Orange, 20.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(28.dp))
+                    if (Timer.running) PauseGlyph(Orange, 20.dp) else androidx.compose.material3.Icon(Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(28.dp))
                 }
                 RoundBtn(Color(0xFF3A3A3C), onClick = { Timer.stop(ctx); collapse() }) { CloseGlyph(Color.White, 18.dp) }
             }
