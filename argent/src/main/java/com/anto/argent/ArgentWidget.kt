@@ -38,7 +38,7 @@ abstract class GlassWidget(private val plus: Boolean) : AppWidgetProvider() {
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat().takeIf { it > 40f } ?: 170f
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat().takeIf { it > 40f } ?: 170f
             val k = minOf(c.resources.displayMetrics.density, 2.6f)
-            val wall = runCatching { Glass.wallCrop(c, id, (w * k).toInt().coerceAtLeast(40), (h * k).toInt().coerceAtLeast(40)) }.getOrNull()
+            val wall: Bitmap? = null
             val bmp = draw(c, WData.load(c), w, h, k, wall)
             val rv = RemoteViews(c.packageName, if (plus) R.layout.w_plus else R.layout.w_plain)
             rv.setImageViewBitmap(R.id.img, bmp)
@@ -59,13 +59,10 @@ abstract class GlassWidget(private val plus: Boolean) : AppWidgetProvider() {
 class SoldeWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.small(c, d, w, h, k, wall) }
 class ArgentWidgetReceiver : GlassWidget(false) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.medium(c, d, w, h, k, wall) }
 class DashboardWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.large(c, d, w, h, k, wall) }
-class RingsWidgetReceiver : GlassWidget(false) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.ringsOnly(c, d, w, h, k, wall) }
-class MonthWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.month(c, d, w, h, k, wall) }
-class BarsWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.bars(c, d, w, h, k, wall) }
 
 suspend fun updateAllWidgets(c: Context) = withContext(Dispatchers.Default) {
     val m = AppWidgetManager.getInstance(c)
-    listOf(SoldeWidgetReceiver(), ArgentWidgetReceiver(), DashboardWidgetReceiver(), RingsWidgetReceiver(), MonthWidgetReceiver(), BarsWidgetReceiver()).forEach { p ->
+    listOf(SoldeWidgetReceiver(), ArgentWidgetReceiver(), DashboardWidgetReceiver()).forEach { p ->
         runCatching { m.getAppWidgetIds(ComponentName(c, p.javaClass)).forEach { p.render(c, m, it) } }
     }
 }

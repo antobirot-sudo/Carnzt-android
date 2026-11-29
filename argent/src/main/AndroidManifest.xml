@@ -2,8 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- seule façon de lire le fond d'écran depuis Android 13 : sert au verre réel des widgets -->
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <application
         android:label="Argent"
         android:icon="@mipmap/ic_launcher"
@@ -33,18 +31,6 @@
         <receiver android:name=".DashboardWidgetReceiver" android:exported="true" android:label="Argent · Tableau de bord">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard" />
-        </receiver>
-        <receiver android:name=".RingsWidgetReceiver" android:exported="true" android:label="Argent · Anneaux">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rings" />
-        </receiver>
-        <receiver android:name=".MonthWidgetReceiver" android:exported="true" android:label="Argent · Ce mois">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month" />
-        </receiver>
-        <receiver android:name=".BarsWidgetReceiver" android:exported="true" android:label="Argent · Six mois">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_bars" />
         </receiver>
     </application>
 </manifest>
