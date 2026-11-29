@@ -26,7 +26,7 @@ import com.anto.carnet.Timer
 import kotlinx.coroutines.delay
 
 val Orange = Color(0xFFFF9F0A)
-val Cyan = Color(0xFF5AC8FA)
+val ChronoC = Color(0xFFEDE7DC)
 
 /** L'heure qui avance pendant que le minuteur tourne ; c'est aussi ici qu'on détecte la fin. */
 @Composable
@@ -63,13 +63,13 @@ fun TimerCard() {
     val now = timerNow()
     var tab by rememberSaveable { mutableIntStateOf(if (Chrono.active && !Timer.active) 1 else 0) }
     var mins by rememberSaveable { mutableIntStateOf(5) }
-    val acc = if (tab == 0) Orange else Cyan
+    val acc = if (tab == 0) Orange else ChronoC
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(C.night).padding(18.dp)) {
         // sélecteur Minuteur / Chronomètre
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(C.cream.copy(alpha = 0.08f)).padding(4.dp)) {
             listOf("Minuteur" to Timer.active, "Chronomètre" to Chrono.active).forEachIndexed { i, (l, on) ->
                 Row(Modifier.weight(1f).height(34.dp).clip(CircleShape).background(if (tab == i) C.cream else Color.Transparent).tap { tab = i }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    if (on) { Box(Modifier.size(6.dp).clip(CircleShape).background(if (i == 0) Orange else Cyan)); Spacer(Modifier.width(6.dp)) }
+                    if (on) { Box(Modifier.size(6.dp).clip(CircleShape).background(if (i == 0) Orange else ChronoC)); Spacer(Modifier.width(6.dp)) }
                     T(l, 13.sp, if (tab == i) C.night else C.cream.copy(alpha = 0.7f), FontWeight(600), maxLines = 1)
                 }
             }
@@ -116,13 +116,13 @@ fun TimerCard() {
         } else {
             val el = Chrono.elapsed(now)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Ring((el % 60_000) / 60_000f, Cyan, 64.dp, 6.dp, track = Cyan.copy(alpha = 0.18f))
+                Ring((el % 60_000) / 60_000f, ChronoC, 64.dp, 6.dp, track = ChronoC.copy(alpha = 0.18f))
                 Spacer(Modifier.width(16.dp))
                 T(Chrono.fmt(el, true), 40.sp, C.cream, serif = true, maxLines = 1, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Btn(if (Chrono.running) "Pause" else if (Chrono.active) "Reprendre" else "Démarrer", Cyan, C.night) { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }
+                Btn(if (Chrono.running) "Pause" else if (Chrono.active) "Reprendre" else "Démarrer", ChronoC, C.night) { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }
                 if (Chrono.running) Btn("Tour", C.cream.copy(alpha = 0.12f), C.cream) { Chrono.lap(ctx) }
                 else if (Chrono.active) Btn("Remettre à zéro", C.cream.copy(alpha = 0.12f), C.cream) { Chrono.reset(ctx) }
             }
@@ -132,7 +132,7 @@ fun TimerCard() {
                     val prev = if (i == 0) 0L else Chrono.laps[i - 1]
                     Row(Modifier.padding(vertical = 3.dp)) {
                         T("Tour ${i + 1}", 13.sp, C.cream.copy(alpha = 0.6f), modifier = Modifier.weight(1f))
-                        T("+" + Chrono.fmt(v - prev, true), 13.sp, Cyan, FontWeight(600))
+                        T("+" + Chrono.fmt(v - prev, true), 13.sp, ChronoC, FontWeight(600))
                         Spacer(Modifier.width(12.dp))
                         T(Chrono.fmt(v, true), 13.sp, C.cream, FontWeight(600))
                     }
