@@ -1,0 +1,264 @@
+package com.anto.carnet.ui
+
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.anto.carnet.*
+import kotlinx.coroutines.delay
+
+/*
+ * L'univers de l'île : tirer vers le bas fait couler une goutte, au-delà du seuil un panneau se détache
+ * de l'île en liquide (les formes fusionnent comme du mercure), avec un clavier compact intégré
+ * ou la liste des tâches du jour. Valider fait se refermer le panneau dans l'île, qui repart en vert.
+ */
+
+val IslandGreen = Color(0xFF30D158)
+private val Gray = Color(0xFF8E8E93)
+
+/** Effet « liquide » : flou puis seuil sur l'opacité, deux formes proches se soudent avec un pont arrondi. */
+@RequiresApi(31)
+private fun gooEffect(radiusPx: Float): RenderEffect {
+    val blur = android.graphics.RenderEffect.createBlurEffect(radiusPx, radiusPx, android.graphics.Shader.TileMode.DECAL)
+    val cm = android.graphics.ColorMatrix(floatArrayOf(
+        1f, 0f, 0f, 0f, 0f,
+        0f, 1f, 0f, 0f, 0f,
+        0f, 0f, 1f, 0f, 0f,
+        0f, 0f, 0f, 20f, -20f * 120f,
+    ))
+    return android.graphics.RenderEffect.createChainEffect(android.graphics.RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(cm)), blur).asComposeRenderEffect()
+}
+
+fun gooSupported() = Build.VERSION.SDK_INT >= 31
+
+@Composable
+fun rememberGoo(radiusPx: Float): RenderEffect? = remember(radiusPx) { if (Build.VERSION.SDK_INT >= 31) gooEffect(radiusPx) else null }
+
+// ——— Clavier compact ———
+
+private val LETTERS = listOf("azertyuiop", "qsdfghjklm")
+private val SYMBOLS = listOf("1234567890", "-/:;()€&@#")
+
+@Composable
+private fun Key(label: String, modifier: Modifier, bg: Color = Color.White.copy(alpha = 0.13f), fg: Color = Color.White, size: Int = 17, onLong: (() -> Unit)? = null, onKey: () -> Unit) {
+    val view = LocalView.current
+    var down by remember { mutableStateOf(false) }
+    val sc by animateFloatAsState(if (down) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = 900f), label = "k")
+    val col by animateColorAsState(if (down) Color.White.copy(alpha = 0.32f) else bg, tween(if (down) 0 else 180), label = "kc")
+    Box(modifier.height(36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(RoundedCornerShape(10.dp)).background(col)
+        .pointerInput(label) {
+            detectTapGestures(
+                onPress = { down = true; view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); tryAwaitRelease(); down = false },
+                onLongPress = onLong?.let { l -> { _: Offset -> l() } },
+                onTap = { onKey() },
+            )
+        }, contentAlignment = Alignment.Center) {
+        T(label, size.sp, fg, FontWeight(500), maxLines = 1)
+    }
+}
+
+/** AZERTY ramassé : quatre rangées, touches de 36 dp, accents français et symboles du langage rapide (« ! », « # », « h »). */
+@Composable
+fun MiniKeyboard(text: String, onText: (String) -> Unit, modifier: Modifier = Modifier) {
+    var shift by remember { mutableStateOf(false) }
+    var sym by remember { mutableStateOf(false) }
+    val autoCap = text.isEmpty()
+    fun type(s: String) { val up = (shift || autoCap) && !sym; onText(text + if (up) s.uppercase() else s); shift = false }
+    fun back() { if (text.isNotEmpty()) onText(text.dropLast(1)) }
+    fun backWord() { onText(text.trimEnd().let { it.substring(0, (it.lastIndexOf(' ') + 1).coerceAtLeast(0)) }) }
+    val gap = 5.dp
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+        val rows = if (sym) SYMBOLS else LETTERS
+        rows.forEach { r ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                r.forEach { ch -> val c = ch.toString(); Key(if ((shift || autoCap) && !sym) c.uppercase() else c, Modifier.weight(1f)) { type(c) } }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            if (sym) {
+                listOf("!", "?", ",", "'", "%", "+", "=", "h").forEach { c -> Key(c, Modifier.weight(1f)) { type(c) } }
+            } else {
+                Key("⇧", Modifier.weight(1.3f), if (shift) Color.White else Color.White.copy(alpha = 0.22f), if (shift) Color.Black else Color.White) { shift = !shift }
+                "wxcvbn".forEach { ch -> val c = ch.toString(); Key(if (shift || autoCap) c.uppercase() else c, Modifier.weight(1f)) { type(c) } }
+                Key("'", Modifier.weight(1f)) { type("'") }
+            }
+            Key("⌫", Modifier.weight(1.3f), Color.White.copy(alpha = 0.22f), onLong = { backWord() }) { back() }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            Key(if (sym) "ABC" else "123", Modifier.weight(1.4f), Color.White.copy(alpha = 0.22f), size = 13) { sym = !sym }
+            if (!sym) { Key("é", Modifier.weight(1f)) { type("é") }; Key("è", Modifier.weight(1f)) { type("è") } }
+            else { Key("#", Modifier.weight(1f)) { type("#") }; Key(":", Modifier.weight(1f)) { type(":") } }
+            Key("espace", Modifier.weight(4f), size = 13) { if (text.isNotEmpty() && !text.endsWith(" ")) onText("$text ") }
+            if (!sym) { Key("à", Modifier.weight(1f)) { type("à") }; Key("ç", Modifier.weight(1f)) { type("ç") } }
+            else { Key(".", Modifier.weight(1f)) { type(".") }; Key("!", Modifier.weight(1f)) { type("!") } }
+        }
+    }
+}
+
+// ——— Panneau « Nouvelle tâche » ———
+
+@Composable
+fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: () -> Unit, onClose: () -> Unit, onSubmit: () -> Unit) {
+    val parsed = remember(text) { parseTask(text, Store.state.folders) }
+    val ok = parsed.t.isNotBlank()
+    val caret = rememberInfiniteTransition(label = "caret")
+    val ca by caret.animateFloat(1f, 0f, infiniteRepeatable(tween(530, easing = { if (it < .5f) 0f else 1f }), RepeatMode.Reverse), label = "ca")
+    val okScale by animateFloatAsState(if (ok) 1f else 0.86f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "ok")
+    val okCol by animateColorAsState(if (ok) IslandGreen else Color.White.copy(alpha = 0.1f), label = "okc")
+    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            T("Nouvelle tâche", 13.sp, Gray, FontWeight(600), maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.height(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onTasks).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                T("Voir les tâches", 12.sp, Color.White, FontWeight(600), maxLines = 1)
+                if (openCount > 0) { Spacer(Modifier.width(6.dp)); Box(Modifier.size(18.dp).clip(CircleShape).background(C.gold), contentAlignment = Alignment.Center) { T("$openCount", 10.sp, Color.Black, FontWeight(700)) } }
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClose), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (text.isEmpty()) {
+                    Box(Modifier.width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+                    Spacer(Modifier.width(4.dp))
+                    T("exo 18 demain 17h ! #maths", 15.sp, Color.White.copy(alpha = 0.3f), maxLines = 1)
+                } else {
+                    T(text.takeLast(60), 16.sp, Color.White, FontWeight(500), maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                    Box(Modifier.padding(start = 1.dp).width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.size(46.dp).graphicsLayer { scaleX = okScale; scaleY = okScale }.clip(CircleShape).background(okCol).tap { if (ok) onSubmit() }, contentAlignment = Alignment.Center) {
+                CheckMark(if (ok) Color.Black else Color.White.copy(alpha = 0.35f), 18.dp, 1f)
+            }
+        }
+        Box(Modifier.height(20.dp).padding(start = 4.dp, top = 4.dp)) {
+            val hint = if (parsed.hits.isNotEmpty()) parsed.hits.joinToString("  ·  ") else if (ok) "Aujourd’hui · ${Store.state.folders.firstOrNull()?.n ?: ""}" else ""
+            T(hint, 11.sp, C.gold, FontWeight(700), maxLines = 1)
+        }
+        Spacer(Modifier.weight(1f))
+        MiniKeyboard(text, onText, Modifier.fillMaxWidth())
+    }
+}
+
+/** Coche dessinée, progress de 0 à 1 pour l'animer. */
+@Composable
+fun CheckMark(col: Color, size: Dp, progress: Float, stroke: Dp = 2.4.dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width; val h = this.size.height
+        val a = Offset(w * .12f, h * .54f); val b = Offset(w * .40f, h * .80f); val c = Offset(w * .90f, h * .22f)
+        val l1 = (b - a).getDistance(); val l2 = (c - b).getDistance(); val total = (l1 + l2) * progress.coerceIn(0f, 1f)
+        val p = Path().apply {
+            moveTo(a.x, a.y)
+            if (total <= l1) { val t = total / l1; lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t) }
+            else { lineTo(b.x, b.y); val t = (total - l1) / l2; lineTo(b.x + (c.x - b.x) * t, b.y + (c.y - b.y) * t) }
+        }
+        drawPath(p, col, style = Stroke(stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+// ——— Panneau « Tâches » ———
+
+@Composable
+fun HubTasks(onNew: () -> Unit, onClose: () -> Unit) {
+    val s = Store.state
+    val day = Store.day(s)
+    val tmr = s.tasks.filter { it.due == tomorrow() && !it.d }
+    val view = LocalView.current
+    val prog by animateFloatAsState(if (day.list.isEmpty()) 0f else day.done.toFloat() / day.list.size, spring(stiffness = 200f), label = "pg")
+    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Ring(prog, IslandGreen, 30.dp, 3.5.dp, track = Color.White.copy(alpha = 0.1f))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                T("Aujourd’hui", 15.sp, Color.White, FontWeight(600), maxLines = 1)
+                T(if (day.list.isEmpty()) "Rien de prévu" else "${day.done} sur ${day.list.size} faites", 12.sp, Gray, FontWeight(500), maxLines = 1)
+            }
+            Row(Modifier.height(30.dp).clip(CircleShape).background(C.gold).tap(onNew).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                T("+ Nouvelle", 12.sp, Color.Black, FontWeight(700), maxLines = 1)
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClose), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
+        }
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 14.dp)) {
+            if (day.list.isEmpty()) item { T("Tout est libre aujourd’hui.", 14.sp, Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 16.dp)) }
+            items(day.list, key = { it.id }) { t -> HubTaskRow(t) { view.performHapticFeedback(HapticFeedbackConstants.CONFIRM.takeIf { Build.VERSION.SDK_INT >= 30 } ?: HapticFeedbackConstants.LONG_PRESS); Store.toggle(t.id) } }
+            if (tmr.isNotEmpty()) {
+                item { T("DEMAIN", 11.sp, Gray, FontWeight(700), modifier = Modifier.padding(top = 14.dp, bottom = 2.dp, start = 2.dp)) }
+                items(tmr, key = { "t" + it.id }) { t -> HubTaskRow(t) { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); Store.toggle(t.id) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HubTaskRow(t: Task, onToggle: () -> Unit) {
+    val fc = softC(Store.folder(t.f).c)
+    val fill by animateColorAsState(if (t.d) IslandGreen else Color.Transparent, tween(220), label = "f")
+    val draw by animateFloatAsState(if (t.d) 1f else 0f, tween(320, delayMillis = 60), label = "d")
+    var bounce by remember { mutableStateOf(false) }
+    val sc by animateFloatAsState(if (bounce) 1.25f else 1f, spring(dampingRatio = 0.4f, stiffness = 600f), finishedListener = { bounce = false }, label = "b")
+    val rowA by animateFloatAsState(if (t.d) 0.45f else 1f, tween(300), label = "a")
+    Row(Modifier.fillMaxWidth().height(48.dp).tap { bounce = true; onToggle() }.graphicsLayer { alpha = rowA }, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(CircleShape).background(fill).border(2.dp, if (t.d) IslandGreen else fc, CircleShape), contentAlignment = Alignment.Center) {
+            if (draw > 0f) CheckMark(Color.Black, 13.dp, draw, 2.2.dp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text0(t.t, t.d)
+            T(t.f, 11.sp, Gray, FontWeight(500), maxLines = 1)
+        }
+        val w = if (t.sec() == Sec.LATE && !t.d) "En retard" else t.time
+        if (w.isNotBlank()) T(w, 13.sp, if (t.sec() == Sec.LATE && !t.d) Color(0xFFFF6B5E) else Color.White.copy(alpha = 0.7f), FontWeight(600), maxLines = 1)
+    }
+}
+
+@Composable
+private fun Text0(s: String, done: Boolean) = androidx.compose.material3.Text(
+    s, color = Color.White, fontSize = 15.sp, fontFamily = Sans, fontWeight = FontWeight(500), maxLines = 1,
+    textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None,
+)
+
+// ——— Validation ———
+
+@Composable
+fun SuccessContent(title: String) {
+    var go by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(120); go = true }
+    val p by animateFloatAsState(if (go) 1f else 0f, tween(420, easing = FastOutSlowInEasing), label = "sc")
+    val ring by animateFloatAsState(if (go) 1f else 0.6f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "r")
+    Row(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(IslandGreen.copy(alpha = 0.22f), Color.Transparent))).padding(start = 10.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).graphicsLayer { scaleX = ring; scaleY = ring }.clip(CircleShape).background(IslandGreen), contentAlignment = Alignment.Center) { CheckMark(Color.Black, 16.dp, p) }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            T("Ajoutée", 12.sp, IslandGreen, FontWeight(700), maxLines = 1)
+            T(title, 14.sp, Color.White, FontWeight(600), maxLines = 1)
+        }
+    }
+}
