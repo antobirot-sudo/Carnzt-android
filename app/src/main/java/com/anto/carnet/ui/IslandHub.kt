@@ -131,14 +131,17 @@ private val SYMBOLS = listOf("1234567890", "-/:;()€&@#")
 private fun Key(label: String, modifier: Modifier, bg: Color = Color.White.copy(alpha = 0.13f), fg: Color = Color.White, size: Int = 17, onLong: (() -> Unit)? = null, onKey: () -> Unit) {
     val view = LocalView.current
     var down by remember { mutableStateOf(false) }
+    // toujours l'action la plus récente (sinon la touche garde le texte du moment où elle a été créée)
+    val tap by rememberUpdatedState(onKey)
+    val long by rememberUpdatedState(onLong)
     val sc by animateFloatAsState(if (down) 1.12f else 1f, spring(dampingRatio = 0.5f, stiffness = 900f), label = "k")
     val col by animateColorAsState(if (down) Color.White.copy(alpha = 0.32f) else bg, tween(if (down) 0 else 180), label = "kc")
     Box(modifier.height(36.dp).graphicsLayer { scaleX = sc; scaleY = sc }.clip(RoundedCornerShape(10.dp)).background(col)
         .pointerInput(label) {
             detectTapGestures(
                 onPress = { down = true; view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); tryAwaitRelease(); down = false },
-                onLongPress = onLong?.let { l -> { _: Offset -> l() } },
-                onTap = { onKey() },
+                onLongPress = { long?.invoke() },
+                onTap = { tap() },
             )
         }, contentAlignment = Alignment.Center) {
         T(label, size.sp, fg, FontWeight(500), maxLines = 1)
