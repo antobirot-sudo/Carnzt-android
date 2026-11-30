@@ -18,7 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
@@ -42,6 +42,9 @@ import kotlinx.coroutines.delay
  */
 
 val IslandGreen = Color(0xFF30D158)
+
+/** Lignes en plus dans le champ de saisie : l'île grandit d'autant. */
+object Hub { var extraLines by mutableIntStateOf(0) }
 private val Gray = Color(0xFF8E8E93)
 
 /*
@@ -201,27 +204,35 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
             Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClose), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
         }
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val hs = rememberScrollState()
-            LaunchedEffect(text, hs.maxValue) { hs.animateScrollTo(hs.maxValue, tween(120)) }
-            Box(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 6.dp)
+        Row(verticalAlignment = Alignment.Bottom) {
+            // le texte passe à la ligne ; jusqu'à 3 lignes l'île grandit, au-delà ça défile avec un fondu en haut
+            var lines by remember { mutableIntStateOf(1) }
+            LaunchedEffect(lines) { Hub.extraLines = (lines - 1).coerceIn(0, 2) }
+            DisposableEffect(Unit) { onDispose { Hub.extraLines = 0 } }
+            val vs = rememberScrollState()
+            LaunchedEffect(text, vs.maxValue) { vs.animateScrollTo(vs.maxValue, tween(140)) }
+            Box(Modifier.weight(1f).heightIn(min = 46.dp, max = 94.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
                 .drawWithContent {
                     drawContent()
-                    // fondu aux deux extrémités quand le texte dépasse
-                    val f = 26.dp.toPx() / size.width
-                    if (hs.value > 0) drawRect(Brush.horizontalGradient(0f to Color.Transparent, f to Color.Black), blendMode = BlendMode.DstIn)
-                    if (hs.value < hs.maxValue) drawRect(Brush.horizontalGradient((1f - f) to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                    if (vs.value > 0) drawRect(Brush.verticalGradient(0f to Color.Transparent, (16.dp.toPx() / size.height) to Color.Black), blendMode = BlendMode.DstIn)
                 }, contentAlignment = Alignment.CenterStart) {
-                Row(Modifier.horizontalScroll(hs, enabled = false).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (text.isEmpty()) {
-                        Box(Modifier.width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
-                        Spacer(Modifier.width(4.dp))
-                        T("exo 18 demain 17h ! #maths", 15.sp, Color.White.copy(alpha = 0.3f), maxLines = 1)
-                    } else {
-                        androidx.compose.material3.Text(text, color = Color.White, fontSize = 16.sp, fontFamily = Sans, fontWeight = FontWeight(500), maxLines = 1, softWrap = false)
-                        Box(Modifier.padding(start = 1.dp).width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
-                    }
+                if (text.isEmpty()) Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+                    Spacer(Modifier.width(4.dp))
+                    T("exo 18 demain 17h ! #maths", 15.sp, Color.White.copy(alpha = 0.3f), maxLines = 1)
+                } else {
+                    val caretId = "caret"
+                    val inline = mapOf(caretId to androidx.compose.foundation.text.InlineTextContent(
+                        androidx.compose.ui.text.Placeholder(3.sp, 20.sp, androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter)) {
+                        Box(Modifier.padding(start = 1.dp).fillMaxSize().graphicsLayer { alpha = ca }.background(C.gold))
+                    })
+                    androidx.compose.material3.Text(
+                        androidx.compose.ui.text.buildAnnotatedString { append(text); androidx.compose.foundation.text.appendInlineContent(caretId, "|") },
+                        Modifier.verticalScroll(vs, enabled = false).padding(horizontal = 14.dp, vertical = 12.dp),
+                        color = Color.White, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Sans, fontWeight = FontWeight(500),
+                        inlineContent = inline, onTextLayout = { lines = it.lineCount },
+                    )
                 }
             }
             Spacer(Modifier.width(10.dp))

@@ -216,7 +216,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
             Dims(if (pressed) 44.dp else 40.dp, if (pressed) hh + 8.dp else hh, 20.dp)
         }
         IM.Track -> Dims(232.dp, 70.dp, 35.dp)
-        IM.Compose -> Dims(452.dp, 300.dp, 32.dp)
+        IM.Compose -> Dims(452.dp, 300.dp + 22.dp * Hub.extraLines, 32.dp)
         IM.Tasks -> Dims(470.dp, 330.dp, 32.dp)
         IM.Success -> Dims(250.dp, 54.dp, 27.dp)
         IM.MusicX -> Dims(268.dp, 240.dp, 38.dp)
@@ -242,7 +242,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val ihT by animateDpAsState(d.h, spr, label = "h")
     val iw = iwT + grow; val ih = ihT + ext
     val radA by animateDpAsState(d.r, spr, label = "r")
-    val rad = if (ext > 0.dp || grow > 0.dp) minOf(maxOf(radA, iw / 2), iw / 2) else radA
+    // pendant la tirette seulement : bouts arrondis ; au lâcher, plus de saut de forme
+    val rad = if (pulling || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek) minOf(iw, ih) / 2 else radA
     val idle = mode == IM.Idle && !pulling
     val glass = mode == IM.Compose || mode == IM.Tasks
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
