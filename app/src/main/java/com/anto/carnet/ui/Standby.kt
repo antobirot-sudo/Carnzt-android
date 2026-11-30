@@ -19,12 +19,14 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +69,7 @@ fun Standby() {
     val nx = day.next
     val ev = evs.firstOrNull()
     var open by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
     val density = LocalDensity.current
 
     BoxWithConstraints(Modifier.fillMaxSize().background(C.night).pointerInput(Unit) { detectTapGestures { open = false } }) {
@@ -102,8 +105,9 @@ fun Standby() {
         }
 
         DayLine(now, day.list, evs, Modifier.align(Alignment.BottomStart).padding(start = w * 0.07f, end = w * 0.08f, bottom = h * 0.05f))
-        Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd))
+        Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd), onAdd = { open = false; adding = true })
     }
+    if (adding) TaskSheet(null, "", onDismiss = { adding = false })
 }
 
 @Composable
@@ -142,7 +146,7 @@ private data class Dims(val w: Dp, val h: Dp, val r: Dp)
  * Appui long : la vue d'ensemble (tâche, agenda).
  */
 @Composable
-private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: Store.Day, evs: List<Ev>, modifier: Modifier) {
+private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: Store.Day, evs: List<Ev>, modifier: Modifier, onAdd: () -> Unit) {
     val ctx = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf(false) }
@@ -198,11 +202,21 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         IM.Notif -> Dims(240.dp, if (phase == 3) 250.dp else 192.dp, 34.dp)
         IM.Over -> Dims(360.dp, 196.dp, 44.dp)
     }
+    // tirer l'île vers le bas : elle s'étire comme un élastique, au-delà du seuil elle ouvre « Nouvelle tâche »
+    var pull by remember { mutableFloatStateOf(0f) }
+    val dens = LocalDensity.current
+    val pullMax = with(dens) { 96.dp.toPx() }
+    val pullDp = with(dens) { (pullMax * (1f - 1f / (1f + pull / pullMax))).toDp() }
+    val pullP = (pull / pullMax).coerceIn(0f, 1f)
+    var armed by remember { mutableStateOf(false) }
     val spr = spring<Dp>(dampingRatio = 0.72f, stiffness = 380f)
-    val iw by animateDpAsState(d.w, spr, label = "w")
-    val ih by animateDpAsState(d.h, spr, label = "h")
+    val iwBase by animateDpAsState(d.w, spr, label = "w")
+    val ihBase by animateDpAsState(d.h, spr, label = "h")
+    val relax by animateDpAsState(if (pull > 0f) pullDp else 0.dp, if (pull > 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 500f), label = "pull")
+    val iw = maxOf(iwBase, if (pull > 0f) 22.dp + 22.dp * pullP else 0.dp)
+    val ih = ihBase + relax
     val rad by animateDpAsState(d.r, spr, label = "r")
-    val idle = mode == IM.Idle
+    val idle = mode == IM.Idle && pull == 0f
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
     val pulse = rememberInfiniteTransition(label = "p")
     val glow by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "g")
@@ -217,6 +231,19 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
     Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
+        .pointerInput(mode) {
+            detectVerticalDragGestures(
+                onDragStart = { pull = 0f; armed = false },
+                onDragEnd = { if (armed) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAdd() }; pull = 0f; armed = false },
+                onDragCancel = { pull = 0f; armed = false },
+            ) { ch, dy ->
+                if (mode == IM.MusicX || mode == IM.Over) return@detectVerticalDragGestures
+                ch.consume()
+                pull = (pull + dy).coerceAtLeast(0f)
+                val a = pull >= pullMax
+                if (a != armed) { armed = a; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+            }
+        }
         .pointerInput(mode, phase) {
             detectTapGestures(
                 onPress = { if (mode == IM.Idle || mode == IM.Pill) { pressed = true; tryAwaitRelease(); pressed = false } },
@@ -260,6 +287,11 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Over -> IslandContent(nx, day, evs)
                     }
                 }
+            }
+            if (pullP > 0.05f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).size(30.dp)
+                .graphicsLayer { alpha = pullP; val sc = 0.6f + 0.4f * pullP + if (armed) 0.12f else 0f; scaleX = sc; scaleY = sc }
+                .clip(CircleShape).background(if (armed) C.gold else Color.White.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                T("+", 20.sp, if (armed) Color.Black else Color.White, FontWeight(500))
             }
         }
     }

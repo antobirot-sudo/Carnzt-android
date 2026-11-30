@@ -112,10 +112,10 @@ fun TodayScreen(evs: List<Ev>, onOpenTask: (Task?) -> Unit, onOpenNote: (String)
                 }
             }
         }
-        item { Spacer(Modifier.height(12.dp)); TimerCard() }
         item { SectionHead("Aujourd’hui", "${day.open.size} à faire") }
         if (day.list.isEmpty()) item { T("Rien aujourd’hui", 15.sp, C.muted, modifier = Modifier.padding(20.dp)) }
         items(day.list.size) { i -> val t = day.list[i]; TaskRow(t, false, { Store.toggle(t.id) }, { onOpenTask(t) }) }
+        item { Spacer(Modifier.height(18.dp)); TimerCard() }
         item { SectionHead("Récemment", "Tout voir", onNotes) ; Spacer(Modifier.height(10.dp)) }
         item {
             val recent = s.notes.sortedWith(compareByDescending<Note> { it.pin }.thenByDescending { it.u }).take(4)

@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -65,13 +66,18 @@ fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 s.folders.forEach { f -> Chip(f.n, folder == f.n, hex(f.c)) { folder = f.n } }
             }
-            Lbl("Quand")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Chip("Aujourd’hui", due == today()) { due = today() }
-                Chip("Demain", due == tomorrow()) { due = tomorrow() }
-                Chip("Après-demain", due == java.time.LocalDate.now().plusDays(2).toString()) { due = java.time.LocalDate.now().plusDays(2).toString() }
-                Chip("Sans date", due.isBlank()) { due = "" }
+            val ctx = LocalContext.current
+            val shownDue = parsed.due ?: due
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Lbl("Quand")
+                Spacer(Modifier.weight(1f))
+                T(dueLabel(shownDue), 13.sp, C.acc, FontWeight(700), modifier = Modifier.padding(top = 10.dp, end = 4.dp))
             }
+            DayStrip(shownDue, onPick = { due = it }, onCustom = {
+                val d0 = runCatching { java.time.LocalDate.parse(due) }.getOrDefault(java.time.LocalDate.now())
+                android.app.DatePickerDialog(ctx, { _, y, m, dd -> due = java.time.LocalDate.of(y, m + 1, dd).toString() }, d0.year, d0.monthValue - 1, d0.dayOfMonth)
+                    .apply { datePicker.firstDayOfWeek = java.util.Calendar.MONDAY }.show()
+            })
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     Lbl("Heure")
@@ -99,6 +105,50 @@ fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+/** « Aujourd’hui », « Demain », sinon « mardi 9 décembre ». */
+fun dueLabel(due: String): String {
+    if (due.isBlank()) return "Sans date"
+    val d = runCatching { java.time.LocalDate.parse(due) }.getOrNull() ?: return ""
+    val n = java.time.LocalDate.now()
+    return when (d) {
+        n -> "Aujourd’hui"; n.plusDays(1) -> "Demain"; n.plusDays(2) -> "Après-demain"
+        else -> cap1(weekday(d)) + " ${d.dayOfMonth} ${monthName(d)}" + if (d.year != n.year) " ${d.year}" else ""
+    }
+}
+
+/** Les deux semaines à venir en pastilles (jour + numéro), puis « Autre date » (calendrier) et « Sans date ». */
+@Composable
+private fun DayStrip(due: String, onPick: (String) -> Unit, onCustom: () -> Unit) {
+    val n = java.time.LocalDate.now()
+    val days = (0..13).map { n.plusDays(it.toLong()) }
+    val custom = due.isNotBlank() && days.none { it.toString() == due }
+    val st = rememberScrollState()
+    Row(Modifier.horizontalScroll(st), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        days.forEachIndexed { i, d ->
+            val on = d.toString() == due
+            val we = d.dayOfWeek.value >= 6
+            Column(Modifier.width(48.dp).clip(RoundedCornerShape(16.dp)).background(if (on) C.ink else C.soft).tap { onPick(d.toString()) }.padding(vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                T(when (i) { 0 -> "Auj."; 1 -> "Dem."; else -> cap1(weekdayShort(d)) }, 11.sp, if (on) C.cream.copy(alpha = 0.7f) else if (we) C.acc else C.muted, FontWeight(600), maxLines = 1)
+                T("${d.dayOfMonth}", 19.sp, if (on) C.cream else C.ink, FontWeight(500), serif = true, maxLines = 1)
+                Box(Modifier.padding(top = 3.dp).size(4.dp).clip(CircleShape).background(if (d.dayOfMonth == 1 || i == 0) (if (on) C.gold else C.acc) else Color.Transparent))
+            }
+        }
+        Column(Modifier.height(62.dp).clip(RoundedCornerShape(16.dp)).background(if (custom) C.ink else C.soft).tap(onCustom).padding(horizontal = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(Icons.Default.DateRange, null, tint = if (custom) C.cream else C.ink, modifier = Modifier.size(18.dp))
+            T(if (custom) dueLabel(due).substringAfter(' ').let { runCatching { val d = java.time.LocalDate.parse(due); "${d.dayOfMonth}/${d.monthValue}" }.getOrDefault(it) } else "Autre", 12.sp, if (custom) C.cream else C.ink, FontWeight(600), maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+        }
+        Column(Modifier.height(62.dp).clip(RoundedCornerShape(16.dp)).background(if (due.isBlank()) C.ink else C.soft).tap { onPick("") }.padding(horizontal = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            T("—", 18.sp, if (due.isBlank()) C.cream else C.ink, FontWeight(500))
+            T("Sans date", 12.sp, if (due.isBlank()) C.cream else C.ink, FontWeight(600), maxLines = 1)
+        }
+    }
+    // si la date choisie est loin dans la bande, on la fait défiler à l’écran
+    LaunchedEffect(Unit) { val i = days.indexOfFirst { it.toString() == due }; if (i > 3) st.scrollTo((i - 2) * 160) }
 }
 
 @Composable
