@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -228,7 +229,7 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
                         Box(Modifier.padding(start = 1.dp).fillMaxSize().graphicsLayer { alpha = ca }.background(C.gold))
                     })
                     androidx.compose.material3.Text(
-                        androidx.compose.ui.text.buildAnnotatedString { append(text); androidx.compose.foundation.text.appendInlineContent(caretId, "|") },
+                        androidx.compose.ui.text.buildAnnotatedString { append(text); appendInlineContent(caretId, "|") },
                         Modifier.verticalScroll(vs, enabled = false).padding(horizontal = 14.dp, vertical = 12.dp),
                         color = Color.White, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Sans, fontWeight = FontWeight(500),
                         inlineContent = inline, onTextLayout = { lines = it.lineCount },
