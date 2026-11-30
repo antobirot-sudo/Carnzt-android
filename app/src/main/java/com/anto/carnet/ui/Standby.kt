@@ -24,6 +24,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -548,7 +549,7 @@ private fun MusicPanel(t: Track) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
             var dx by remember { mutableFloatStateOf(0f) }
             Row(Modifier.fillMaxWidth().pointerInput(t.key) {
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                detectHorizontalDragGestures(
                     onDragEnd = { if (dx < -60f) MusicHub.next() else if (dx > 60f) MusicHub.prev(); if (kotlin.math.abs(dx) > 60f) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); dx = 0f },
                     onDragCancel = { dx = 0f },
                 ) { _, d -> dx += d }
@@ -568,7 +569,7 @@ private fun MusicPanel(t: Track) {
             Spacer(Modifier.weight(1f))
             if (dur > 0) {
                 BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp).pointerInput(t.key) {
-                    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                    detectHorizontalDragGestures(
                         onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                         onDragEnd = { drag?.let { MusicHub.seek((it * dur).toLong()); pos = (it * dur).toLong() }; drag = null },
                         onDragCancel = { drag = null },
