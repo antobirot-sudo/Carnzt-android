@@ -25,6 +25,8 @@ class NotifListener : NotificationListenerService() {
     private val chat = setOf("com.discord", "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.instagram.android", "com.facebook.orca", "com.snapchat.android",
         "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.Slack", "com.microsoft.teams", "org.thoughtcrime.securesms", "com.viber.voip")
 
+    override fun onListenerConnected() { MusicHub.start(this) }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         runCatching {
             if (sbn.packageName == packageName || sbn.isOngoing) return

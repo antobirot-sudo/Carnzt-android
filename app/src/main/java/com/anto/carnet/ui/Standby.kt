@@ -131,7 +131,7 @@ private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifi
     }
 }
 
-private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over }
+private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX }
 
 private data class Dims(val w: Dp, val h: Dp, val r: Dp)
 
@@ -158,6 +158,16 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     LaunchedEffect(open) { if (open) { delay(9000); setOpen(false) } }
     LaunchedEffect(expand) { if (expand) { delay(10_000); expand = false } }
     LaunchedEffect(Timer.done) { if (Timer.done) { setOpen(false); expand = false; phase = 0 } }
+    LaunchedEffect(Unit) { MusicHub.start(ctx) }
+    val song = MusicHub.track
+    var musicOpen by remember { mutableStateOf(false) }
+    var trackPeek by remember { mutableStateOf(false) }
+    LaunchedEffect(MusicHub.changedAt) {
+        if (System.currentTimeMillis() - MusicHub.changedAt > 4000 || musicOpen) return@LaunchedEffect
+        trackPeek = true; delay(3200); trackPeek = false
+    }
+    LaunchedEffect(musicOpen, MusicHub.playing) { if (musicOpen) { delay(12_000); musicOpen = false } }
+    LaunchedEffect(song == null) { if (song == null) { musicOpen = false; trackPeek = false } }
 
     val any = Timer.active || Chrono.active
     val both = Timer.active && Chrono.active
@@ -166,13 +176,21 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         Timer.done -> IM.Done
         phase == 1 && msg != null -> IM.Peek
         phase >= 2 && msg != null -> IM.Notif
+        musicOpen && song != null -> IM.MusicX
         expand && any -> IM.Expand
-        any -> IM.Pill
+        trackPeek && song != null -> IM.Track
+        any || song != null -> IM.Pill
         else -> IM.Idle
     }
     val d = when (mode) {
         IM.Idle -> if (pressed) Dims(32.dp, 32.dp, 16.dp) else Dims(22.dp, 22.dp, 11.dp)
-        IM.Pill -> if (both) Dims(if (pressed) 44.dp else 40.dp, if (pressed) 180.dp else 172.dp, 20.dp) else Dims(if (pressed) 44.dp else 40.dp, if (pressed) 120.dp else 112.dp, 20.dp)
+        IM.Pill -> {
+            val base = when { both -> 172.dp; any -> 112.dp; else -> 0.dp }
+            val hh = if (song != null) (if (any) base + 66.dp else 84.dp) else base
+            Dims(if (pressed) 44.dp else 40.dp, if (pressed) hh + 8.dp else hh, 20.dp)
+        }
+        IM.Track -> Dims(232.dp, 70.dp, 35.dp)
+        IM.MusicX -> Dims(268.dp, 240.dp, 38.dp)
         IM.Peek -> Dims(40.dp, 116.dp, 20.dp)
         IM.Expand -> Dims(200.dp, if (both) 236.dp else 200.dp, 36.dp)
         IM.Done -> Dims(200.dp, 196.dp, 36.dp)
@@ -187,18 +205,30 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
     val pulse = rememberInfiniteTransition(label = "p")
     val glow by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "g")
-    val edgeCol = if (mode == IM.Done) Orange.copy(alpha = 0.5f * glow) else Color.White.copy(alpha = 0.08f)
-    val big = mode == IM.Expand || mode == IM.Done || mode == IM.Notif || mode == IM.Over
+    val tint = Color(song?.color ?: 0xFFFFFFFF.toInt())
+    val musicy = mode == IM.MusicX || mode == IM.Track || (mode == IM.Pill && !any && song != null)
+    val edgeCol by animateColorAsState(when {
+        mode == IM.Done -> Orange.copy(alpha = 0.5f * glow)
+        musicy && MusicHub.playing -> tint.copy(alpha = 0.32f)
+        else -> Color.White.copy(alpha = 0.08f)
+    }, tween(500), label = "e")
+    val big = mode == IM.Expand || mode == IM.Done || mode == IM.Notif || mode == IM.Over || mode == IM.MusicX || mode == IM.Track
+    val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
     Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
         .pointerInput(mode, phase) {
             detectTapGestures(
                 onPress = { if (mode == IM.Idle || mode == IM.Pill) { pressed = true; tryAwaitRelease(); pressed = false } },
                 onLongPress = { if (mode != IM.Over) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(true) } },
-                onTap = {
+                onTap = { off ->
                     when (mode) {
                         IM.Idle -> {}
-                        IM.Pill -> { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); expand = true }
+                        IM.Pill -> {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (song != null && (!any || off.y > pillMusicFrom)) musicOpen = true else expand = true
+                        }
+                        IM.Track -> { trackPeek = false; musicOpen = true }
+                        IM.MusicX -> musicOpen = false
                         IM.Expand -> expand = false
                         IM.Done -> Timer.silence(ctx)
                         IM.Peek -> phase = 3
@@ -210,7 +240,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         }, contentAlignment = Alignment.TopEnd) {
         Box(Modifier.size(iw, ih)
             .graphicsLayer { val s = if (mode == IM.Done) 1f + 0.02f * glow else 1f; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(1f, 0f) }
-            .shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad))
+            .shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else Color.Black, spotColor = if (musicy) tint else Color.Black)
             .clip(RoundedCornerShape(rad)).background(bg)
             .then(if (!idle) Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)) else Modifier), contentAlignment = Alignment.TopEnd) {
             AnimatedContent(mode, transitionSpec = {
@@ -219,7 +249,9 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 Box(Modifier.requiredSize(d.w, d.h)) {
                     when (m) {
                         IM.Idle -> {}
-                        IM.Pill -> PillContent(now, both)
+                        IM.Pill -> PillContent(now, both, song)
+                        IM.Track -> song?.let { TrackPeek(it) }
+                        IM.MusicX -> song?.let { MusicPanel(it) }
                         IM.Peek -> msg?.let { PeekContent(it) }
                         IM.Expand -> if (both) BothPanel(now) else if (Timer.active) TimerPanel(now) { expand = false } else ChronoPanel(now)
                         IM.Done -> DonePanel(glow) { Timer.silence(ctx) }
@@ -240,7 +272,7 @@ private fun Num(s: String, col: Color, size: androidx.compose.ui.unit.TextUnit, 
 
 /** Bande verticale : l'anneau en haut, le temps dessous (minuteur puis chrono quand les deux tournent). */
 @Composable
-private fun PillContent(now: Long, both: Boolean) {
+private fun PillContent(now: Long, both: Boolean, song: Track?) {
     @Composable fun one(p: Float, col: Color, s: String, run: Boolean) {
         Ring(p, col, 22.dp, 3.dp, track = col.copy(alpha = 0.2f)) { if (!run) PauseGlyph(col, 8.dp) }
         Spacer(Modifier.height(7.dp))
@@ -251,6 +283,12 @@ private fun PillContent(now: Long, both: Boolean) {
         if (Timer.active) one(Timer.progress(now), Orange, Timer.fmt(Timer.remaining(now)), Timer.running)
         if (both) { Spacer(Modifier.height(11.dp)); Box(Modifier.width(14.dp).height(1.dp).background(Color.White.copy(alpha = 0.12f))); Spacer(Modifier.height(11.dp)) }
         if (Chrono.active) one((el % 60_000) / 60_000f, ChronoC, Chrono.fmt(el), Chrono.running)
+        if (song != null) {
+            if (Timer.active || Chrono.active) { Spacer(Modifier.weight(1f)); Box(Modifier.width(14.dp).height(1.dp).background(Color.White.copy(alpha = 0.12f))); Spacer(Modifier.height(11.dp)) }
+            Art(song, 26.dp, 8.dp)
+            Spacer(Modifier.height(9.dp))
+            Eq(Color(song.color), MusicHub.playing, 12.dp)
+        }
     }
 }
 
@@ -436,6 +474,125 @@ private fun IslandContent(nx: Task?, day: Store.Day, evs: List<Ev>, width: Dp = 
         if (ev2 != null) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(C.red)); Spacer(Modifier.width(7.dp))
             T("Puis  ${ev2.title} · ${Agenda.whenLabel(ev2)}", 12.sp, gray, maxLines = 1)
+        }
+    }
+}
+
+
+// ——— Musique ———
+
+@Composable
+private fun Art(t: Track, size: Dp, r: Dp) {
+    if (t.art != null) androidx.compose.foundation.Image(t.art.asImageBitmap(), null, Modifier.size(size).clip(RoundedCornerShape(r)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    else Box(Modifier.size(size).clip(RoundedCornerShape(r)).background(Color(0xFF2C2C2E)), contentAlignment = Alignment.Center) {
+        t.appIcon?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(size * 0.6f).clip(RoundedCornerShape(r / 2))) }
+    }
+}
+
+/** Égaliseur : quatre barres qui dansent à des rythmes différents, figées et basses en pause. */
+@Composable
+private fun Eq(col: Color, playing: Boolean, h: Dp, bar: Dp = 3.dp) {
+    val tr = rememberInfiniteTransition(label = "eq")
+    val speeds = listOf(430, 610, 370, 520)
+    Row(Modifier.height(h), horizontalArrangement = Arrangement.spacedBy(bar * 0.7f), verticalAlignment = Alignment.CenterVertically) {
+        speeds.forEachIndexed { i, ms ->
+            val v by tr.animateFloat(0.25f, 1f, infiniteRepeatable(tween(ms, delayMillis = i * 60), RepeatMode.Reverse), label = "b$i")
+            val f by androidx.compose.animation.core.animateFloatAsState(if (playing) v else 0.22f, tween(if (playing) 60 else 300), label = "f$i")
+            Box(Modifier.width(bar).fillMaxHeight(f).clip(CircleShape).background(col))
+        }
+    }
+}
+
+@Composable
+private fun SkipGlyph(next: Boolean, col: Color, size: Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val w = this.size.width; val h = this.size.height
+        val path = androidx.compose.ui.graphics.Path()
+        fun tri(x0: Float, x1: Float) { path.moveTo(x0, h * .18f); path.lineTo(x1, h * .5f); path.lineTo(x0, h * .82f); path.close() }
+        if (next) { tri(w * .08f, w * .5f); tri(w * .46f, w * .88f) } else { tri(w * .92f, w * .5f); tri(w * .54f, w * .12f) }
+        drawPath(path, col)
+        val bx = if (next) w * .86f else w * .04f
+        drawRoundRect(col, Offset(bx, h * .18f), androidx.compose.ui.geometry.Size(w * .1f, h * .64f), androidx.compose.ui.geometry.CornerRadius(w * .05f))
+    }
+}
+
+private fun mmss(ms: Long): String { val s = (ms / 1000).coerceAtLeast(0); return "%d:%02d".format(s / 60, s % 60) }
+
+/** Aperçu quand le morceau change : pochette, titre, artiste, puis l'île se replie. */
+@Composable
+private fun TrackPeek(t: Track) {
+    Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Art(t, 46.dp, 12.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            T(t.title, 14.sp, Color.White, FontWeight(600), maxLines = 1)
+            T(t.artist.ifBlank { t.app }, 12.sp, Gray, FontWeight(500), maxLines = 1)
+        }
+        Spacer(Modifier.width(10.dp))
+        Eq(Color(t.color), MusicHub.playing, 16.dp)
+    }
+}
+
+/** Grand panneau musique : la pochette teinte l'île, barre de lecture qu'on fait glisser, glisser la pochette change de morceau. */
+@Composable
+private fun MusicPanel(t: Track) {
+    val haptic = LocalHapticFeedback.current
+    val col = Color(t.color)
+    var pos by remember { mutableLongStateOf(MusicHub.position()) }
+    var drag by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(t.key) { while (true) { pos = MusicHub.position(); delay(250) } }
+    val dur = t.duration
+    val frac = drag ?: if (dur > 0) pos.toFloat() / dur else 0f
+    val barH by animateDpAsState(if (drag != null) 8.dp else 4.dp, label = "bh")
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(col.copy(alpha = 0.30f), col.copy(alpha = 0.06f), Color.Transparent)))) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
+            var dx by remember { mutableFloatStateOf(0f) }
+            Row(Modifier.fillMaxWidth().pointerInput(t.key) {
+                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                    onDragEnd = { if (dx < -60f) MusicHub.next() else if (dx > 60f) MusicHub.prev(); if (kotlin.math.abs(dx) > 60f) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); dx = 0f },
+                    onDragCancel = { dx = 0f },
+                ) { _, d -> dx += d }
+            }.graphicsLayer { translationX = dx * 0.35f; alpha = 1f - (kotlin.math.abs(dx) / 600f).coerceAtMost(0.4f) }, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.tap { MusicHub.open() }) {
+                    Art(t, 58.dp, 14.dp)
+                    t.appIcon?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(18.dp).align(Alignment.BottomEnd).offset(4.dp, 4.dp).clip(RoundedCornerShape(5.dp)).border(1.5.dp, Color.Black, RoundedCornerShape(5.dp))) }
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    T(t.title, 16.sp, Color.White, FontWeight(600), maxLines = 1)
+                    T(t.artist.ifBlank { t.app }, 13.sp, Color.White.copy(alpha = 0.6f), FontWeight(500), maxLines = 1)
+                }
+                Spacer(Modifier.width(8.dp))
+                Eq(col, MusicHub.playing, 20.dp)
+            }
+            Spacer(Modifier.weight(1f))
+            if (dur > 0) {
+                BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp).pointerInput(t.key) {
+                    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                        onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                        onDragEnd = { drag?.let { MusicHub.seek((it * dur).toLong()); pos = (it * dur).toLong() }; drag = null },
+                        onDragCancel = { drag = null },
+                    ) { ch, _ -> drag = (ch.position.x / size.width).coerceIn(0f, 1f) }
+                }, contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.fillMaxWidth().height(barH).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))) {
+                        Box(Modifier.fillMaxWidth(frac.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(if (drag != null) Color.White else Color.White.copy(alpha = 0.85f)))
+                    }
+                }
+                val shown = drag?.let { (it * dur).toLong() } ?: pos
+                Row(Modifier.fillMaxWidth()) {
+                    Num(mmss(shown), Color.White.copy(alpha = 0.55f), 11.sp, 600)
+                    Spacer(Modifier.weight(1f))
+                    Num("−" + mmss(dur - shown), Color.White.copy(alpha = 0.55f), 11.sp, 600)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).tap { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); MusicHub.prev() }, contentAlignment = Alignment.Center) { SkipGlyph(false, Color.White, 26.dp) }
+                Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).tap { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); MusicHub.toggle() }, contentAlignment = Alignment.Center) {
+                    if (MusicHub.playing) PauseGlyph(Color.White, 22.dp) else Icon(Icons.Default.PlayArrow, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                }
+                Box(Modifier.size(48.dp).clip(CircleShape).tap { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); MusicHub.next() }, contentAlignment = Alignment.Center) { SkipGlyph(true, Color.White, 26.dp) }
+            }
         }
     }
 }
