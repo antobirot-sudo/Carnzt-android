@@ -31,6 +31,12 @@ android {
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+            // appli installée au quotidien : on retire le mode débogage (Compose y est 2 à 3 fois plus lent)
+            // et on laisse R8 enlever tout le code et les ressources inutiles des bibliothèques
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -43,6 +49,10 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = false
+    }
+    packaging {
+        resources.excludes += listOf("META-INF/*.version", "META-INF/**/*.kotlin_module", "kotlin/**", "DebugProbesKt.bin", "META-INF/com/android/build/gradle/*")
     }
 }
 

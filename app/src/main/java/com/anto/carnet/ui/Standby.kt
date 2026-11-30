@@ -14,6 +14,9 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -74,6 +77,7 @@ fun Standby() {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(C.night).pointerInput(Unit) { detectTapGestures { open = false } }) {
         val h = maxHeight; val w = maxWidth
+        Box(Modifier.fillMaxSize().background(C.night).lensBackdrop()) {
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(C.gold.copy(alpha = 0.16f), Color.Transparent), center = Offset(0f, with(density) { h.toPx() }), radius = with(density) { w.toPx() * 0.6f })))
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(C.acc.copy(alpha = 0.12f), Color.Transparent), center = Offset(with(density) { w.toPx() }, 0f), radius = with(density) { w.toPx() * 0.45f })))
 
@@ -105,6 +109,7 @@ fun Standby() {
         }
 
         DayLine(now, day.list, evs, Modifier.align(Alignment.BottomStart).padding(start = w * 0.07f, end = w * 0.08f, bottom = h * 0.05f))
+        }
         Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd))
     }
 }
@@ -135,7 +140,7 @@ private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifi
     }
 }
 
-private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Head, Success }
+private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Compose, Tasks, Success }
 
 private data class Dims(val w: Dp, val h: Dp, val r: Dp)
 
@@ -193,7 +198,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         open -> IM.Over
         Timer.done -> IM.Done
         flash != null -> IM.Success
-        hub != 0 -> IM.Head
+        hub == 1 -> IM.Compose
+        hub == 2 -> IM.Tasks
         phase == 1 && msg != null -> IM.Peek
         phase >= 2 && msg != null -> IM.Notif
         musicOpen && song != null -> IM.MusicX
@@ -210,7 +216,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
             Dims(if (pressed) 44.dp else 40.dp, if (pressed) hh + 8.dp else hh, 20.dp)
         }
         IM.Track -> Dims(232.dp, 70.dp, 35.dp)
-        IM.Head -> Dims(44.dp, 44.dp, 22.dp)
+        IM.Compose -> Dims(452.dp, 300.dp, 32.dp)
+        IM.Tasks -> Dims(470.dp, 330.dp, 32.dp)
         IM.Success -> Dims(250.dp, 54.dp, 27.dp)
         IM.MusicX -> Dims(268.dp, 240.dp, 38.dp)
         IM.Peek -> Dims(40.dp, 116.dp, 20.dp)
@@ -219,24 +226,25 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         IM.Notif -> Dims(240.dp, if (phase == 3) 250.dp else 192.dp, 34.dp)
         IM.Over -> Dims(360.dp, 196.dp, 44.dp)
     }
-    // tirer l'île vers le bas : elle s'étire comme un élastique, au-delà du seuil elle ouvre « Nouvelle tâche »
+    // tirer l'île vers le bas : elle descend avec le doigt, reste ronde, devient une bulle de verre ; au seuil elle s'ouvre depuis le haut
     var pull by remember { mutableFloatStateOf(0f) }
     val dens = LocalDensity.current
-    val pullMax = with(dens) { 96.dp.toPx() }
-    val pullDp = with(dens) { (pullMax * (1f - 1f / (1f + pull / pullMax))).toDp() }
+    val pullMax = with(dens) { 120.dp.toPx() }
     val pullP = (pull / pullMax).coerceIn(0f, 1f)
     var armed by remember { mutableStateOf(false) }
-    val spr = spring<Dp>(dampingRatio = 0.72f, stiffness = 380f)
-    val iwBase by animateDpAsState(d.w, spr, label = "w")
-    val ihBase by animateDpAsState(d.h, spr, label = "h")
-    val relax by animateDpAsState(if (pull > 0f) pullDp * 0.45f else 0.dp, if (pull > 0f) snap() else spring(dampingRatio = 0.55f, stiffness = 500f), label = "pull")
-    val iw = maxOf(iwBase, if (pull > 0f) 22.dp + 22.dp * pullP else 0.dp)
-    val ih = ihBase + relax
+    val pulling = pull > 0f
+    val dropTarget = with(dens) { (if (pull <= pullMax) pull * 0.9f else pullMax * 0.9f + (pull - pullMax) * 0.35f).toDp() }
+    val drop by animateDpAsState(if (pulling) dropTarget else 0.dp, if (pulling) snap() else spring(dampingRatio = 0.62f, stiffness = 320f), label = "drop")
+    val spr = spring<Dp>(dampingRatio = 0.8f, stiffness = 300f)
+    val bubble = if (pulling && mode == IM.Idle) 22.dp + 26.dp * pullP + (if (armed) 6.dp else 0.dp) else 0.dp
+    val iwT by animateDpAsState(if (bubble > 0.dp) bubble else d.w, if (pulling) spring(stiffness = 900f) else spr, label = "w")
+    val ihT by animateDpAsState(if (bubble > 0.dp) bubble else d.h, if (pulling) spring(stiffness = 900f) else spr, label = "h")
+    val iw = iwT; val ih = ihT
     val rad by animateDpAsState(d.r, spr, label = "r")
-    val idle = mode == IM.Idle && pull == 0f
+    val idle = mode == IM.Idle && !pulling
+    val glass = pulling || mode == IM.Compose || mode == IM.Tasks
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
-    val pulse = rememberInfiniteTransition(label = "p")
-    val glow by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "g")
+    val glow = if (mode == IM.Done) pulseGlow() else 1f
     val tint = Color(song?.color ?: 0xFFFFFFFF.toInt())
     val musicy = mode == IM.MusicX || mode == IM.Track || (mode == IM.Pill && !any && song != null)
     val edgeCol by animateColorAsState(when {
@@ -248,143 +256,94 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val big = mode == IM.Expand || mode == IM.Done || mode == IM.Notif || mode == IM.Over || mode == IM.MusicX || mode == IM.Track || mode == IM.Success
     val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
-    // ——— panneau qui se détache de l'île ———
-    val pTarget = when (hub) { 1 -> Dims(452.dp, 300.dp, 30.dp); 2 -> Dims(470.dp, 330.dp, 30.dp); else -> Dims(44.dp, 0.dp, 22.dp) }
-    val pspr = spring<Dp>(dampingRatio = 0.78f, stiffness = 260f)
-    val pw by animateDpAsState(pTarget.w, pspr, label = "pw")
-    val ph by animateDpAsState(pTarget.h, if (hub != 0) pspr else spring(dampingRatio = 0.9f, stiffness = 420f), label = "ph")
-    val headShift by animateDpAsState(if (hub != 0) 34.dp else 0.dp, pspr, label = "hs")
-    val panelOn = ph > 2.dp
-    val openFrac = if (pTarget.h > 0.dp) (ph / pTarget.h).coerceIn(0f, 1f) else (ph / 300.dp).coerceIn(0f, 1f)
-    val contentA = ((openFrac - 0.55f) / 0.45f).coerceIn(0f, 1f)
-    val gooOn = gooSupported() && (panelOn || pull > 0f || hub != 0)
-    val goo = rememberGoo(with(dens) { 11.dp.toPx() })
-    val gapTop = 12.dp; val gapEnd = 16.dp; val pad = 26.dp
-    val headBox = maxOf(52.dp, ih); val panelGap = 6.dp
+    LaunchedEffect(glass) { if (!glass) Lens.spec = null }
+    val glassFill = if (mode == IM.Compose || mode == IM.Tasks) Color(0xFF08080A).copy(alpha = 0.66f) else Color.White.copy(alpha = 0.05f)
+    val rim = remember { Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.28f)), Offset.Zero, Offset(600f, 600f)) }
 
-    Box(modifier.statusBarsPadding()) {
-        // la matière : île + pont + panneau + goutte, dessinés ensemble puis fondus
-        if (gooOn) androidx.compose.foundation.Canvas(Modifier.matchParentSize().graphicsLayer { renderEffect = goo }) {
-            val right = size.width - gapEnd.toPx()
-            val col = if (idle) bg.copy(alpha = 1f) else Color(0xFF050506)
-            val hx = right - headShift.toPx() - iw.toPx(); val hy = gapTop.toPx()
-            drawRoundRect(col, Offset(hx, hy), androidx.compose.ui.geometry.Size(iw.toPx(), ih.toPx()), androidx.compose.ui.geometry.CornerRadius(rad.toPx()))
-            val cx = hx + iw.toPx() / 2
-            if (pull > 0f && hub == 0) {
-                val r = (5.dp + 13.dp * pullP).toPx()
-                drawCircle(col, r, Offset(cx, hy + ih.toPx() + r * 0.6f + pull * 0.28f))
-                drawRoundRect(col, Offset(cx - r * 0.45f, hy + ih.toPx() - 6.dp.toPx()), androidx.compose.ui.geometry.Size(r * 0.9f, pull * 0.28f + r), androidx.compose.ui.geometry.CornerRadius(r * 0.45f))
-            }
-            if (panelOn) {
-                val pt = (gapTop + headBox + panelGap).toPx()
-                drawRoundRect(col, Offset(right - pw.toPx(), pt), androidx.compose.ui.geometry.Size(pw.toPx(), ph.toPx()), androidx.compose.ui.geometry.CornerRadius(30.dp.toPx()))
-                val nw = (8.dp + 14.dp * openFrac).toPx()
-                drawRoundRect(col, Offset(cx - nw / 2, hy + ih.toPx() - 8.dp.toPx()), androidx.compose.ui.geometry.Size(nw, pt - hy - ih.toPx() + 22.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(nw / 2))
+    Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).offset(y = drop).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
+        .pointerInput(mode) {
+            detectVerticalDragGestures(
+                onDragStart = { pull = 0f; armed = false },
+                onDragEnd = { if (armed) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); expand = false; draft = ""; hub = 1 }; pull = 0f; armed = false },
+                onDragCancel = { pull = 0f; armed = false },
+            ) { ch, dy ->
+                if (mode == IM.MusicX || mode == IM.Over || mode == IM.Compose || mode == IM.Tasks || mode == IM.Success) return@detectVerticalDragGestures
+                ch.consume()
+                pull = (pull + dy).coerceAtLeast(0f)
+                val a = pull >= pullMax
+                if (a != armed) { armed = a; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             }
         }
-        Column(Modifier.padding(start = pad, top = gapTop, end = gapEnd, bottom = pad), horizontalAlignment = Alignment.End) {
-            Box(Modifier.padding(end = headShift).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
-                .pointerInput(mode) {
-                    detectVerticalDragGestures(
-                        onDragStart = { pull = 0f; armed = false },
-                        onDragEnd = { if (armed) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); draft = ""; hub = 1 }; pull = 0f; armed = false },
-                        onDragCancel = { pull = 0f; armed = false },
-                    ) { ch, dy ->
-                        if (mode == IM.MusicX || mode == IM.Over || mode == IM.Head || mode == IM.Success) return@detectVerticalDragGestures
-                        ch.consume()
-                        pull = (pull + dy).coerceAtLeast(0f)
-                        val a = pull >= pullMax * 1.35f
-                        if (a != armed) { armed = a; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-                    }
-                }
-                .pointerInput(mode, phase) {
-                    detectTapGestures(
-                        onPress = { if (mode == IM.Idle || mode == IM.Pill) { pressed = true; tryAwaitRelease(); pressed = false } },
-                        onLongPress = { if (mode != IM.Over && mode != IM.Head) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(true) } },
-                        onTap = { off ->
-                            when (mode) {
-                                IM.Idle -> {}
-                                IM.Pill -> {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    if (song != null && (!any || off.y > pillMusicFrom)) musicOpen = true else expand = true
-                                }
-                                IM.Track -> { trackPeek = false; musicOpen = true }
-                                IM.MusicX -> musicOpen = false
-                                IM.Expand -> expand = false
-                                IM.Done -> Timer.silence(ctx)
-                                IM.Peek -> phase = 3
-                                IM.Notif -> phase = if (phase == 3) 0 else 3
-                                IM.Over -> setOpen(false)
-                                IM.Head -> hub = 0
-                                IM.Success -> flash = null
-                            }
-                        },
-                    )
-                }, contentAlignment = Alignment.TopEnd) {
-                Box(Modifier.size(iw, ih)
-                    .graphicsLayer { val sc = if (mode == IM.Done) 1f + 0.02f * glow else 1f; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) }
-                    .then(if (gooOn) Modifier else Modifier.shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black, spotColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black))
-                    .clip(RoundedCornerShape(rad)).background(if (gooOn) Color.Transparent else bg)
-                    .then(if (!idle && !gooOn) Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)) else Modifier), contentAlignment = Alignment.TopEnd) {
-                    AnimatedContent(mode, transitionSpec = {
-                        (fadeIn(tween(230, delayMillis = 100)) + scaleIn(tween(340, delayMillis = 70), initialScale = 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
-                    }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
-                        Box(Modifier.requiredSize(d.w, d.h)) {
-                            when (m) {
-                                IM.Idle -> {}
-                                IM.Pill -> PillContent(now, both, song)
-                                IM.Track -> song?.let { TrackPeek(it) }
-                                IM.MusicX -> song?.let { MusicPanel(it) }
-                                IM.Peek -> msg?.let { PeekContent(it) }
-                                IM.Expand -> if (both) BothPanel(now) else if (Timer.active) TimerPanel(now) { expand = false } else ChronoPanel(now)
-                                IM.Done -> DonePanel(glow) { Timer.silence(ctx) }
-                                IM.Notif -> msg?.let { NotifPanel(it, phase == 3, onOpen = { runCatching { it.open?.send() }; phase = 0 }, onClose = { phase = 0 }) }
-                                IM.Over -> IslandContent(nx, day, evs)
-                                IM.Head -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    if (hub == 2) Ring(if (day.list.isEmpty()) 0f else day.done.toFloat() / day.list.size, IslandGreen, 20.dp, 2.5.dp, track = Color.White.copy(alpha = 0.15f))
-                                    else T("+", 22.sp, C.gold, FontWeight(400))
-                                }
-                                IM.Success -> flash?.let { SuccessContent(it) }
-                            }
+        .pointerInput(mode, phase) {
+            detectTapGestures(
+                onPress = { if (mode == IM.Idle || mode == IM.Pill) { pressed = true; tryAwaitRelease(); pressed = false } },
+                onLongPress = { if (mode != IM.Over && !glass) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(true) } },
+                onTap = { off ->
+                    when (mode) {
+                        IM.Idle -> {}
+                        IM.Pill -> {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (song != null && (!any || off.y > pillMusicFrom)) musicOpen = true else expand = true
                         }
+                        IM.Track -> { trackPeek = false; musicOpen = true }
+                        IM.MusicX -> musicOpen = false
+                        IM.Expand -> expand = false
+                        IM.Done -> Timer.silence(ctx)
+                        IM.Peek -> phase = 3
+                        IM.Notif -> phase = if (phase == 3) 0 else 3
+                        IM.Over -> setOpen(false)
+                        IM.Compose, IM.Tasks -> {}
+                        IM.Success -> flash = null
                     }
-                }
-                // la goutte de la tirette : un « + » qui grossit et devient doré au seuil
-                if (pull > 0f && hub == 0) {
-                    val dropY = with(dens) { (ih.toPx() + (5.dp + 13.dp * pullP).toPx() * 0.6f + pull * 0.28f).toDp() }
-                    Box(Modifier.align(Alignment.TopEnd).offset(x = 12.dp - iw / 2, y = dropY - 12.dp).size(24.dp)
-                        .graphicsLayer { alpha = pullP; val k = 0.5f + 0.5f * pullP + if (armed) 0.15f else 0f; scaleX = k; scaleY = k }
-                        .clip(CircleShape).background(if (armed) C.gold else Color.Transparent), contentAlignment = Alignment.Center) {
-                        T("+", 18.sp, if (armed) Color.Black else Color.White, FontWeight(500))
+                },
+            )
+        }, contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.size(iw, ih)
+            .then(if (glass) Modifier.onGloballyPositioned { c ->
+                val r = c.boundsInRoot(); val big2 = mode == IM.Compose || mode == IM.Tasks
+                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), if (big2) 26.dp.toPx() else r.minDimension / 2f, if (big2) 20.dp.toPx() else 12.dp.toPx(), if (big2) 0f else 0.1f) }
+            } else Modifier)
+            .graphicsLayer { if (mode == IM.Done) { val sc = 1f + 0.02f * glow; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) } }
+            .then(if (glass) Modifier else Modifier.shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black, spotColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black))
+            .clip(RoundedCornerShape(rad))
+            .background(if (glass) (if (glassSupported()) glassFill else Color(0xFF101012)) else bg)
+            .then(when { glass -> Modifier.border(1.dp, rim, RoundedCornerShape(rad)); !idle -> Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)); else -> Modifier }),
+            contentAlignment = Alignment.TopEnd) {
+            if (glass) Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.10f), 0.3f to Color.Transparent)))
+            AnimatedContent(mode, transitionSpec = {
+                val bigOpen = targetState == IM.Compose || targetState == IM.Tasks
+                (fadeIn(tween(if (bigOpen) 260 else 230, delayMillis = if (bigOpen) 140 else 100)) + scaleIn(tween(if (bigOpen) 420 else 340, delayMillis = if (bigOpen) 90 else 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.82f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
+            }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
+                Box(Modifier.requiredSize(d.w, d.h)) {
+                    when (m) {
+                        IM.Idle -> {}
+                        IM.Pill -> PillContent(now, both, song)
+                        IM.Track -> song?.let { TrackPeek(it) }
+                        IM.MusicX -> song?.let { MusicPanel(it) }
+                        IM.Peek -> msg?.let { PeekContent(it) }
+                        IM.Expand -> if (both) BothPanel(now) else if (Timer.active) TimerPanel(now) { expand = false } else ChronoPanel(now)
+                        IM.Done -> DonePanel(glow) { Timer.silence(ctx) }
+                        IM.Notif -> msg?.let { NotifPanel(it, phase == 3, onOpen = { runCatching { it.open?.send() }; phase = 0 }, onClose = { phase = 0 }) }
+                        IM.Over -> IslandContent(nx, day, evs)
+                        IM.Compose -> HubCompose(draft, { draft = it }, day.open.size, onTasks = { hub = 2 }, onClose = { hub = 0 }, onSubmit = { submit() })
+                        IM.Tasks -> HubTasks(onNew = { draft = ""; hub = 1 }, onClose = { hub = 0 })
+                        IM.Success -> flash?.let { SuccessContent(it) }
                     }
                 }
             }
-            if (panelOn) {
-                Spacer(Modifier.height(panelGap))
-                Box(Modifier.size(pw, ph).clip(RoundedCornerShape(30.dp)).background(if (gooOn) Color.Transparent else Color(0xFF050506))
-                    .pointerInput(Unit) { detectTapGestures { } }) {
-                    // verre : reflet doux en haut et liseré lumineux
-                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.085f), 0.25f to Color.White.copy(alpha = 0.02f), 1f to Color.Transparent)))
-                    Box(Modifier.requiredSize(pTarget.w.coerceAtLeast(pw), pTarget.h.coerceAtLeast(ph)).align(Alignment.TopEnd).graphicsLayer { alpha = contentA; translationY = (1f - contentA) * 18f }) {
-                        when (hub) {
-                            1 -> HubCompose(draft, { draft = it }, day.open.size, onTasks = { hub = 2 }, onClose = { hub = 0 }, onSubmit = { submit() })
-                            2 -> HubTasks(onNew = { draft = ""; hub = 1 }, onClose = { hub = 0 })
-                        }
-                    }
-                }
+            if (pulling) Box(Modifier.align(if (mode == IM.Idle) Alignment.Center else Alignment.BottomCenter).padding(bottom = if (mode == IM.Idle) 0.dp else 10.dp).size(if (mode == IM.Idle) iw else 28.dp)
+                .graphicsLayer { alpha = pullP }.clip(CircleShape).background(if (armed) C.gold else Color.Transparent), contentAlignment = Alignment.Center) {
+                T("+", (14 + 8 * pullP).sp, if (armed) Color.Black else Color.White, FontWeight(400))
             }
-        }
-        // liseré du verre sur le panneau, interrompu là où il se soude à l'île
-        if (panelOn && openFrac > 0.3f) androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-            val right = size.width - gapEnd.toPx(); val pt = (gapTop + headBox + panelGap).toPx()
-            val r = 30.dp.toPx(); val left = right - pw.toPx()
-            val cx = right - headShift.toPx() - iw.toPx() / 2; val nw = 22.dp.toPx()
-            val rim = Color.White.copy(alpha = 0.16f * openFrac); val sw = 1.dp.toPx()
-            drawLine(Brush.horizontalGradient(listOf(Color.Transparent, rim, rim), startX = left + r, endX = cx), Offset(left + r, pt + sw / 2), Offset(cx - nw, pt + sw / 2), sw)
-            if (cx + nw < right - r) drawLine(rim, Offset(cx + nw, pt + sw / 2), Offset(right - r, pt + sw / 2), sw)
-            drawArc(Brush.linearGradient(listOf(rim, Color.Transparent), Offset(left, pt), Offset(left + r, pt + r * 2)), 180f, 90f, false, Offset(left, pt), androidx.compose.ui.geometry.Size(r * 2, r * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
         }
     }
+}
+
+@Composable
+private fun pulseGlow(): Float {
+    val pulse = rememberInfiniteTransition(label = "p")
+    val g by pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "g")
+    return g
 }
 
 private val Tnum = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")

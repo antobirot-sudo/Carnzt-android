@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -40,23 +41,58 @@ import kotlinx.coroutines.delay
 val IslandGreen = Color(0xFF30D158)
 private val Gray = Color(0xFF8E8E93)
 
-/** Effet « liquide » : flou puis seuil sur l'opacité, deux formes proches se soudent avec un pont arrondi. */
-@RequiresApi(31)
-private fun gooEffect(radiusPx: Float): RenderEffect {
-    val blur = android.graphics.RenderEffect.createBlurEffect(radiusPx, radiusPx, android.graphics.Shader.TileMode.DECAL)
-    val cm = android.graphics.ColorMatrix(floatArrayOf(
-        1f, 0f, 0f, 0f, 0f,
-        0f, 1f, 0f, 0f, 0f,
-        0f, 0f, 1f, 0f, 0f,
-        0f, 0f, 0f, 20f, -20f * 120f,
-    ))
-    return android.graphics.RenderEffect.createChainEffect(android.graphics.RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(cm)), blur).asComposeRenderEffect()
+/*
+ * Verre liquide, même recette que le menu d'Argent : bord bombé au profil squircle
+ * (pente (1-(1-x)^4)^-0.75 * (1-x)^3), la lumière est déviée au ras du bord,
+ * dispersion rouge / vert / bleu, léger grossissement au centre. Ici c'est un shader AGSL
+ * appliqué au fond du mode veille (Android 13+), la zone suit l'île en temps réel.
+ */
+data class LensSpec(val rect: androidx.compose.ui.geometry.Rect, val rad: Float, val bz: Float, val sc: Float, val mag: Float)
+
+object Lens { var spec by mutableStateOf<LensSpec?>(null) }
+
+private const val LENS_SRC = """
+uniform shader content;
+uniform float4 rect;
+uniform float rad;
+uniform float bz;
+uniform float sc;
+uniform float mag;
+float sdf(float2 p, float2 c, float2 hs, float r) { float2 q = abs(p - c) - hs + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+half4 main(float2 p) {
+    float2 c = (rect.xy + rect.zw) * 0.5; float2 hs = (rect.zw - rect.xy) * 0.5;
+    float d = sdf(p, c, hs, rad);
+    if (d > 0.5) return content.eval(p);
+    float2 n = normalize(float2(sdf(p + float2(1.0, 0.0), c, hs, rad) - sdf(p - float2(1.0, 0.0), c, hs, rad),
+                                sdf(p + float2(0.0, 1.0), c, hs, rad) - sdf(p - float2(0.0, 1.0), c, hs, rad)) + 0.00001);
+    float x = clamp(-d / bz, 0.04, 1.0);
+    float sl = x >= 1.0 ? 0.0 : pow(1.0 - pow(1.0 - x, 4.0), -0.75) * pow(1.0 - x, 3.0);
+    float2 base = c + (p - c) * (1.0 - mag);
+    float2 off = n * sl * sc;
+    half4 g = content.eval(base + off * 0.93);
+    half r = content.eval(base + off).r;
+    half b = content.eval(base + off * 0.86).b;
+    return half4(r, g.g, b, 1.0);
+}
+"""
+
+@RequiresApi(33)
+private class LensFx {
+    val sh = android.graphics.RuntimeShader(LENS_SRC)
+    fun effect(s: LensSpec): RenderEffect {
+        sh.setFloatUniform("rect", s.rect.left, s.rect.top, s.rect.right, s.rect.bottom)
+        sh.setFloatUniform("rad", s.rad); sh.setFloatUniform("bz", s.bz); sh.setFloatUniform("sc", s.sc); sh.setFloatUniform("mag", s.mag)
+        return android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "content").asComposeRenderEffect()
+    }
 }
 
-fun gooSupported() = Build.VERSION.SDK_INT >= 31
+fun glassSupported() = Build.VERSION.SDK_INT >= 33
 
-@Composable
-fun rememberGoo(radiusPx: Float): RenderEffect? = remember(radiusPx) { if (Build.VERSION.SDK_INT >= 31) gooEffect(radiusPx) else null }
+/** À poser sur le fond qu'on voit à travers l'île (jamais sur l'île elle-même). */
+fun Modifier.lensBackdrop(): Modifier = if (Build.VERSION.SDK_INT < 33) this else composed {
+    val fx = remember { LensFx() }
+    graphicsLayer { val s = Lens.spec; renderEffect = if (s != null) fx.effect(s) else null }
+}
 
 // ——— Clavier compact ———
 
