@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,7 +38,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
+fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit, quick: Boolean = false) {
     val s = Store.state
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var title by remember { mutableStateOf(task?.t ?: "") }
@@ -45,6 +47,9 @@ fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
     var time by remember { mutableStateOf(task?.time ?: "") }
     var prio by remember { mutableIntStateOf(task?.p ?: 2) }
     val parsed = remember(title) { parseTask(title, s.folders) }
+    var full by remember { mutableStateOf(!quick) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { if (quick) { kotlinx.coroutines.delay(250); runCatching { focus.requestFocus() } } }
     val timeOk = time.isBlank() || Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(time)
 
     fun save() {
@@ -56,12 +61,27 @@ fun TaskSheet(task: Task?, defaultFolder: String, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = C.sheet) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding().imePadding()) {
-            T(if (task == null) "Nouvelle tâche" else "Modifier la tâche", 22.sp, serif = true, weight = FontWeight(500))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T(if (task == null) "Nouvelle tâche" else "Modifier la tâche", 22.sp, serif = true, weight = FontWeight(500), modifier = Modifier.weight(1f))
+                Box(Modifier.size(34.dp).clip(CircleShape).background(C.soft).tap(onDismiss), contentAlignment = Alignment.Center) { CloseGlyph(C.ink, 12.dp) }
+            }
             Spacer(Modifier.height(14.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft).padding(14.dp)) {
-                Field(title, { title = it }, "Ex : exo 18 demain 17h ! #maths", Modifier.fillMaxWidth(), onDone = { save() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(C.soft).padding(14.dp)) {
+                    Field(title, { title = it }, "Ex : exo 18 demain 17h ! #maths", Modifier.fillMaxWidth().focusRequester(focus), onDone = { save() })
+                }
+                if (!full) {
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.size(50.dp).clip(CircleShape).background(if (parsed.t.isNotBlank()) C.acc else C.soft).tap { save() }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Check, "Valider", tint = if (parsed.t.isNotBlank()) Color.White else C.muted)
+                    }
+                }
             }
             if (parsed.hits.isNotEmpty()) T(parsed.hits.joinToString("  ·  "), 12.sp, C.acc, FontWeight(700), modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+            if (!full) {
+                T("${dueLabel(parsed.due ?: due)} · ${parsed.f ?: folder.ifBlank { "sans dossier" }}  —  Plus d’options", 13.sp, C.muted, FontWeight(600), modifier = Modifier.padding(top = 12.dp, start = 4.dp).tap { full = true })
+                return@Column
+            }
             Lbl("Dossier")
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 s.folders.forEach { f -> Chip(f.n, folder == f.n, hex(f.c)) { folder = f.n } }

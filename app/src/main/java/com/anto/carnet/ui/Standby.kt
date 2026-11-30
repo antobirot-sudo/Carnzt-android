@@ -107,7 +107,7 @@ fun Standby() {
         DayLine(now, day.list, evs, Modifier.align(Alignment.BottomStart).padding(start = w * 0.07f, end = w * 0.08f, bottom = h * 0.05f))
         Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd), onAdd = { open = false; adding = true })
     }
-    if (adding) TaskSheet(null, "", onDismiss = { adding = false })
+    if (adding) TaskSheet(null, "", onDismiss = { adding = false }, quick = true)
 }
 
 @Composable
