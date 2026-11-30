@@ -17,6 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -47,32 +50,52 @@ private val Gray = Color(0xFF8E8E93)
  * dispersion rouge / vert / bleu, léger grossissement au centre. Ici c'est un shader AGSL
  * appliqué au fond du mode veille (Android 13+), la zone suit l'île en temps réel.
  */
-data class LensSpec(val rect: androidx.compose.ui.geometry.Rect, val rad: Float, val bz: Float, val sc: Float, val mag: Float)
+data class LensSpec(val rect: androidx.compose.ui.geometry.Rect, val rad: Float, val bz: Float, val sc: Float, val frost: Float, val tint: Float)
 
-object Lens { var spec by mutableStateOf<LensSpec?>(null) }
+object Lens { var spec by mutableStateOf<LensSpec?>(null); var ok = true }
 
+// Bord : réfraction nette, saturée, avec dispersion. Intérieur : verre dépoli (flou) teinté sombre pour rester lisible.
+// Liseré spéculaire éclairé d'en haut à gauche, contre-reflet plus faible en bas à droite, comme chez Apple.
 private const val LENS_SRC = """
 uniform shader content;
 uniform float4 rect;
 uniform float rad;
 uniform float bz;
 uniform float sc;
-uniform float mag;
+uniform float frost;
+uniform float tint;
 float sdf(float2 p, float2 c, float2 hs, float r) { float2 q = abs(p - c) - hs + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+half3 sat(half3 c, half s) { half l = dot(c, half3(0.299, 0.587, 0.114)); return mix(half3(l), c, s); }
 half4 main(float2 p) {
     float2 c = (rect.xy + rect.zw) * 0.5; float2 hs = (rect.zw - rect.xy) * 0.5;
     float d = sdf(p, c, hs, rad);
-    if (d > 0.5) return content.eval(p);
+    half4 outside = content.eval(p);
+    if (d > 1.0) return outside;
     float2 n = normalize(float2(sdf(p + float2(1.0, 0.0), c, hs, rad) - sdf(p - float2(1.0, 0.0), c, hs, rad),
                                 sdf(p + float2(0.0, 1.0), c, hs, rad) - sdf(p - float2(0.0, 1.0), c, hs, rad)) + 0.00001);
     float x = clamp(-d / bz, 0.04, 1.0);
     float sl = x >= 1.0 ? 0.0 : pow(1.0 - pow(1.0 - x, 4.0), -0.75) * pow(1.0 - x, 3.0);
-    float2 base = c + (p - c) * (1.0 - mag);
     float2 off = n * sl * sc;
-    half4 g = content.eval(base + off * 0.93);
-    half r = content.eval(base + off).r;
-    half b = content.eval(base + off * 0.86).b;
-    return half4(r, g.g, b, 1.0);
+    half3 refr = half3(content.eval(p + off).r, content.eval(p + off * 0.92).g, content.eval(p + off * 0.84).b);
+    // dépoli : 12 échantillons sur deux couronnes
+    half3 acc = content.eval(p + off * 0.5).rgb;
+    for (int i = 0; i < 6; i++) {
+        float a = float(i) * 1.0472;
+        float2 v = float2(cos(a), sin(a));
+        acc += content.eval(p + off * 0.5 + v * frost * 0.5).rgb;
+        acc += content.eval(p + off * 0.5 + float2(v.y, -v.x) * frost).rgb;
+    }
+    half3 blur = acc / 13.0;
+    float edge = 1.0 - smoothstep(0.0, 1.0, clamp(-d / bz, 0.0, 1.0));
+    half3 col = mix(blur, sat(refr, 1.35), edge * 0.85);
+    col = mix(col, half3(0.035, 0.035, 0.045), tint * (1.0 - 0.6 * edge));
+    float rimW = 1.0 - smoothstep(0.0, 2.6, -d);
+    float lit = max(dot(n, normalize(float2(-0.8, -1.0))), 0.0);
+    float back = max(dot(n, normalize(float2(0.8, 1.0))), 0.0);
+    col += half3(rimW * (0.62 * lit + 0.10) + rimW * 0.22 * back + edge * edge * 0.10 * lit);
+    // léger ombrage intérieur sous le bord du haut, pour l'épaisseur
+    col *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, bz * 1.6, -d)) * max(-n.y, 0.0);
+    return mix(outside, half4(col, 1.0), clamp(1.0 - d, 0.0, 1.0));
 }
 """
 
@@ -81,17 +104,18 @@ private class LensFx {
     val sh = android.graphics.RuntimeShader(LENS_SRC)
     fun effect(s: LensSpec): RenderEffect {
         sh.setFloatUniform("rect", s.rect.left, s.rect.top, s.rect.right, s.rect.bottom)
-        sh.setFloatUniform("rad", s.rad); sh.setFloatUniform("bz", s.bz); sh.setFloatUniform("sc", s.sc); sh.setFloatUniform("mag", s.mag)
+        sh.setFloatUniform("rad", s.rad); sh.setFloatUniform("bz", s.bz); sh.setFloatUniform("sc", s.sc)
+        sh.setFloatUniform("frost", s.frost); sh.setFloatUniform("tint", s.tint)
         return android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "content").asComposeRenderEffect()
     }
 }
 
-fun glassSupported() = Build.VERSION.SDK_INT >= 33
+fun glassSupported() = Build.VERSION.SDK_INT >= 33 && Lens.ok
 
 /** À poser sur le fond qu'on voit à travers l'île (jamais sur l'île elle-même). */
 fun Modifier.lensBackdrop(): Modifier = if (Build.VERSION.SDK_INT < 33) this else composed {
-    val fx = remember { LensFx() }
-    graphicsLayer { val s = Lens.spec; renderEffect = if (s != null) fx.effect(s) else null }
+    val fx = remember { runCatching { LensFx() }.onFailure { Lens.ok = false }.getOrNull() }
+    graphicsLayer { val s = Lens.spec; renderEffect = if (s != null && fx != null) runCatching { fx.effect(s) }.getOrNull() else null }
 }
 
 // ——— Clavier compact ———
@@ -178,14 +202,26 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (text.isEmpty()) {
-                    Box(Modifier.width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
-                    Spacer(Modifier.width(4.dp))
-                    T("exo 18 demain 17h ! #maths", 15.sp, Color.White.copy(alpha = 0.3f), maxLines = 1)
-                } else {
-                    T(text.takeLast(60), 16.sp, Color.White, FontWeight(500), maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                    Box(Modifier.padding(start = 1.dp).width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+            val hs = rememberScrollState()
+            LaunchedEffect(text, hs.maxValue) { hs.animateScrollTo(hs.maxValue, tween(120)) }
+            Box(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 6.dp)
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    // fondu aux deux extrémités quand le texte dépasse
+                    val f = 26.dp.toPx() / size.width
+                    if (hs.value > 0) drawRect(Brush.horizontalGradient(0f to Color.Transparent, f to Color.Black), blendMode = BlendMode.DstIn)
+                    if (hs.value < hs.maxValue) drawRect(Brush.horizontalGradient((1f - f) to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }, contentAlignment = Alignment.CenterStart) {
+                Row(Modifier.horizontalScroll(hs, enabled = false).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (text.isEmpty()) {
+                        Box(Modifier.width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+                        Spacer(Modifier.width(4.dp))
+                        T("exo 18 demain 17h ! #maths", 15.sp, Color.White.copy(alpha = 0.3f), maxLines = 1)
+                    } else {
+                        androidx.compose.material3.Text(text, color = Color.White, fontSize = 16.sp, fontFamily = Sans, fontWeight = FontWeight(500), maxLines = 1, softWrap = false)
+                        Box(Modifier.padding(start = 1.dp).width(2.dp).height(20.dp).graphicsLayer { alpha = ca }.background(C.gold))
+                    }
                 }
             }
             Spacer(Modifier.width(10.dp))

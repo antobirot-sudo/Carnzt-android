@@ -233,16 +233,18 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val pullP = (pull / pullMax).coerceIn(0f, 1f)
     var armed by remember { mutableStateOf(false) }
     val pulling = pull > 0f
-    val dropTarget = with(dens) { (if (pull <= pullMax) pull * 0.9f else pullMax * 0.9f + (pull - pullMax) * 0.35f).toDp() }
-    val drop by animateDpAsState(if (pulling) dropTarget else 0.dp, if (pulling) snap() else spring(dampingRatio = 0.62f, stiffness = 320f), label = "drop")
+    // l'île reste accrochée en haut : seul son bas s'allonge, bouts toujours arrondis
+    val stretch = with(dens) { (if (pull <= pullMax) pull * 0.85f else pullMax * 0.85f + (pull - pullMax) * 0.3f).toDp() }
+    val ext by animateDpAsState(if (pulling) stretch else 0.dp, if (pulling) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "ext")
     val spr = spring<Dp>(dampingRatio = 0.8f, stiffness = 300f)
-    val bubble = if (pulling && mode == IM.Idle) 22.dp + 26.dp * pullP + (if (armed) 6.dp else 0.dp) else 0.dp
-    val iwT by animateDpAsState(if (bubble > 0.dp) bubble else d.w, if (pulling) spring(stiffness = 900f) else spr, label = "w")
-    val ihT by animateDpAsState(if (bubble > 0.dp) bubble else d.h, if (pulling) spring(stiffness = 900f) else spr, label = "h")
-    val iw = iwT; val ih = ihT
-    val rad by animateDpAsState(d.r, spr, label = "r")
+    val grow by animateDpAsState(if (pulling && mode == IM.Idle) 18.dp * pullP else 0.dp, spring(stiffness = 900f), label = "grow")
+    val iwT by animateDpAsState(d.w, spr, label = "w")
+    val ihT by animateDpAsState(d.h, spr, label = "h")
+    val iw = iwT + grow; val ih = ihT + ext
+    val radA by animateDpAsState(d.r, spr, label = "r")
+    val rad = if (ext > 0.dp || grow > 0.dp) minOf(maxOf(radA, iw / 2), iw / 2) else radA
     val idle = mode == IM.Idle && !pulling
-    val glass = pulling || mode == IM.Compose || mode == IM.Tasks
+    val glass = mode == IM.Compose || mode == IM.Tasks
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
     val glow = if (mode == IM.Done) pulseGlow() else 1f
     val tint = Color(song?.color ?: 0xFFFFFFFF.toInt())
@@ -257,10 +259,9 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
     LaunchedEffect(glass) { if (!glass) Lens.spec = null }
-    val glassFill = if (mode == IM.Compose || mode == IM.Tasks) Color(0xFF08080A).copy(alpha = 0.66f) else Color.White.copy(alpha = 0.05f)
     val rim = remember { Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.28f)), Offset.Zero, Offset(600f, 600f)) }
 
-    Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).offset(y = drop).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
+    Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
         .pointerInput(mode) {
             detectVerticalDragGestures(
                 onDragStart = { pull = 0f; armed = false },
@@ -300,16 +301,15 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         }, contentAlignment = Alignment.TopEnd) {
         Box(Modifier.size(iw, ih)
             .then(if (glass) Modifier.onGloballyPositioned { c ->
-                val r = c.boundsInRoot(); val big2 = mode == IM.Compose || mode == IM.Tasks
-                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), if (big2) 26.dp.toPx() else r.minDimension / 2f, if (big2) 20.dp.toPx() else 12.dp.toPx(), if (big2) 0f else 0.1f) }
+                val r = c.boundsInRoot()
+                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), 34.dp.toPx().coerceAtMost(r.minDimension / 2f), 30.dp.toPx(), 16.dp.toPx(), 0.80f) }
             } else Modifier)
             .graphicsLayer { if (mode == IM.Done) { val sc = 1f + 0.02f * glow; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) } }
             .then(if (glass) Modifier else Modifier.shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black, spotColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black))
             .clip(RoundedCornerShape(rad))
-            .background(if (glass) (if (glassSupported()) glassFill else Color(0xFF101012)) else bg)
-            .then(when { glass -> Modifier.border(1.dp, rim, RoundedCornerShape(rad)); !idle -> Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)); else -> Modifier }),
+            .background(if (glass) (if (glassSupported()) Color.Transparent else Color(0xFF101012)) else bg)
+            .then(when { glass -> if (glassSupported()) Modifier else Modifier.border(1.dp, rim, RoundedCornerShape(rad)); !idle -> Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)); else -> Modifier }),
             contentAlignment = Alignment.TopEnd) {
-            if (glass) Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.10f), 0.3f to Color.Transparent)))
             AnimatedContent(mode, transitionSpec = {
                 val bigOpen = targetState == IM.Compose || targetState == IM.Tasks
                 (fadeIn(tween(if (bigOpen) 260 else 230, delayMillis = if (bigOpen) 140 else 100)) + scaleIn(tween(if (bigOpen) 420 else 340, delayMillis = if (bigOpen) 90 else 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.82f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
@@ -331,9 +331,10 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                     }
                 }
             }
-            if (pulling) Box(Modifier.align(if (mode == IM.Idle) Alignment.Center else Alignment.BottomCenter).padding(bottom = if (mode == IM.Idle) 0.dp else 10.dp).size(if (mode == IM.Idle) iw else 28.dp)
-                .graphicsLayer { alpha = pullP }.clip(CircleShape).background(if (armed) C.gold else Color.Transparent), contentAlignment = Alignment.Center) {
-                T("+", (14 + 8 * pullP).sp, if (armed) Color.Black else Color.White, FontWeight(400))
+            if (pullP > 0.08f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).size(28.dp)
+                .graphicsLayer { alpha = pullP; val k = 0.7f + 0.3f * pullP + if (armed) 0.1f else 0f; scaleX = k; scaleY = k }
+                .clip(CircleShape).background(if (armed) C.gold else Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                T("+", 18.sp, if (armed) Color.Black else Color.White, FontWeight(500))
             }
         }
     }
