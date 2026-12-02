@@ -3,6 +3,7 @@ package com.anto.carnet.ui
 import android.content.Intent
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -273,6 +274,37 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
                     ClaudePane(n, onClose)
                 }
             }
+        }
+        // quand la barre latérale se replie, une mini-île reprend l'heure et ce qui tourne
+        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+    }
+}
+
+@Composable
+private fun MiniIsland(p: Float, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val clock = rememberNow(1000)
+    val now = timerNow()
+    val song = MusicHub.track
+    Row(modifier.graphicsLayer { alpha = p; val k = 0.7f + 0.3f * p; scaleX = k; scaleY = k; translationY = (1f - p) * -16f }
+        .height(30.dp).clip(CircleShape).background(Color.Black).border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape).padding(horizontal = 12.dp)
+        .animateContentSize(spring(dampingRatio = 0.75f, stiffness = 300f)),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Tnum(hm(clock.toLocalTime()), 13.sp)
+        if (Timer.active) Row(Modifier.tap { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }, verticalAlignment = Alignment.CenterVertically) {
+            Ring(Timer.progress(now), Orange, 13.dp, 2.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(5.dp))
+            androidx.compose.material3.Text(Timer.fmt(Timer.remaining(now)), color = Orange, fontSize = 13.sp, fontWeight = FontWeight(600), fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+        }
+        if (Chrono.active) Row(Modifier.tap { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(ChronoC)); Spacer(Modifier.width(5.dp))
+            androidx.compose.material3.Text(Chrono.fmt(Chrono.elapsed(now)), color = ChronoC, fontSize = 13.sp, fontWeight = FontWeight(600), fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+        }
+        if (song != null) Row(Modifier.tap { MusicHub.toggle() }, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF2C2C2E))) {
+                song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+            }
+            Spacer(Modifier.width(6.dp))
+            T(song.title, 12.sp, if (MusicHub.playing) Color.White else Color.White.copy(alpha = 0.5f), FontWeight(600), maxLines = 1, modifier = Modifier.widthIn(max = 120.dp))
         }
     }
 }

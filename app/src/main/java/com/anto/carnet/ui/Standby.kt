@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
@@ -214,7 +215,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         else -> IM.Idle
     }
     val d = when (mode) {
-        IM.Idle -> if (pressed) Dims(32.dp, 32.dp, 16.dp) else Dims(22.dp, 22.dp, 11.dp)
+        IM.Idle -> if (pressed) Dims(28.dp, 28.dp, 14.dp) else Dims(22.dp, 22.dp, 11.dp)
         IM.Pill -> {
             val base = when { both -> 172.dp; any -> 112.dp; else -> 0.dp }
             val hh = if (song != null) (if (any) base + 66.dp else 84.dp) else base
@@ -241,10 +242,16 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     var armed by remember { mutableStateOf(false) }
     val pulling = pull > 0f
     // l'île reste accrochée en haut : seul son bas s'allonge, bouts toujours arrondis
-    val stretch = with(dens) { (if (pull <= pullMax) pull * 0.85f else pullMax * 0.85f + (pull - pullMax) * 0.3f).toDp() }
-    val ext by animateDpAsState(if (pulling) stretch else 0.dp, if (pulling) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "ext")
+    // élastique continu : suit le doigt puis freine progressivement, sans cassure
+    fun band(px: Float) = with(dens) { (px * 0.92f / (1f + px / (pullMax * 3.2f))).toDp() }
+    val ext by animateDpAsState(if (pulling) band(pull) else 0.dp, if (pulling) spring(stiffness = 2200f) else spring(dampingRatio = 0.5f, stiffness = 420f), label = "ext")
     val spr = spring<Dp>(dampingRatio = 0.8f, stiffness = 300f)
-    val grow by animateDpAsState(if (pulling && mode == IM.Idle) 18.dp * pullP else 0.dp, spring(stiffness = 900f), label = "grow")
+    // au repos l'île prend une épaisseur de pilule ; ailleurs elle s'affine un peu en s'étirant (comme un liquide), puis regonfle au seuil
+    val grow by animateDpAsState(when {
+        pulling && mode == IM.Idle -> 12.dp + 4.dp * pullP + (if (armed) 4.dp else 0.dp)
+        pulling -> (if (armed) 2.dp else (-6).dp * pullP)
+        else -> 0.dp
+    }, spring(dampingRatio = 0.55f, stiffness = 700f), label = "grow")
     // ouverture des grands panneaux : ressort plus souple, léger dépassement ; fermeture plus ferme
     val bigTarget = mode == IM.Compose || mode == IM.Tasks || mode == IM.Notes || mode == IM.Note
     val sizeSpr = if (bigTarget) spring<Dp>(dampingRatio = 0.68f, stiffness = 210f) else spring(dampingRatio = 0.82f, stiffness = 340f)
@@ -255,9 +262,12 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     var armedX by remember { mutableStateOf(false) }
     val pullingX = pullX > 0f
     val pullXP = (pullX / pullMax).coerceIn(0f, 1f)
-    val stretchX = with(dens) { (if (pullX <= pullMax) pullX * 0.85f else pullMax * 0.85f + (pullX - pullMax) * 0.3f).toDp() }
-    val extX by animateDpAsState(if (pullingX) stretchX else 0.dp, if (pullingX) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "extX")
-    val growX by animateDpAsState(if (pullingX && mode == IM.Idle) 14.dp * pullXP else 0.dp, spring(stiffness = 900f), label = "growX")
+    val extX by animateDpAsState(if (pullingX) band(pullX) else 0.dp, if (pullingX) spring(stiffness = 2200f) else spring(dampingRatio = 0.5f, stiffness = 420f), label = "extX")
+    val growX by animateDpAsState(when {
+        pullingX && mode == IM.Idle -> 12.dp + 4.dp * pullXP + (if (armedX) 4.dp else 0.dp)
+        pullingX -> (if (armedX) 2.dp else (-6).dp * pullXP)
+        else -> 0.dp
+    }, spring(dampingRatio = 0.55f, stiffness = 700f), label = "growX")
     val iw = iwT + grow + extX; val ih = ihT + ext + growX
     val radA by animateDpAsState(d.r, spr, label = "r")
     // pendant la tirette seulement : bouts arrondis ; au lâcher, plus de saut de forme
@@ -360,7 +370,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 else (fadeIn(tween(if (bigOpen) 280 else 230, delayMillis = if (bigOpen) 120 else 100)) + scaleIn(if (bigOpen) spring(dampingRatio = 0.75f, stiffness = 220f) else tween(340, delayMillis = 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.88f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith
                     (fadeOut(tween(if (fromBig) 130 else 90)) + scaleOut(tween(if (fromBig) 180 else 90), targetScale = if (fromBig) 0.94f else 1f, transformOrigin = TransformOrigin(1f, 0f)))
             }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
-                Box(Modifier.requiredSize(d.w, d.h)) {
+                Box(Modifier.requiredSize(d.w, d.h).graphicsLayer { alpha = 1f - 0.55f * maxOf(pullP, pullXP) }) {
                     when (m) {
                         IM.Idle -> {}
                         IM.Pill -> PillContent(now, both, song)
@@ -379,15 +389,17 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                     }
                 }
             }
-            if (pullXP > 0.08f) Box(Modifier.align(Alignment.CenterStart).padding(start = 6.dp).size(28.dp)
-                .graphicsLayer { alpha = pullXP; val k = 0.7f + 0.3f * pullXP + if (armedX) 0.1f else 0f; scaleX = k; scaleY = k }
-                .clip(CircleShape).background(if (armedX) C.gold else Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-                T("≡", 17.sp, if (armedX) Color.Black else Color.White, FontWeight(600))
+            val popX by animateFloatAsState(if (armedX) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 600f), label = "popX")
+            val popY by animateFloatAsState(if (armed) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 600f), label = "popY")
+            if (pullXP > 0.05f) Box(Modifier.align(Alignment.CenterStart).padding(start = 5.dp).size(26.dp)
+                .graphicsLayer { alpha = ((pullXP - 0.05f) / 0.3f).coerceIn(0f, 1f); val k = 0.6f + 0.4f * pullXP + 0.18f * popX; scaleX = k; scaleY = k; rotationZ = (1f - pullXP) * -40f }
+                .clip(CircleShape).background(androidx.compose.ui.graphics.lerp(Color.White.copy(alpha = 0.14f), C.gold, popX)), contentAlignment = Alignment.Center) {
+                T("≡", 16.sp, androidx.compose.ui.graphics.lerp(Color.White, Color.Black, popX), FontWeight(600))
             }
-            if (pullP > 0.08f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).size(28.dp)
-                .graphicsLayer { alpha = pullP; val k = 0.7f + 0.3f * pullP + if (armed) 0.1f else 0f; scaleX = k; scaleY = k }
-                .clip(CircleShape).background(if (armed) C.gold else Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-                T("+", 18.sp, if (armed) Color.Black else Color.White, FontWeight(500))
+            if (pullP > 0.05f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp).size(26.dp)
+                .graphicsLayer { alpha = ((pullP - 0.05f) / 0.3f).coerceIn(0f, 1f); val k = 0.6f + 0.4f * pullP + 0.18f * popY; scaleX = k; scaleY = k; rotationZ = (1f - pullP) * 90f }
+                .clip(CircleShape).background(androidx.compose.ui.graphics.lerp(Color.White.copy(alpha = 0.14f), C.gold, popY)), contentAlignment = Alignment.Center) {
+                T("+", 18.sp, androidx.compose.ui.graphics.lerp(Color.White, Color.Black, popY), FontWeight(500))
             }
         }
     }
