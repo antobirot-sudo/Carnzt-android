@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -54,7 +56,7 @@ private val Gray = Color(0xFF8E8E93)
  * dispersion rouge / vert / bleu, léger grossissement au centre. Ici c'est un shader AGSL
  * appliqué au fond du mode veille (Android 13+), la zone suit l'île en temps réel.
  */
-data class LensSpec(val rect: androidx.compose.ui.geometry.Rect, val rad: Float, val bz: Float, val sc: Float, val frost: Float, val tint: Float)
+data class LensSpec(val rect: androidx.compose.ui.geometry.Rect, val rad: Float, val bz: Float, val sc: Float, val frost: Float, val tint: Float, val sweep: Float = 0f)
 
 object Lens { var spec by mutableStateOf<LensSpec?>(null); var ok = true }
 
@@ -68,6 +70,7 @@ uniform float bz;
 uniform float sc;
 uniform float frost;
 uniform float tint;
+uniform float sweep;
 float sdf(float2 p, float2 c, float2 hs, float r) { float2 q = abs(p - c) - hs + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 half3 sat(half3 c, half s) { half l = dot(c, half3(0.299, 0.587, 0.114)); return mix(half3(l), c, s); }
 half4 main(float2 p) {
@@ -98,6 +101,13 @@ half4 main(float2 p) {
     float lit = max(dot(n, normalize(float2(-0.8, -1.0))), 0.0);
     float back = max(dot(n, normalize(float2(0.8, 1.0))), 0.0);
     col += half3(rimW * (0.62 * lit + 0.10) + rimW * 0.22 * back + edge * edge * 0.10 * lit);
+    // reflet qui balaie le verre à l'ouverture
+    if (sweep > 0.001 && sweep < 0.999) {
+        float2 dir = normalize(float2(1.0, 0.55));
+        float proj = dot(p - rect.xy, dir) / dot(rect.zw - rect.xy, dir);
+        float band = exp(-pow((proj - (sweep * 1.4 - 0.2)) * 6.0, 2.0));
+        col += half3(band * (rimW * 0.9 + edge * 0.22 + 0.05));
+    }
     // léger ombrage intérieur sous le bord du haut, pour l'épaisseur
     col *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, bz * 1.6, -d)) * max(-n.y, 0.0);
     return mix(outside, half4(col, 1.0), clamp(1.0 - d, 0.0, 1.0));
@@ -110,7 +120,7 @@ private class LensFx {
     fun effect(s: LensSpec): RenderEffect {
         sh.setFloatUniform("rect", s.rect.left, s.rect.top, s.rect.right, s.rect.bottom)
         sh.setFloatUniform("rad", s.rad); sh.setFloatUniform("bz", s.bz); sh.setFloatUniform("sc", s.sc)
-        sh.setFloatUniform("frost", s.frost); sh.setFloatUniform("tint", s.tint)
+        sh.setFloatUniform("frost", s.frost); sh.setFloatUniform("tint", s.tint); sh.setFloatUniform("sweep", s.sweep)
         return android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "content").asComposeRenderEffect()
     }
 }
@@ -121,6 +131,24 @@ fun glassSupported() = Build.VERSION.SDK_INT >= 33 && Lens.ok
 fun Modifier.lensBackdrop(): Modifier = if (Build.VERSION.SDK_INT < 33) this else composed {
     val fx = remember { runCatching { LensFx() }.onFailure { Lens.ok = false }.getOrNull() }
     graphicsLayer { val s = Lens.spec; renderEffect = if (s != null && fx != null) runCatching { fx.effect(s) }.getOrNull() else null }
+}
+
+/** Entrée échelonnée : chaque bloc arrive l'un après l'autre (fondu, montée, léger zoom). */
+@Composable
+fun Modifier.reveal(i: Int, base: Long = 140L): Modifier {
+    var on by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(base + i * 45L); on = true }
+    val a by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.78f, stiffness = 240f), label = "rv")
+    return this.graphicsLayer { alpha = a.coerceIn(0f, 1f); translationY = (1f - a) * 26f; val k = 0.965f + 0.035f * a; scaleX = k; scaleY = k }
+}
+
+/** Le contenu sort du flou en arrivant. */
+@Composable
+fun BlurIn(content: @Composable BoxScope.() -> Unit) {
+    var on by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(60); on = true }
+    val r by animateDpAsState(if (on) 0.dp else 14.dp, tween(420, easing = FastOutSlowInEasing), label = "bl")
+    Box(Modifier.fillMaxSize().then(if (r > 0.3.dp) Modifier.blur(r) else Modifier), content = content)
 }
 
 // ——— Clavier compact ———
@@ -198,7 +226,7 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
     val okScale by animateFloatAsState(if (ok) 1f else 0.86f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "ok")
     val okCol by animateColorAsState(if (ok) IslandGreen else Color.White.copy(alpha = 0.1f), label = "okc")
     Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.reveal(0), verticalAlignment = Alignment.CenterVertically) {
             T("Nouvelle tâche", 13.sp, Gray, FontWeight(600), maxLines = 1)
             Spacer(Modifier.weight(1f))
             Row(Modifier.height(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onTasks).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -209,7 +237,7 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
             Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClose), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
         }
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.reveal(1), verticalAlignment = Alignment.Bottom) {
             // le texte passe à la ligne ; jusqu'à 3 lignes l'île grandit, au-delà ça défile avec un fondu en haut
             var lines by remember { mutableIntStateOf(1) }
             LaunchedEffect(lines) { Hub.extraLines = (lines - 1).coerceIn(0, 2) }
@@ -250,7 +278,7 @@ fun HubCompose(text: String, onText: (String) -> Unit, openCount: Int, onTasks: 
             T(hint, 11.sp, C.gold, FontWeight(700), maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
-        MiniKeyboard(text, onText, Modifier.fillMaxWidth())
+        MiniKeyboard(text, onText, Modifier.fillMaxWidth().reveal(2))
     }
 }
 
@@ -280,7 +308,7 @@ fun HubTasks(onNew: () -> Unit, onClose: () -> Unit) {
     val view = LocalView.current
     val prog by animateFloatAsState(if (day.list.isEmpty()) 0f else day.done.toFloat() / day.list.size, spring(stiffness = 200f), label = "pg")
     Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.reveal(0), verticalAlignment = Alignment.CenterVertically) {
             Ring(prog, IslandGreen, 30.dp, 3.5.dp, track = Color.White.copy(alpha = 0.1f))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -296,7 +324,7 @@ fun HubTasks(onNew: () -> Unit, onClose: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 14.dp)) {
             if (day.list.isEmpty()) item { T("Tout est libre aujourd’hui.", 14.sp, Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 16.dp)) }
-            items(day.list, key = { it.id }) { t -> HubTaskRow(t) { view.performHapticFeedback(HapticFeedbackConstants.CONFIRM.takeIf { Build.VERSION.SDK_INT >= 30 } ?: HapticFeedbackConstants.LONG_PRESS); Store.toggle(t.id) } }
+            itemsIndexed(day.list, key = { _, it -> it.id }) { i, t -> Box(Modifier.reveal(1 + i.coerceAtMost(8))) { HubTaskRow(t) { view.performHapticFeedback(HapticFeedbackConstants.CONFIRM.takeIf { Build.VERSION.SDK_INT >= 30 } ?: HapticFeedbackConstants.LONG_PRESS); Store.toggle(t.id) } } }
             if (tmr.isNotEmpty()) {
                 item { T("DEMAIN", 11.sp, Gray, FontWeight(700), modifier = Modifier.padding(top = 14.dp, bottom = 2.dp, start = 2.dp)) }
                 items(tmr, key = { "t" + it.id }) { t -> HubTaskRow(t) { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); Store.toggle(t.id) } }

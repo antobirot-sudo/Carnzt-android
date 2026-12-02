@@ -26,6 +26,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -244,8 +245,11 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val ext by animateDpAsState(if (pulling) stretch else 0.dp, if (pulling) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "ext")
     val spr = spring<Dp>(dampingRatio = 0.8f, stiffness = 300f)
     val grow by animateDpAsState(if (pulling && mode == IM.Idle) 18.dp * pullP else 0.dp, spring(stiffness = 900f), label = "grow")
-    val iwT by animateDpAsState(d.w, spr, label = "w")
-    val ihT by animateDpAsState(d.h, spr, label = "h")
+    // ouverture des grands panneaux : ressort plus souple, léger dépassement ; fermeture plus ferme
+    val bigTarget = mode == IM.Compose || mode == IM.Tasks || mode == IM.Notes || mode == IM.Note
+    val sizeSpr = if (bigTarget) spring<Dp>(dampingRatio = 0.68f, stiffness = 210f) else spring(dampingRatio = 0.82f, stiffness = 340f)
+    val iwT by animateDpAsState(d.w, sizeSpr, label = "w")
+    val ihT by animateDpAsState(d.h, sizeSpr, label = "h")
     // tirer vers la gauche : même geste, l'île s'allonge vers la gauche et ouvre les notes
     var pullX by remember { mutableFloatStateOf(0f) }
     var armedX by remember { mutableStateOf(false) }
@@ -274,6 +278,16 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
     LaunchedEffect(glass) { if (!glass) Lens.spec = null }
+    // à l'ouverture : l'île se tasse une fraction de seconde puis jaillit ; un reflet balaie le verre
+    val squash = remember { androidx.compose.animation.core.Animatable(1f) }
+    val sweep = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(bigTarget) {
+        if (bigTarget) {
+            launch { sweep.snapTo(0f); delay(180); sweep.animateTo(1f, tween(950, easing = FastOutSlowInEasing)) }
+            squash.animateTo(0.86f, tween(90, easing = FastOutSlowInEasing)); squash.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 420f))
+        } else { sweep.snapTo(0f); squash.snapTo(1f) }
+    }
+    LaunchedEffect(Unit) { androidx.compose.runtime.snapshotFlow { sweep.value }.collect { v -> Lens.spec?.let { if (it.sweep != v) Lens.spec = it.copy(sweep = v) } } }
     val rim = remember { Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.28f)), Offset.Zero, Offset(600f, 600f)) }
 
     Box(modifier.statusBarsPadding().padding(top = 12.dp, end = 16.dp).sizeIn(minWidth = 52.dp, minHeight = 52.dp)
@@ -331,9 +345,9 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
             .then(if (glass) Modifier.onGloballyPositioned { c ->
                 val r = c.boundsInRoot()
                 val huge = mode == IM.Notes || mode == IM.Note
-                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), 34.dp.toPx().coerceAtMost(r.minDimension / 2f), 30.dp.toPx(), if (huge) 0f else 16.dp.toPx(), if (huge) 0.9f else 0.80f) }
+                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), 34.dp.toPx().coerceAtMost(r.minDimension / 2f), 30.dp.toPx(), if (huge) 0f else 16.dp.toPx(), if (huge) 0.9f else 0.80f, sweep.value) }
             } else Modifier)
-            .graphicsLayer { if (mode == IM.Done) { val sc = 1f + 0.02f * glow; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) } }
+            .graphicsLayer { val sc = squash.value * (if (mode == IM.Done) 1f + 0.02f * glow else 1f); scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) }
             .then(if (glass) Modifier else Modifier.shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black, spotColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black))
             .clip(RoundedCornerShape(rad))
             .background(if (glass) (if (glassSupported()) Color.Transparent else Color(0xFF101012)) else bg)
@@ -341,7 +355,10 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
             contentAlignment = Alignment.TopEnd) {
             AnimatedContent(mode, transitionSpec = {
                 val bigOpen = targetState == IM.Compose || targetState == IM.Tasks || targetState == IM.Notes || targetState == IM.Note
-                (fadeIn(tween(if (bigOpen) 260 else 230, delayMillis = if (bigOpen) 140 else 100)) + scaleIn(tween(if (bigOpen) 420 else 340, delayMillis = if (bigOpen) 90 else 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.82f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
+                val fromBig = initialState == IM.Compose || initialState == IM.Tasks || initialState == IM.Notes || initialState == IM.Note
+                if (bigOpen && fromBig) (fadeIn(tween(240, delayMillis = 90)) + scaleIn(spring(dampingRatio = 0.8f, stiffness = 300f), initialScale = 0.96f)) togetherWith (fadeOut(tween(110)) + scaleOut(tween(160), targetScale = 1.03f))
+                else (fadeIn(tween(if (bigOpen) 280 else 230, delayMillis = if (bigOpen) 120 else 100)) + scaleIn(if (bigOpen) spring(dampingRatio = 0.75f, stiffness = 220f) else tween(340, delayMillis = 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.88f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith
+                    (fadeOut(tween(if (fromBig) 130 else 90)) + scaleOut(tween(if (fromBig) 180 else 90), targetScale = if (fromBig) 0.94f else 1f, transformOrigin = TransformOrigin(1f, 0f)))
             }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
                 Box(Modifier.requiredSize(d.w, d.h)) {
                     when (m) {
@@ -354,10 +371,10 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Done -> DonePanel(glow) { Timer.silence(ctx) }
                         IM.Notif -> msg?.let { NotifPanel(it, phase == 3, onOpen = { runCatching { it.open?.send() }; phase = 0 }, onClose = { phase = 0 }) }
                         IM.Over -> IslandContent(nx, day, evs)
-                        IM.Compose -> HubCompose(draft, { draft = it }, day.open.size, onTasks = { hub = 2 }, onClose = { hub = 0 }, onSubmit = { submit() })
-                        IM.Tasks -> HubTasks(onNew = { draft = ""; hub = 1 }, onClose = { hub = 0 })
-                        IM.Notes -> HubNotes(onOpen = { noteId = it; hub = 4 }, onClose = { hub = 0 })
-                        IM.Note -> noteId?.let { HubNote(it, onBack = { hub = 3 }, onClose = { hub = 0 }) }
+                        IM.Compose -> BlurIn { HubCompose(draft, { draft = it }, day.open.size, onTasks = { hub = 2 }, onClose = { hub = 0 }, onSubmit = { submit() }) }
+                        IM.Tasks -> BlurIn { HubTasks(onNew = { draft = ""; hub = 1 }, onClose = { hub = 0 }) }
+                        IM.Notes -> BlurIn { HubNotes(onOpen = { noteId = it; hub = 4 }, onClose = { hub = 0 }) }
+                        IM.Note -> noteId?.let { BlurIn { HubNote(it, onBack = { hub = 3 }, onClose = { hub = 0 }) } }
                         IM.Success -> flash?.let { SuccessContent(it) }
                     }
                 }

@@ -13,6 +13,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -66,45 +71,160 @@ private fun Pill(label: String, bg: Color, fg: Color, onClick: () -> Unit) =
 private fun CloseBtn(onClick: () -> Unit) =
     Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClick), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
 
+// ——— Barre latérale façon iPhone Duo : l'heure et tout ce qui est en cours ———
+
+@Composable
+fun DuoSidebar(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val clock = rememberNow(1000)
+    val now = timerNow()
+    val song = MusicHub.track
+    val day = Store.day(Store.state)
+    Column(modifier.fillMaxHeight().padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 16.dp)) {
+        Box(Modifier.reveal(0)) {
+            androidx.compose.material3.Text(hm(clock.toLocalTime()), color = Color.White, fontSize = 44.sp, fontWeight = FontWeight(300), fontFamily = Sans,
+                style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-1.5).sp), maxLines = 1)
+        }
+        T(cap1(weekday(clock.toLocalDate())) + " ${clock.dayOfMonth} ${monthName(clock.toLocalDate())}", 13.sp, Gray2, FontWeight(600), maxLines = 1, modifier = Modifier.reveal(1))
+        Spacer(Modifier.height(16.dp))
+        var i = 2
+        if (Timer.active) {
+            Live(Modifier.reveal(i++), onClick = { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
+                Ring(Timer.progress(now), Orange, 30.dp, 3.dp, track = Orange.copy(alpha = 0.2f)) {
+                    if (Timer.running) PauseGlyph(Orange, 10.dp) else T("▶", 10.sp, Orange)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    T(if (Timer.running) "Minuteur" else "En pause", 11.sp, Orange, FontWeight(700), maxLines = 1)
+                    Tnum(Timer.fmt(Timer.remaining(now)), 19.sp)
+                }
+            }
+        }
+        if (Chrono.active) {
+            Live(Modifier.reveal(i++), onClick = { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }) {
+                val t = rememberInfiniteTransition(label = "ch")
+                val p by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "cp")
+                Box(Modifier.size(30.dp).clip(CircleShape).background(ChronoC.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(9.dp).graphicsLayer { alpha = if (Chrono.running) p else 0.4f }.clip(CircleShape).background(ChronoC))
+                }
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    T(if (Chrono.running) "Chrono" else "Chrono · pause", 11.sp, ChronoC, FontWeight(700), maxLines = 1)
+                    Tnum(Chrono.fmt(Chrono.elapsed(now)), 19.sp)
+                }
+            }
+        }
+        if (song != null) {
+            Live(Modifier.reveal(i++), onClick = { MusicHub.toggle() }) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2C2C2E))) {
+                    song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    T(song.title, 12.sp, Color.White, FontWeight(600), maxLines = 1)
+                    T(if (MusicHub.playing) song.artist.ifBlank { song.app } else "En pause", 11.sp, Color(song.color), FontWeight(600), maxLines = 1)
+                }
+            }
+        }
+        if (!Timer.active && !Chrono.active && song == null) T("Rien en cours", 12.sp, Color.White.copy(alpha = 0.35f), FontWeight(500), modifier = Modifier.reveal(i++).padding(top = 2.dp))
+        Spacer(Modifier.weight(1f))
+        // la journée en un coup d'œil
+        Column(Modifier.reveal(i)) {
+            T("Tâches du jour", 11.sp, Gray2, FontWeight(700))
+            Spacer(Modifier.height(6.dp))
+            val pr by animateFloatAsState(if (day.list.isEmpty()) 0f else day.done.toFloat() / day.list.size, label = "pr")
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f))) {
+                Box(Modifier.fillMaxWidth(pr).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Gold, IslandGreen))))
+            }
+            Spacer(Modifier.height(5.dp))
+            T("${day.done} sur ${day.list.size}", 12.sp, Color.White.copy(alpha = 0.75f), FontWeight(600))
+        }
+    }
+}
+
+@Composable
+private fun Live(modifier: Modifier, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.06f)).tap(onClick).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically, content = content)
+}
+
+@Composable
+private fun Tnum(s: String, size: androidx.compose.ui.unit.TextUnit) = androidx.compose.material3.Text(s, color = Color.White, fontSize = size, fontWeight = FontWeight(500),
+    fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+
 // ——— Toutes les notes ———
 
 @Composable
 fun HubNotes(onOpen: (String) -> Unit, onClose: () -> Unit) {
-    val notes = remember(Store.state.notes) { Store.state.notes.sortedWith(compareByDescending<Note> { it.pin }.thenByDescending { it.u }) }
-    Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 16.dp, top = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                T("Notes", 17.sp, Color.White, FontWeight(600))
-                T("${notes.size} note${if (notes.size > 1) "s" else ""}", 12.sp, Gray2, FontWeight(500))
+    val all = remember(Store.state.notes) { Store.state.notes.sortedWith(compareByDescending<Note> { it.pin }.thenByDescending { it.u }) }
+    var folder by remember { mutableStateOf<String?>(null) }
+    val notes = all.filter { folder == null || it.f == folder }
+    val folders = remember(all) { all.map { it.f }.distinct() }
+    Row(Modifier.fillMaxSize()) {
+        DuoSidebar(Modifier.width(176.dp))
+        Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.08f)))
+        Column(Modifier.weight(1f).fillMaxHeight().padding(start = 18.dp, end = 16.dp, top = 14.dp)) {
+            Row(Modifier.reveal(0), verticalAlignment = Alignment.CenterVertically) {
+                T("Notes", 28.sp, Color.White, FontWeight(500), serif = true)
+                Spacer(Modifier.width(10.dp))
+                T("${notes.size}", 14.sp, Gray2, FontWeight(600), modifier = Modifier.padding(top = 6.dp))
+                Spacer(Modifier.weight(1f))
+                CloseBtn(onClose)
             }
-            CloseBtn(onClose)
-        }
-        Spacer(Modifier.height(10.dp))
-        if (notes.isEmpty()) T("Aucune note pour l’instant.", 14.sp, Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(top = 20.dp))
-        LazyVerticalGrid(GridCells.Adaptive(170.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(notes, key = { it.id }) { n ->
-                // apparition en cascade
-                var shown by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) { kotlinx.coroutines.delay((notes.indexOf(n).coerceAtMost(12) * 28).toLong()); shown = true }
-                val a by animateFloatAsState(if (shown) 1f else 0f, tween(260), label = "a")
-                val c = softC(Store.folder(n.f).c)
-                Column(Modifier.height(124.dp).graphicsLayer { alpha = a; translationY = (1f - a) * 24f }.clip(RoundedCornerShape(18.dp))
-                    .background(Color.White.copy(alpha = 0.07f)).border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp)).tap { onOpen(n.id) }.padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(c))
-                        Spacer(Modifier.width(6.dp))
-                        T(n.f, 11.sp, Gray2, FontWeight(600), maxLines = 1, modifier = Modifier.weight(1f))
-                        if (n.pin) Box(Modifier.size(6.dp).clip(CircleShape).background(Gold))
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    T(n.t.ifBlank { "Sans titre" }, 14.sp, Color.White, FontWeight(600), maxLines = 1)
-                    Spacer(Modifier.height(3.dp))
-                    T(n.excerpt(), 12.sp, Color.White.copy(alpha = 0.55f), maxLines = 3, lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                    T(ago(n.u), 10.sp, Gray2, FontWeight(600), maxLines = 1)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.reveal(1).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip2("Toutes", folder == null, Color.White) { folder = null }
+                folders.forEach { f -> Chip2(f, folder == f, softC(Store.folder(f).c)) { folder = if (folder == f) null else f } }
+            }
+            Spacer(Modifier.height(12.dp))
+            if (notes.isEmpty()) T("Aucune note ici.", 14.sp, Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(top = 20.dp))
+            val pinned = notes.filter { it.pin }; val rest = notes.filter { !it.pin }
+            LazyVerticalGrid(GridCells.Adaptive(190.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (pinned.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { Section("ÉPINGLÉES") }
+                    items(pinned, key = { it.id }) { n -> NoteCard2(n, pinned.indexOf(n)) { onOpen(n.id) } }
+                    if (rest.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Section("RÉCENTES") }
                 }
+                items(rest, key = { it.id }) { n -> NoteCard2(n, pinned.size + rest.indexOf(n)) { onOpen(n.id) } }
             }
         }
+    }
+}
+
+@Composable
+private fun Section(t: String) = T(t, 11.sp, Gray2, FontWeight(700), modifier = Modifier.padding(top = 4.dp, start = 2.dp))
+
+@Composable
+private fun Chip2(label: String, on: Boolean, dot: Color, onClick: () -> Unit) {
+    val bg by animateColorAsState2(if (on) Color.White else Color.White.copy(alpha = 0.08f))
+    Row(Modifier.height(30.dp).clip(CircleShape).background(bg).tap(onClick).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (label != "Toutes") { Box(Modifier.size(7.dp).clip(CircleShape).background(dot)); Spacer(Modifier.width(6.dp)) }
+        T(label, 12.sp, if (on) Color.Black else Color.White, FontWeight(600), maxLines = 1)
+    }
+}
+
+@Composable
+private fun NoteCard2(n: Note, i: Int, onClick: () -> Unit) {
+    val c = softC(Store.folder(n.f).c)
+    var down by remember { mutableStateOf(false) }
+    val k by animateFloatAsState(if (down) 0.96f else 1f, spring(dampingRatio = 0.5f, stiffness = 700f), label = "k")
+    Column(Modifier.reveal(2 + i.coerceAtMost(10), 120L).height(138.dp).graphicsLayer { scaleX = k; scaleY = k }.clip(RoundedCornerShape(20.dp))
+        .background(Color.White.copy(alpha = 0.06f))
+        .background(Brush.radialGradient(listOf(c.copy(alpha = 0.28f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(0f, 0f), radius = 380f))
+        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.03f))), RoundedCornerShape(20.dp))
+        .pointerInput(n.id) { detectTapGestures(onPress = { down = true; tryAwaitRelease(); down = false }, onTap = { onClick() }) }
+        .padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(c))
+            Spacer(Modifier.width(6.dp))
+            T(n.f, 11.sp, Color.White.copy(alpha = 0.6f), FontWeight(600), maxLines = 1, modifier = Modifier.weight(1f))
+            T(ago(n.u), 10.sp, Gray2, FontWeight(600), maxLines = 1)
+        }
+        Spacer(Modifier.height(8.dp))
+        T(n.t.ifBlank { "Sans titre" }, 16.sp, Color.White, FontWeight(500), serif = true, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        T(n.excerpt(), 12.sp, Color.White.copy(alpha = 0.55f), maxLines = 3, lineHeight = 16.sp)
     }
 }
 
@@ -114,14 +234,19 @@ fun HubNotes(onOpen: (String) -> Unit, onClose: () -> Unit) {
 fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
     val n = Store.state.notes.firstOrNull { it.id == id } ?: run { LaunchedEffect(Unit) { onBack() }; return }
     var split by remember(id) { mutableStateOf(false) }
-    val sp by animateFloatAsState(if (split) 1f else 0f, spring(dampingRatio = 0.82f, stiffness = 240f), label = "split")
+    val sp by animateFloatAsState(if (split) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 220f), label = "split")
     val view = LocalView.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val total = maxWidth
+        val sideW = 176.dp * (1f - sp)
+        val rest = maxWidth - sideW
         Row(Modifier.fillMaxSize()) {
+            if (sideW > 2.dp) {
+                Box(Modifier.width(sideW).fillMaxHeight().graphicsLayer { alpha = 1f - sp }) { DuoSidebar(Modifier.requiredWidth(176.dp)) }
+                Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().graphicsLayer { alpha = 1f - sp }.background(Color.White.copy(alpha = 0.08f)))
+            }
             // la note
-            Column(Modifier.width(total * (1f - 0.48f * sp)).fillMaxHeight().padding(start = 22.dp, end = 18.dp, top = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.width(rest * (1f - 0.5f * sp)).fillMaxHeight().padding(start = 22.dp, end = 18.dp, top = 14.dp)) {
+                Row(Modifier.reveal(0), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.height(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onBack).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         T("‹  Notes", 12.sp, Color.White, FontWeight(600))
                     }
@@ -132,19 +257,19 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
                     }
                     if (sp < 0.5f) { Spacer(Modifier.width(8.dp)); CloseBtn(onClose) }
                 }
-                Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.reveal(1), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(softC(Store.folder(n.f).c)))
                     Spacer(Modifier.width(7.dp))
                     T("${n.f} · ${ago(n.u)}", 12.sp, Gray2, FontWeight(600), maxLines = 1)
                 }
-                T(n.t.ifBlank { "Sans titre" }, 26.sp, Color.White, FontWeight(500), serif = true, maxLines = 2, lineHeight = 31.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) { NoteLines(n.x) }
+                T(n.t.ifBlank { "Sans titre" }, 30.sp, Color.White, FontWeight(500), serif = true, maxLines = 2, lineHeight = 35.sp, modifier = Modifier.reveal(2).padding(top = 4.dp, bottom = 12.dp))
+                Column(Modifier.reveal(3).weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) { NoteLines(n.x) }
             }
             // séparation + Claude
             if (sp > 0.01f) {
-                Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().graphicsLayer { alpha = sp }.background(Color.White.copy(alpha = 0.1f)))
-                Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = ((sp - 0.35f) / 0.65f).coerceIn(0f, 1f); translationX = (1f - sp) * 60f }) {
+                Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().graphicsLayer { alpha = sp }.background(Brush.verticalGradient(listOf(Color.Transparent, Gold.copy(alpha = 0.5f), Color.Transparent))))
+                Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = ((sp - 0.35f) / 0.65f).coerceIn(0f, 1f); translationX = (1f - sp) * 80f }) {
                     ClaudePane(n, onClose)
                 }
             }
