@@ -115,7 +115,7 @@ fun Standby() {
 }
 
 @Composable
-private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifier: Modifier, scrW: Dp, scrH: Dp) {
+private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifier: Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().height(52.dp)) {
         val lw = maxWidth
         val y = 26.dp
@@ -150,7 +150,7 @@ private data class Dims(val w: Dp, val h: Dp, val r: Dp)
  * Appui long : la vue d'ensemble (tâche, agenda).
  */
 @Composable
-private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: Store.Day, evs: List<Ev>, modifier: Modifier) {
+private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: Store.Day, evs: List<Ev>, modifier: Modifier, scrW: Dp, scrH: Dp) {
     val ctx = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf(false) }
