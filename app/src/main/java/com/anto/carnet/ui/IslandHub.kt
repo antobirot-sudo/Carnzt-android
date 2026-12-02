@@ -81,15 +81,16 @@ half4 main(float2 p) {
     float sl = x >= 1.0 ? 0.0 : pow(1.0 - pow(1.0 - x, 4.0), -0.75) * pow(1.0 - x, 3.0);
     float2 off = n * sl * sc;
     half3 refr = half3(content.eval(p + off).r, content.eval(p + off * 0.92).g, content.eval(p + off * 0.84).b);
-    // dépoli : 12 échantillons sur deux couronnes
+    // dépoli : 12 échantillons sur deux couronnes (sauté pour les grands panneaux presque opaques)
     half3 acc = content.eval(p + off * 0.5).rgb;
     for (int i = 0; i < 6; i++) {
+        if (frost < 0.5) break;
         float a = float(i) * 1.0472;
         float2 v = float2(cos(a), sin(a));
         acc += content.eval(p + off * 0.5 + v * frost * 0.5).rgb;
         acc += content.eval(p + off * 0.5 + float2(v.y, -v.x) * frost).rgb;
     }
-    half3 blur = acc / 13.0;
+    half3 blur = frost < 0.5 ? acc : acc / 13.0;
     float edge = 1.0 - smoothstep(0.0, 1.0, clamp(-d / bz, 0.0, 1.0));
     half3 col = mix(blur, sat(refr, 1.35), edge * 0.85);
     col = mix(col, half3(0.035, 0.035, 0.045), tint * (1.0 - 0.6 * edge));

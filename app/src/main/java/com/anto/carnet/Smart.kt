@@ -116,6 +116,35 @@ object Ai {
         (0 until arr.length()).map { arr.getJSONObject(it) }.filter { it.optString("type") == "text" }.joinToString("") { it.optString("text") }
     }
 
+    data class Msg(val user: Boolean, val text: String)
+
+    /** Conversation sur une note, la réponse arrive morceau par morceau (onDelta). */
+    suspend fun chat(c: Context, n: Note, history: List<Msg>, onDelta: (String) -> Unit) = withContext(Dispatchers.IO) {
+        val con = URL("https://api.anthropic.com/v1/messages").openConnection() as HttpURLConnection
+        con.requestMethod = "POST"; con.doOutput = true
+        con.connectTimeout = 15000; con.readTimeout = 120000
+        con.setRequestProperty("content-type", "application/json")
+        con.setRequestProperty("x-api-key", key(c))
+        con.setRequestProperty("anthropic-version", "2023-06-01")
+        val sys = "Tu es Claude, intégré à Carnet, l’appli de notes et de tâches d’Antony. Il te parle d’une de ses notes. " +
+            "Réponds en français, directement, sans préambule, en texte simple (listes avec « - » si utile, pas de titres markdown). " +
+            "Si on te demande de réécrire la note, donne seulement le nouveau texte.\n\nNote « ${n.t} » (dossier ${n.f}) :\n${n.x}"
+        val msgs = JSONArray()
+        history.forEach { m -> msgs.put(JSONObject().put("role", if (m.user) "user" else "assistant").put("content", m.text)) }
+        val body = JSONObject().put("model", MODEL).put("max_tokens", 2000).put("stream", true).put("system", sys).put("messages", msgs)
+        con.outputStream.use { it.write(body.toString().toByteArray()) }
+        val code = con.responseCode
+        if (code !in 200..299) throw AiError(when (code) { 401 -> "Clé API refusée"; 429 -> "Trop de demandes, réessaie"; 529, 503 -> "Claude est surchargé"; else -> "Erreur $code" })
+        con.inputStream.bufferedReader().useLines { lines ->
+            for (l in lines) {
+                if (!l.startsWith("data:")) continue
+                val o = runCatching { JSONObject(l.substring(5).trim()) }.getOrNull() ?: continue
+                if (o.optString("type") == "content_block_delta") o.optJSONObject("delta")?.optString("text")?.takeIf { it.isNotEmpty() }?.let(onDelta)
+                if (o.optString("type") == "message_stop") break
+            }
+        }
+    }
+
     private fun json(t: String): JSONObject? = try { JSONObject(t.substring(t.indexOf('{'), t.lastIndexOf('}') + 1)) } catch (e: Exception) { null }
 
     suspend fun pretty(c: Context, n: Note): Pretty? {

@@ -110,12 +110,12 @@ fun Standby() {
 
         DayLine(now, day.list, evs, Modifier.align(Alignment.BottomStart).padding(start = w * 0.07f, end = w * 0.08f, bottom = h * 0.05f))
         }
-        Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd))
+        Island(open, { open = it }, nx, day, evs, Modifier.align(Alignment.TopEnd), w, h)
     }
 }
 
 @Composable
-private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifier: Modifier) {
+private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifier: Modifier, scrW: Dp, scrH: Dp) {
     BoxWithConstraints(modifier.fillMaxWidth().height(52.dp)) {
         val lw = maxWidth
         val y = 26.dp
@@ -140,7 +140,7 @@ private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifi
     }
 }
 
-private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Compose, Tasks, Success }
+private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Compose, Tasks, Notes, Note, Success }
 
 private data class Dims(val w: Dp, val h: Dp, val r: Dp)
 
@@ -183,7 +183,9 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     var flash by remember { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    androidx.activity.compose.BackHandler(hub != 0) { hub = 0 }
+    var noteId by remember { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(hub != 0) { hub = if (hub == 4) 3 else 0 }
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     fun submit() {
         val p = parseTask(draft, Store.state.folders)
         if (p.t.isBlank()) return
@@ -200,6 +202,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         flash != null -> IM.Success
         hub == 1 -> IM.Compose
         hub == 2 -> IM.Tasks
+        hub == 3 -> IM.Notes
+        hub == 4 && noteId != null -> IM.Note
         phase == 1 && msg != null -> IM.Peek
         phase >= 2 && msg != null -> IM.Notif
         musicOpen && song != null -> IM.MusicX
@@ -218,6 +222,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         IM.Track -> Dims(232.dp, 70.dp, 35.dp)
         IM.Compose -> Dims(452.dp, 300.dp + 22.dp * Hub.extraLines, 32.dp)
         IM.Tasks -> Dims(470.dp, 330.dp, 32.dp)
+        IM.Notes -> Dims(minOf(scrW - 32.dp, 760.dp), scrH - topInset - 24.dp, 32.dp)
+        IM.Note -> Dims(scrW - 32.dp, scrH - topInset - 24.dp, 34.dp)
         IM.Success -> Dims(250.dp, 54.dp, 27.dp)
         IM.MusicX -> Dims(268.dp, 240.dp, 38.dp)
         IM.Peek -> Dims(40.dp, 116.dp, 20.dp)
@@ -240,12 +246,20 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val grow by animateDpAsState(if (pulling && mode == IM.Idle) 18.dp * pullP else 0.dp, spring(stiffness = 900f), label = "grow")
     val iwT by animateDpAsState(d.w, spr, label = "w")
     val ihT by animateDpAsState(d.h, spr, label = "h")
-    val iw = iwT + grow; val ih = ihT + ext
+    // tirer vers la gauche : même geste, l'île s'allonge vers la gauche et ouvre les notes
+    var pullX by remember { mutableFloatStateOf(0f) }
+    var armedX by remember { mutableStateOf(false) }
+    val pullingX = pullX > 0f
+    val pullXP = (pullX / pullMax).coerceIn(0f, 1f)
+    val stretchX = with(dens) { (if (pullX <= pullMax) pullX * 0.85f else pullMax * 0.85f + (pullX - pullMax) * 0.3f).toDp() }
+    val extX by animateDpAsState(if (pullingX) stretchX else 0.dp, if (pullingX) snap() else spring(dampingRatio = 0.6f, stiffness = 380f), label = "extX")
+    val growX by animateDpAsState(if (pullingX && mode == IM.Idle) 14.dp * pullXP else 0.dp, spring(stiffness = 900f), label = "growX")
+    val iw = iwT + grow + extX; val ih = ihT + ext + growX
     val radA by animateDpAsState(d.r, spr, label = "r")
     // pendant la tirette seulement : bouts arrondis ; au lâcher, plus de saut de forme
-    val rad = if (pulling || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek) minOf(iw, ih) / 2 else radA
-    val idle = mode == IM.Idle && !pulling
-    val glass = mode == IM.Compose || mode == IM.Tasks
+    val rad = if (pulling || pullingX || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek) minOf(iw, ih) / 2 else radA
+    val idle = mode == IM.Idle && !pulling && !pullingX
+    val glass = mode == IM.Compose || mode == IM.Tasks || mode == IM.Notes || mode == IM.Note
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
     val glow = if (mode == IM.Done) pulseGlow() else 1f
     val tint = Color(song?.color ?: 0xFFFFFFFF.toInt())
@@ -269,11 +283,24 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 onDragEnd = { if (armed) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); expand = false; draft = ""; hub = 1 }; pull = 0f; armed = false },
                 onDragCancel = { pull = 0f; armed = false },
             ) { ch, dy ->
-                if (mode == IM.MusicX || mode == IM.Over || mode == IM.Compose || mode == IM.Tasks || mode == IM.Success) return@detectVerticalDragGestures
+                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success) return@detectVerticalDragGestures
                 ch.consume()
                 pull = (pull + dy).coerceAtLeast(0f)
                 val a = pull >= pullMax
                 if (a != armed) { armed = a; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+            }
+        }
+        .pointerInput(mode) {
+            detectHorizontalDragGestures(
+                onDragStart = { pullX = 0f; armedX = false },
+                onDragEnd = { if (armedX) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); expand = false; hub = 3 }; pullX = 0f; armedX = false },
+                onDragCancel = { pullX = 0f; armedX = false },
+            ) { ch, dx ->
+                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success) return@detectHorizontalDragGestures
+                ch.consume()
+                pullX = (pullX - dx).coerceAtLeast(0f)
+                val a = pullX >= pullMax
+                if (a != armedX) { armedX = a; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             }
         }
         .pointerInput(mode, phase) {
@@ -294,7 +321,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Peek -> phase = 3
                         IM.Notif -> phase = if (phase == 3) 0 else 3
                         IM.Over -> setOpen(false)
-                        IM.Compose, IM.Tasks -> {}
+                        IM.Compose, IM.Tasks, IM.Notes, IM.Note -> {}
                         IM.Success -> flash = null
                     }
                 },
@@ -303,7 +330,8 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         Box(Modifier.size(iw, ih)
             .then(if (glass) Modifier.onGloballyPositioned { c ->
                 val r = c.boundsInRoot()
-                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), 34.dp.toPx().coerceAtMost(r.minDimension / 2f), 30.dp.toPx(), 16.dp.toPx(), 0.80f) }
+                val huge = mode == IM.Notes || mode == IM.Note
+                with(dens) { Lens.spec = LensSpec(r, rad.toPx().coerceAtMost(r.minDimension / 2f), 34.dp.toPx().coerceAtMost(r.minDimension / 2f), 30.dp.toPx(), if (huge) 0f else 16.dp.toPx(), if (huge) 0.9f else 0.80f) }
             } else Modifier)
             .graphicsLayer { if (mode == IM.Done) { val sc = 1f + 0.02f * glow; scaleX = sc; scaleY = sc; transformOrigin = TransformOrigin(1f, 0f) } }
             .then(if (glass) Modifier else Modifier.shadow(if (big) 20.dp else 0.dp, RoundedCornerShape(rad), ambientColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black, spotColor = if (musicy) tint else if (mode == IM.Success) IslandGreen else Color.Black))
@@ -312,7 +340,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
             .then(when { glass -> if (glassSupported()) Modifier else Modifier.border(1.dp, rim, RoundedCornerShape(rad)); !idle -> Modifier.border(1.dp, edgeCol, RoundedCornerShape(rad)); else -> Modifier }),
             contentAlignment = Alignment.TopEnd) {
             AnimatedContent(mode, transitionSpec = {
-                val bigOpen = targetState == IM.Compose || targetState == IM.Tasks
+                val bigOpen = targetState == IM.Compose || targetState == IM.Tasks || targetState == IM.Notes || targetState == IM.Note
                 (fadeIn(tween(if (bigOpen) 260 else 230, delayMillis = if (bigOpen) 140 else 100)) + scaleIn(tween(if (bigOpen) 420 else 340, delayMillis = if (bigOpen) 90 else 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.82f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith fadeOut(tween(90))
             }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
                 Box(Modifier.requiredSize(d.w, d.h)) {
@@ -328,9 +356,16 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Over -> IslandContent(nx, day, evs)
                         IM.Compose -> HubCompose(draft, { draft = it }, day.open.size, onTasks = { hub = 2 }, onClose = { hub = 0 }, onSubmit = { submit() })
                         IM.Tasks -> HubTasks(onNew = { draft = ""; hub = 1 }, onClose = { hub = 0 })
+                        IM.Notes -> HubNotes(onOpen = { noteId = it; hub = 4 }, onClose = { hub = 0 })
+                        IM.Note -> noteId?.let { HubNote(it, onBack = { hub = 3 }, onClose = { hub = 0 }) }
                         IM.Success -> flash?.let { SuccessContent(it) }
                     }
                 }
+            }
+            if (pullXP > 0.08f) Box(Modifier.align(Alignment.CenterStart).padding(start = 6.dp).size(28.dp)
+                .graphicsLayer { alpha = pullXP; val k = 0.7f + 0.3f * pullXP + if (armedX) 0.1f else 0f; scaleX = k; scaleY = k }
+                .clip(CircleShape).background(if (armedX) C.gold else Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                T("≡", 17.sp, if (armedX) Color.Black else Color.White, FontWeight(600))
             }
             if (pullP > 0.08f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).size(28.dp)
                 .graphicsLayer { alpha = pullP; val k = 0.7f + 0.3f * pullP + if (armed) 0.1f else 0f; scaleX = k; scaleY = k }
