@@ -265,13 +265,18 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val extX by animateDpAsState(if (pullingX) band(pullX) else 0.dp, if (pullingX) spring(stiffness = 2200f) else spring(dampingRatio = 0.5f, stiffness = 420f), label = "extX")
     val growX by animateDpAsState(when {
         pullingX && mode == IM.Idle -> 12.dp + 4.dp * pullXP + (if (armedX) 4.dp else 0.dp)
-        pullingX -> (if (armedX) 2.dp else (-6).dp * pullXP)
+        pullingX -> 0.dp
         else -> 0.dp
     }, spring(dampingRatio = 0.55f, stiffness = 700f), label = "growX")
     val iw = iwT + grow + extX; val ih = ihT + ext + growX
     val radA by animateDpAsState(d.r, spr, label = "r")
     // pendant la tirette seulement : bouts arrondis ; au lâcher, plus de saut de forme
-    val rad = if (pulling || pullingX || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek) minOf(iw, ih) / 2 else radA
+    // vers la gauche : l'île garde ses coins (rectangle arrondi), le contenu reste lisible ; vers le bas : bouts ronds
+    val rad = when {
+        pullingX || extX > 0.5.dp -> if (mode == IM.Idle) ih / 2 else minOf(radA, minOf(iw, ih) / 2)
+        pulling || ext > 0.5.dp || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek -> minOf(iw, ih) / 2
+        else -> radA
+    }
     val idle = mode == IM.Idle && !pulling && !pullingX
     val glass = mode == IM.Compose || mode == IM.Tasks || mode == IM.Notes || mode == IM.Note
     val bg by animateColorAsState(if (idle) (if (pressed) Color(0xB3969AA0) else Color(0x8C78787E)) else Color.Black, label = "c")
@@ -370,7 +375,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 else (fadeIn(tween(if (bigOpen) 280 else 230, delayMillis = if (bigOpen) 120 else 100)) + scaleIn(if (bigOpen) spring(dampingRatio = 0.75f, stiffness = 220f) else tween(340, delayMillis = 70, easing = FastOutSlowInEasing), initialScale = if (bigOpen) 0.88f else 0.9f, transformOrigin = TransformOrigin(1f, 0f))) togetherWith
                     (fadeOut(tween(if (fromBig) 130 else 90)) + scaleOut(tween(if (fromBig) 180 else 90), targetScale = if (fromBig) 0.94f else 1f, transformOrigin = TransformOrigin(1f, 0f)))
             }, contentAlignment = Alignment.TopEnd, label = "isl") { m ->
-                Box(Modifier.requiredSize(d.w, d.h).graphicsLayer { alpha = 1f - 0.55f * maxOf(pullP, pullXP) }) {
+                Box(Modifier.requiredSize(d.w, d.h).graphicsLayer { alpha = 1f - 0.5f * pullP - 0.12f * pullXP }) {
                     when (m) {
                         IM.Idle -> {}
                         IM.Pill -> PillContent(now, both, song)

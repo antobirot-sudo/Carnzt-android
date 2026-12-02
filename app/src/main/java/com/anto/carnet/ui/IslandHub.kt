@@ -128,9 +128,9 @@ private class LensFx {
 fun glassSupported() = Build.VERSION.SDK_INT >= 33 && Lens.ok
 
 /** À poser sur le fond qu'on voit à travers l'île (jamais sur l'île elle-même). */
-fun Modifier.lensBackdrop(): Modifier = if (Build.VERSION.SDK_INT < 33) this else composed {
+fun Modifier.lensBackdrop(spec: () -> LensSpec? = { Lens.spec }): Modifier = if (Build.VERSION.SDK_INT < 33) this else composed {
     val fx = remember { runCatching { LensFx() }.onFailure { Lens.ok = false }.getOrNull() }
-    graphicsLayer { val s = Lens.spec; renderEffect = if (s != null && fx != null) runCatching { fx.effect(s) }.getOrNull() else null }
+    graphicsLayer { val s = spec(); renderEffect = if (s != null && fx != null) runCatching { fx.effect(s) }.getOrNull() else null }
 }
 
 /** Entrée échelonnée : chaque bloc arrive l'un après l'autre (fondu, montée, léger zoom). */

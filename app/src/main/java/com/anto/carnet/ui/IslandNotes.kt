@@ -18,6 +18,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -72,7 +76,26 @@ private fun Pill(label: String, bg: Color, fg: Color, onClick: () -> Unit) =
 private fun CloseBtn(onClick: () -> Unit) =
     Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).tap(onClick), contentAlignment = Alignment.Center) { CloseGlyph(Color.White, 10.dp) }
 
-// ——— Barre latérale façon iPhone Duo : l'heure et tout ce qui est en cours ———
+// ——— Barre latérale façon StandBy / Activités en direct ———
+// Principes repris d'Apple : une grande heure fine, des tuiles aux coins concentriques, une couleur par activité
+// (orange minuteur, crème chrono, couleur de la pochette pour la musique), une seule information forte par tuile.
+
+private val Cap = TextStyle(letterSpacing = 0.9.sp)
+
+@Composable
+private fun Caption(t: String, c: Color) = androidx.compose.material3.Text(t.uppercase(), color = c, fontSize = 10.sp, fontWeight = FontWeight(700), fontFamily = Sans, style = Cap, maxLines = 1)
+
+@Composable
+private fun Tile(tint: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    var down by remember { mutableStateOf(false) }
+    val k by animateFloatAsState(if (down) 0.97f else 1f, spring(dampingRatio = 0.55f, stiffness = 700f), label = "tk")
+    Column(modifier.fillMaxWidth().graphicsLayer { scaleX = k; scaleY = k }.clip(RoundedCornerShape(22.dp))
+        .background(Color.White.copy(alpha = 0.05f))
+        .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.13f), Color.Transparent)))
+        .border(0.8.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.02f))), RoundedCornerShape(22.dp))
+        .then(if (onClick != null) Modifier.pointerInput(Unit) { detectTapGestures(onPress = { down = true; tryAwaitRelease(); down = false }, onTap = { onClick() }) } else Modifier)
+        .padding(14.dp), content = content)
+}
 
 @Composable
 fun DuoSidebar(modifier: Modifier = Modifier) {
@@ -81,77 +104,79 @@ fun DuoSidebar(modifier: Modifier = Modifier) {
     val now = timerNow()
     val song = MusicHub.track
     val day = Store.day(Store.state)
-    Column(modifier.fillMaxHeight().padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 16.dp)) {
-        Box(Modifier.reveal(0)) {
-            androidx.compose.material3.Text(hm(clock.toLocalTime()), color = Color.White, fontSize = 44.sp, fontWeight = FontWeight(300), fontFamily = Sans,
-                style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-1.5).sp), maxLines = 1)
+    Column(modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 12.dp, top = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.reveal(0).padding(start = 4.dp, bottom = 6.dp)) {
+            Caption(weekday(clock.toLocalDate()) + " ${clock.dayOfMonth}", Gold)
+            androidx.compose.material3.Text(hm(clock.toLocalTime()), color = Color.White, fontSize = 54.sp, fontWeight = FontWeight(400), fontFamily = Sans,
+                style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-2.5).sp, lineHeight = 56.sp), maxLines = 1)
         }
-        T(cap1(weekday(clock.toLocalDate())) + " ${clock.dayOfMonth} ${monthName(clock.toLocalDate())}", 13.sp, Gray2, FontWeight(600), maxLines = 1, modifier = Modifier.reveal(1))
-        Spacer(Modifier.height(16.dp))
-        var i = 2
-        if (Timer.active) {
-            Live(Modifier.reveal(i++), onClick = { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
-                Ring(Timer.progress(now), Orange, 30.dp, 3.dp, track = Orange.copy(alpha = 0.2f)) {
-                    if (Timer.running) PauseGlyph(Orange, 10.dp) else T("▶", 10.sp, Orange)
+        var i = 1
+        if (Timer.active) Tile(Orange, Modifier.reveal(i++), onClick = { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring(Timer.progress(now), Orange, 42.dp, 4.dp, track = Orange.copy(alpha = 0.18f)) {
+                    if (Timer.running) PauseGlyph(Orange, 12.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = Orange, modifier = Modifier.size(18.dp))
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
-                    T(if (Timer.running) "Minuteur" else "En pause", 11.sp, Orange, FontWeight(700), maxLines = 1)
-                    Tnum(Timer.fmt(Timer.remaining(now)), 19.sp)
+                    Caption(if (Timer.running) "Minuteur" else "En pause", Orange)
+                    Tnum(Timer.fmt(Timer.remaining(now)), 24.sp)
+                    T("fin " + hm(java.time.LocalTime.now().plusSeconds(Timer.remaining(now) / 1000)), 11.sp, Gray2, FontWeight(500), maxLines = 1)
                 }
             }
         }
-        if (Chrono.active) {
-            Live(Modifier.reveal(i++), onClick = { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }) {
-                val t = rememberInfiniteTransition(label = "ch")
-                val p by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "cp")
-                Box(Modifier.size(30.dp).clip(CircleShape).background(ChronoC.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(9.dp).graphicsLayer { alpha = if (Chrono.running) p else 0.4f }.clip(CircleShape).background(ChronoC))
+        if (Chrono.active) Tile(ChronoC, Modifier.reveal(i++), onClick = { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }) {
+            val el = Chrono.elapsed(now)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring((el % 60_000) / 60_000f, ChronoC, 42.dp, 4.dp, track = ChronoC.copy(alpha = 0.15f)) {
+                    if (Chrono.running) PauseGlyph(ChronoC, 12.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = ChronoC, modifier = Modifier.size(18.dp))
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
-                    T(if (Chrono.running) "Chrono" else "Chrono · pause", 11.sp, ChronoC, FontWeight(700), maxLines = 1)
-                    Tnum(Chrono.fmt(Chrono.elapsed(now)), 19.sp)
+                    Caption(if (Chrono.running) "Chrono" else "Chrono · pause", ChronoC)
+                    Tnum(Chrono.fmt(el), 24.sp)
+                    T(if (Chrono.laps.isNotEmpty()) "${Chrono.laps.size} tour${if (Chrono.laps.size > 1) "s" else ""}" else "en cours", 11.sp, Gray2, FontWeight(500), maxLines = 1)
                 }
             }
         }
-        if (song != null) {
-            Live(Modifier.reveal(i++), onClick = { MusicHub.toggle() }) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2C2C2E))) {
+        if (song != null) Tile(Color(song.color), Modifier.reveal(i++), onClick = { MusicHub.toggle() }) {
+            var pos by remember { mutableLongStateOf(MusicHub.position()) }
+            LaunchedEffect(song.key) { while (true) { pos = MusicHub.position(); kotlinx.coroutines.delay(500) } }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF2C2C2E))) {
                     song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
-                    T(song.title, 12.sp, Color.White, FontWeight(600), maxLines = 1)
-                    T(if (MusicHub.playing) song.artist.ifBlank { song.app } else "En pause", 11.sp, Color(song.color), FontWeight(600), maxLines = 1)
+                    Caption(if (MusicHub.playing) "En lecture" else "En pause", Color(song.color))
+                    T(song.title, 13.sp, Color.White, FontWeight(600), maxLines = 1)
+                    T(song.artist.ifBlank { song.app }, 11.sp, Gray2, FontWeight(500), maxLines = 1)
+                }
+            }
+            if (song.duration > 0) {
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
+                    Box(Modifier.fillMaxWidth((pos.toFloat() / song.duration).coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
                 }
             }
         }
-        if (!Timer.active && !Chrono.active && song == null) T("Rien en cours", 12.sp, Color.White.copy(alpha = 0.35f), FontWeight(500), modifier = Modifier.reveal(i++).padding(top = 2.dp))
-        Spacer(Modifier.weight(1f))
-        // la journée en un coup d'œil
-        Column(Modifier.reveal(i)) {
-            T("Tâches du jour", 11.sp, Gray2, FontWeight(700))
-            Spacer(Modifier.height(6.dp))
+        Tile(IslandGreen, Modifier.reveal(i)) {
             val pr by animateFloatAsState(if (day.list.isEmpty()) 0f else day.done.toFloat() / day.list.size, label = "pr")
-            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f))) {
-                Box(Modifier.fillMaxWidth(pr).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Gold, IslandGreen))))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring(pr, IslandGreen, 42.dp, 4.dp, track = IslandGreen.copy(alpha = 0.15f)) { T("${day.done}", 13.sp, Color.White, FontWeight(700)) }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Caption("Aujourd’hui", IslandGreen)
+                    T(if (day.list.isEmpty()) "Rien de prévu" else if (day.open.isEmpty()) "Tout est fait" else "${day.open.size} à faire", 15.sp, Color.White, FontWeight(600), maxLines = 1)
+                    T("sur ${day.list.size} tâche${if (day.list.size > 1) "s" else ""}", 11.sp, Gray2, FontWeight(500), maxLines = 1)
+                }
             }
-            Spacer(Modifier.height(5.dp))
-            T("${day.done} sur ${day.list.size}", 12.sp, Color.White.copy(alpha = 0.75f), FontWeight(600))
         }
     }
 }
 
 @Composable
-private fun Live(modifier: Modifier, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    Row(modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.06f)).tap(onClick).padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically, content = content)
-}
-
-@Composable
-private fun Tnum(s: String, size: androidx.compose.ui.unit.TextUnit) = androidx.compose.material3.Text(s, color = Color.White, fontSize = size, fontWeight = FontWeight(500),
-    fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+private fun Tnum(s: String, size: androidx.compose.ui.unit.TextUnit, c: Color = Color.White) = androidx.compose.material3.Text(s, color = c, fontSize = size, fontWeight = FontWeight(500),
+    fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum", letterSpacing = (-0.5).sp), maxLines = 1)
 
 // ——— Toutes les notes ———
 
@@ -162,7 +187,7 @@ fun HubNotes(onOpen: (String) -> Unit, onClose: () -> Unit) {
     val notes = all.filter { folder == null || it.f == folder }
     val folders = remember(all) { all.map { it.f }.distinct() }
     Row(Modifier.fillMaxSize()) {
-        DuoSidebar(Modifier.width(176.dp))
+        DuoSidebar(Modifier.width(212.dp))
         Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.08f)))
         Column(Modifier.weight(1f).fillMaxHeight().padding(start = 18.dp, end = 16.dp, top = 14.dp)) {
             Row(Modifier.reveal(0), verticalAlignment = Alignment.CenterVertically) {
@@ -238,11 +263,12 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
     val sp by animateFloatAsState(if (split) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 220f), label = "split")
     val view = LocalView.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val sideW = 176.dp * (1f - sp)
+        val sideW = 212.dp * (1f - sp)
         val rest = maxWidth - sideW
-        Row(Modifier.fillMaxSize()) {
+        var layerAt by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        Row(Modifier.fillMaxSize().onGloballyPositioned { layerAt = it.boundsInRoot().topLeft }.lensBackdrop { MiniLens.spec }) {
             if (sideW > 2.dp) {
-                Box(Modifier.width(sideW).fillMaxHeight().graphicsLayer { alpha = 1f - sp }) { DuoSidebar(Modifier.requiredWidth(176.dp)) }
+                Box(Modifier.width(sideW).fillMaxHeight().graphicsLayer { alpha = 1f - sp }) { DuoSidebar(Modifier.requiredWidth(212.dp)) }
                 Box(Modifier.padding(vertical = 18.dp).width(1.dp).fillMaxHeight().graphicsLayer { alpha = 1f - sp }.background(Color.White.copy(alpha = 0.08f)))
             }
             // la note
@@ -275,36 +301,94 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
                 }
             }
         }
-        // quand la barre latérale se replie, une mini-île reprend l'heure et ce qui tourne
-        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+        // quand la barre latérale se replie, une petite île en verre liquide reprend l'heure et ce qui tourne
+        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), layerAt, Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp))
+        else LaunchedEffect(Unit) { MiniLens.spec = null }
+        DisposableEffect(Unit) { onDispose { MiniLens.spec = null } }
+    }
+}
+
+object MiniLens { var spec by mutableStateOf<LensSpec?>(null) }
+
+@Composable
+private fun MiniIsland(p: Float, layerAt: androidx.compose.ui.geometry.Offset, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val clock = rememberNow(1000)
+    val now = timerNow()
+    val song = MusicHub.track
+    var open by remember { mutableStateOf(false) }
+    LaunchedEffect(open) { if (open) { kotlinx.coroutines.delay(6000); open = false } }
+    val view = LocalView.current
+    val glass = glassSupported()
+    val r by animateDpAsState(if (open) 24.dp else 19.dp, spring(dampingRatio = 0.75f, stiffness = 300f), label = "mr")
+    Box(modifier.graphicsLayer { alpha = p; val k = 0.6f + 0.4f * p; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f) }
+        .onGloballyPositioned { c ->
+            val b = c.boundsInRoot().translate(-layerAt)
+            with(dens) { MiniLens.spec = LensSpec(b, r.toPx().coerceAtMost(b.minDimension / 2f), (b.minDimension / 2f).coerceAtMost(18.dp.toPx()), 9.dp.toPx(), 7.dp.toPx(), 0.42f) }
+        }
+        .clip(RoundedCornerShape(r))
+        .background(if (glass) Color.Transparent else Color(0xEE0B0B0D))
+        .pointerInput(Unit) { detectTapGestures { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); open = !open } }
+        .animateContentSize(spring(dampingRatio = 0.72f, stiffness = 260f))) {
+        if (!open) Row(Modifier.height(38.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Tnum(hm(clock.toLocalTime()), 15.sp)
+            if (Timer.active) Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring(Timer.progress(now), Orange, 14.dp, 2.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(6.dp))
+                Tnum(Timer.fmt(Timer.remaining(now)), 14.sp, Orange)
+            }
+            if (Chrono.active) Row(verticalAlignment = Alignment.CenterVertically) {
+                val t = rememberInfiniteTransition(label = "md")
+                val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "mda")
+                Box(Modifier.size(6.dp).graphicsLayer { alpha = if (Chrono.running) a else 0.5f }.clip(CircleShape).background(ChronoC)); Spacer(Modifier.width(6.dp))
+                Tnum(Chrono.fmt(Chrono.elapsed(now)), 14.sp, ChronoC)
+            }
+            if (song != null) Bars(Color(song.color), MusicHub.playing)
+        } else Column(Modifier.width(250.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Tnum(hm(clock.toLocalTime()), 30.sp)
+                Spacer(Modifier.width(8.dp))
+                T(cap1(weekday(clock.toLocalDate())) + " ${clock.dayOfMonth}", 12.sp, Gray2, FontWeight(600), modifier = Modifier.padding(bottom = 5.dp))
+            }
+            if (Timer.active) LiveRow(Orange, if (Timer.running) "Minuteur" else "En pause", Timer.fmt(Timer.remaining(now)), Timer.progress(now), Timer.running) { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }
+            if (Chrono.active) LiveRow(ChronoC, "Chrono", Chrono.fmt(Chrono.elapsed(now)), (Chrono.elapsed(now) % 60_000) / 60_000f, Chrono.running) { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }
+            if (song != null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.07f)).tap { MusicHub.toggle() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2C2C2E))) {
+                    song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    T(song.title, 13.sp, Color.White, FontWeight(600), maxLines = 1)
+                    T(song.artist.ifBlank { song.app }, 11.sp, Gray2, FontWeight(500), maxLines = 1)
+                }
+                Bars(Color(song.color), MusicHub.playing)
+            }
+            if (!Timer.active && !Chrono.active && song == null) T("Rien en cours", 12.sp, Gray2, FontWeight(500))
+        }
     }
 }
 
 @Composable
-private fun MiniIsland(p: Float, modifier: Modifier) {
-    val ctx = LocalContext.current
-    val clock = rememberNow(1000)
-    val now = timerNow()
-    val song = MusicHub.track
-    Row(modifier.graphicsLayer { alpha = p; val k = 0.7f + 0.3f * p; scaleX = k; scaleY = k; translationY = (1f - p) * -16f }
-        .height(30.dp).clip(CircleShape).background(Color.Black).border(1.dp, Color.White.copy(alpha = 0.1f), CircleShape).padding(horizontal = 12.dp)
-        .animateContentSize(spring(dampingRatio = 0.75f, stiffness = 300f)),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Tnum(hm(clock.toLocalTime()), 13.sp)
-        if (Timer.active) Row(Modifier.tap { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }, verticalAlignment = Alignment.CenterVertically) {
-            Ring(Timer.progress(now), Orange, 13.dp, 2.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(5.dp))
-            androidx.compose.material3.Text(Timer.fmt(Timer.remaining(now)), color = Orange, fontSize = 13.sp, fontWeight = FontWeight(600), fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+private fun LiveRow(c: Color, label: String, value: String, prog: Float, running: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.copy(alpha = 0.1f)).tap(onClick).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Ring(prog, c, 28.dp, 3.dp, track = c.copy(alpha = 0.2f)) {
+            if (running) PauseGlyph(c, 9.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.PlayArrow, null, tint = c, modifier = Modifier.size(14.dp))
         }
-        if (Chrono.active) Row(Modifier.tap { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(ChronoC)); Spacer(Modifier.width(5.dp))
-            androidx.compose.material3.Text(Chrono.fmt(Chrono.elapsed(now)), color = ChronoC, fontSize = 13.sp, fontWeight = FontWeight(600), fontFamily = Sans, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
-        }
-        if (song != null) Row(Modifier.tap { MusicHub.toggle() }, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF2C2C2E))) {
-                song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
-            }
-            Spacer(Modifier.width(6.dp))
-            T(song.title, 12.sp, if (MusicHub.playing) Color.White else Color.White.copy(alpha = 0.5f), FontWeight(600), maxLines = 1, modifier = Modifier.widthIn(max = 120.dp))
+        Spacer(Modifier.width(10.dp))
+        Caption(label, c)
+        Spacer(Modifier.weight(1f))
+        Tnum(value, 17.sp)
+    }
+}
+
+/** Trois barres dans la couleur de la pochette, qui dansent pendant la lecture. */
+@Composable
+private fun Bars(c: Color, playing: Boolean) {
+    val t = rememberInfiniteTransition(label = "bars")
+    Row(Modifier.height(14.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+        listOf(420, 560, 360).forEachIndexed { i, ms ->
+            val v by t.animateFloat(0.3f, 1f, infiniteRepeatable(tween(ms, delayMillis = i * 70), RepeatMode.Reverse), label = "b$i")
+            Box(Modifier.width(3.dp).fillMaxHeight(if (playing) v else 0.3f).clip(CircleShape).background(c))
         }
     }
 }
@@ -381,7 +465,7 @@ private fun ClaudePane(n: Note, onClose: () -> Unit) {
                 T("Claude", 15.sp, Color.White, FontWeight(600))
                 T(if (busy) "écrit…" else "sur « ${n.t.ifBlank { "cette note" }} »", 11.sp, if (busy) Gold else Gray2, FontWeight(500), maxLines = 1)
             }
-            CloseBtn(onClose)
+            Spacer(Modifier.width(150.dp))
         }
         if (!hasKey) {
             Spacer(Modifier.height(16.dp))
