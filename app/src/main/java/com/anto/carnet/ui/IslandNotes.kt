@@ -291,7 +291,7 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
                     T("${n.f} · ${ago(n.u)}", 12.sp, Gray2, FontWeight(600), maxLines = 1)
                 }
                 T(n.t.ifBlank { "Sans titre" }, 30.sp, Color.White, FontWeight(500), serif = true, maxLines = 2, lineHeight = 35.sp, modifier = Modifier.reveal(2).padding(top = 4.dp, bottom = 12.dp))
-                Column(Modifier.reveal(3).weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) { NoteLines(n.x) }
+                Column(Modifier.reveal(3).weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp + 84.dp * sp)) { NoteLines(n.x) }
             }
             // séparation + Claude
             if (sp > 0.01f) {
@@ -302,7 +302,7 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
             }
         }
         // quand la barre latérale se replie, une petite île en verre liquide reprend l'heure et ce qui tourne
-        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), layerAt, Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 14.dp))
+        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), layerAt, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp))
         else LaunchedEffect(Unit) { MiniLens.spec = null }
         DisposableEffect(Unit) { onDispose { MiniLens.spec = null } }
     }
@@ -321,39 +321,67 @@ private fun MiniIsland(p: Float, layerAt: androidx.compose.ui.geometry.Offset, m
     LaunchedEffect(open) { if (open) { kotlinx.coroutines.delay(6000); open = false } }
     val view = LocalView.current
     val glass = glassSupported()
-    val r by animateDpAsState(if (open) 24.dp else 19.dp, spring(dampingRatio = 0.75f, stiffness = 300f), label = "mr")
-    Box(modifier.graphicsLayer { alpha = p; val k = 0.6f + 0.4f * p; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f) }
+    // couleur de ce qui tourne : liseré lumineux autour de l'île
+    val accent = when { Timer.running -> Orange; Chrono.running -> ChronoC; song != null && MusicHub.playing -> Color(song.color); Timer.active -> Orange; Chrono.active -> ChronoC; else -> Gold }
+    val ac by androidx.compose.animation.animateColorAsState(accent, tween(500), label = "ac")
+    val pulse = rememberInfiniteTransition(label = "mp")
+    val glow by pulse.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "mg")
+    val shape = RoundedCornerShape(22.dp)
+    Box(modifier.graphicsLayer { alpha = p; val k = 0.6f + 0.4f * p; scaleX = k; scaleY = k; translationY = (1f - p) * 30f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f) }
         .onGloballyPositioned { c ->
             val b = c.boundsInRoot().translate(-layerAt)
-            with(dens) { MiniLens.spec = LensSpec(b, r.toPx().coerceAtMost(b.minDimension / 2f), (b.minDimension / 2f).coerceAtMost(18.dp.toPx()), 9.dp.toPx(), 7.dp.toPx(), 0.42f) }
+            with(dens) { MiniLens.spec = LensSpec(b, 22.dp.toPx().coerceAtMost(b.minDimension / 2f), 20.dp.toPx().coerceAtMost(b.minDimension / 2f), 13.dp.toPx(), 9.dp.toPx(), 0.58f) }
         }
-        .clip(RoundedCornerShape(r))
-        .background(if (glass) Color.Transparent else Color(0xEE0B0B0D))
+        .clip(shape)
+        .background(if (glass) Color.Transparent else Color(0xF00B0B0D))
+        .background(Brush.verticalGradient(listOf(ac.copy(alpha = 0.16f), Color.Transparent)))
+        .border(1.2.dp, Brush.linearGradient(listOf(ac.copy(alpha = 0.75f * glow), Color.White.copy(alpha = 0.10f), ac.copy(alpha = 0.25f))), shape)
         .pointerInput(Unit) { detectTapGestures { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); open = !open } }
         .animateContentSize(spring(dampingRatio = 0.72f, stiffness = 260f))) {
-        if (!open) Row(Modifier.height(38.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Tnum(hm(clock.toLocalTime()), 15.sp)
-            if (Timer.active) Row(verticalAlignment = Alignment.CenterVertically) {
-                Ring(Timer.progress(now), Orange, 14.dp, 2.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(6.dp))
-                Tnum(Timer.fmt(Timer.remaining(now)), 14.sp, Orange)
+        if (!open) Row(Modifier.height(66.dp).padding(start = 16.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column {
+                Tnum(hm(clock.toLocalTime()), 28.sp)
+                Caption(weekday(clock.toLocalDate()) + " ${clock.dayOfMonth}", Gold)
             }
-            if (Chrono.active) Row(verticalAlignment = Alignment.CenterVertically) {
-                val t = rememberInfiniteTransition(label = "md")
-                val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "mda")
-                Box(Modifier.size(6.dp).graphicsLayer { alpha = if (Chrono.running) a else 0.5f }.clip(CircleShape).background(ChronoC)); Spacer(Modifier.width(6.dp))
-                Tnum(Chrono.fmt(Chrono.elapsed(now)), 14.sp, ChronoC)
+            val lives = listOfNotNull(if (Timer.active) 0 else null, if (Chrono.active) 1 else null, if (song != null) 2 else null)
+            if (lives.isNotEmpty()) {
+                Spacer(Modifier.width(14.dp))
+                Box(Modifier.width(1.dp).height(36.dp).background(Color.White.copy(alpha = 0.14f)))
+                Spacer(Modifier.width(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    lives.take(2).forEach { k ->
+                        when (k) {
+                            0 -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                Ring(Timer.progress(now), Orange, 16.dp, 2.5.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(7.dp))
+                                Tnum(Timer.fmt(Timer.remaining(now)), 16.sp, Orange)
+                            }
+                            1 -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                Ring((Chrono.elapsed(now) % 60_000) / 60_000f, ChronoC, 16.dp, 2.5.dp, track = ChronoC.copy(alpha = 0.2f)); Spacer(Modifier.width(7.dp))
+                                Tnum(Chrono.fmt(Chrono.elapsed(now)), 16.sp, ChronoC)
+                            }
+                            else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF2C2C2E))) {
+                                    song?.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+                                }
+                                Spacer(Modifier.width(7.dp))
+                                T(song?.title ?: "", 13.sp, Color.White, FontWeight(600), maxLines = 1, modifier = Modifier.widthIn(max = 110.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Bars(Color(song?.color ?: 0xFFFFFFFF.toInt()), MusicHub.playing)
+                            }
+                        }
+                    }
+                }
             }
-            if (song != null) Bars(Color(song.color), MusicHub.playing)
-        } else Column(Modifier.width(250.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        } else Column(Modifier.width(270.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Tnum(hm(clock.toLocalTime()), 30.sp)
+                Tnum(hm(clock.toLocalTime()), 34.sp)
                 Spacer(Modifier.width(8.dp))
-                T(cap1(weekday(clock.toLocalDate())) + " ${clock.dayOfMonth}", 12.sp, Gray2, FontWeight(600), modifier = Modifier.padding(bottom = 5.dp))
+                Caption(weekday(clock.toLocalDate()) + " ${clock.dayOfMonth}", Gold)
             }
             if (Timer.active) LiveRow(Orange, if (Timer.running) "Minuteur" else "En pause", Timer.fmt(Timer.remaining(now)), Timer.progress(now), Timer.running) { if (Timer.running) Timer.pause(ctx) else Timer.resume(ctx) }
             if (Chrono.active) LiveRow(ChronoC, "Chrono", Chrono.fmt(Chrono.elapsed(now)), (Chrono.elapsed(now) % 60_000) / 60_000f, Chrono.running) { if (Chrono.running) Chrono.pause(ctx) else Chrono.start(ctx) }
-            if (song != null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.07f)).tap { MusicHub.toggle() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2C2C2E))) {
+            if (song != null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f)).tap { MusicHub.toggle() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2C2C2E))) {
                     song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
                 Spacer(Modifier.width(10.dp))
@@ -465,7 +493,6 @@ private fun ClaudePane(n: Note, onClose: () -> Unit) {
                 T("Claude", 15.sp, Color.White, FontWeight(600))
                 T(if (busy) "écrit…" else "sur « ${n.t.ifBlank { "cette note" }} »", 11.sp, if (busy) Gold else Gray2, FontWeight(500), maxLines = 1)
             }
-            Spacer(Modifier.width(150.dp))
         }
         if (!hasKey) {
             Spacer(Modifier.height(16.dp))
