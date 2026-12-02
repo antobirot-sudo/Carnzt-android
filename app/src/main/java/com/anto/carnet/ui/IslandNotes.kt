@@ -291,7 +291,7 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
                     T("${n.f} · ${ago(n.u)}", 12.sp, Gray2, FontWeight(600), maxLines = 1)
                 }
                 T(n.t.ifBlank { "Sans titre" }, 30.sp, Color.White, FontWeight(500), serif = true, maxLines = 2, lineHeight = 35.sp, modifier = Modifier.reveal(2).padding(top = 4.dp, bottom = 12.dp))
-                Column(Modifier.reveal(3).weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp + 84.dp * sp)) { NoteLines(n.x) }
+                Column(Modifier.reveal(3).weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 18.dp + 64.dp * sp)) { NoteLines(n.x) }
             }
             // séparation + Claude
             if (sp > 0.01f) {
@@ -302,7 +302,9 @@ fun HubNote(id: String, onBack: () -> Unit, onClose: () -> Unit) {
             }
         }
         // quand la barre latérale se replie, une petite île en verre liquide reprend l'heure et ce qui tourne
-        if (sp > 0.4f) MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), layerAt, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp))
+        if (sp > 0.4f) Box(Modifier.align(Alignment.BottomStart).width(sideW + rest * (1f - 0.5f * sp)).padding(end = 14.dp, bottom = 14.dp), contentAlignment = Alignment.BottomEnd) {
+            MiniIsland(((sp - 0.4f) / 0.6f).coerceIn(0f, 1f), layerAt, Modifier)
+        }
         else LaunchedEffect(Unit) { MiniLens.spec = null }
         DisposableEffect(Unit) { onDispose { MiniLens.spec = null } }
     }
@@ -321,56 +323,35 @@ private fun MiniIsland(p: Float, layerAt: androidx.compose.ui.geometry.Offset, m
     LaunchedEffect(open) { if (open) { kotlinx.coroutines.delay(6000); open = false } }
     val view = LocalView.current
     val glass = glassSupported()
-    // couleur de ce qui tourne : liseré lumineux autour de l'île
-    val accent = when { Timer.running -> Orange; Chrono.running -> ChronoC; song != null && MusicHub.playing -> Color(song.color); Timer.active -> Orange; Chrono.active -> ChronoC; else -> Gold }
-    val ac by androidx.compose.animation.animateColorAsState(accent, tween(500), label = "ac")
-    val pulse = rememberInfiniteTransition(label = "mp")
-    val glow by pulse.animateFloat(0.55f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "mg")
-    val shape = RoundedCornerShape(22.dp)
-    Box(modifier.graphicsLayer { alpha = p; val k = 0.6f + 0.4f * p; scaleX = k; scaleY = k; translationY = (1f - p) * 30f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f) }
+    val r by animateDpAsState(if (open) 22.dp else 16.dp, spring(dampingRatio = 0.75f, stiffness = 300f), label = "mr")
+    val shape = RoundedCornerShape(r)
+    // lisible d'abord : texte blanc franc sur verre sombre, la couleur seulement dans les petits indicateurs
+    Box(modifier.graphicsLayer { alpha = p; val k = 0.7f + 0.3f * p; scaleX = k; scaleY = k; translationY = (1f - p) * 20f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 1f) }
         .onGloballyPositioned { c ->
             val b = c.boundsInRoot().translate(-layerAt)
-            with(dens) { MiniLens.spec = LensSpec(b, 22.dp.toPx().coerceAtMost(b.minDimension / 2f), 20.dp.toPx().coerceAtMost(b.minDimension / 2f), 13.dp.toPx(), 9.dp.toPx(), 0.58f) }
+            with(dens) { MiniLens.spec = LensSpec(b, r.toPx().coerceAtMost(b.minDimension / 2f), 16.dp.toPx().coerceAtMost(b.minDimension / 2f), 11.dp.toPx(), 8.dp.toPx(), 0.72f) }
         }
         .clip(shape)
-        .background(if (glass) Color.Transparent else Color(0xF00B0B0D))
-        .background(Brush.verticalGradient(listOf(ac.copy(alpha = 0.16f), Color.Transparent)))
-        .border(1.2.dp, Brush.linearGradient(listOf(ac.copy(alpha = 0.75f * glow), Color.White.copy(alpha = 0.10f), ac.copy(alpha = 0.25f))), shape)
+        .background(if (glass) Color.Transparent else Color(0xF20B0B0D))
+        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.05f))), shape)
         .pointerInput(Unit) { detectTapGestures { view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); open = !open } }
         .animateContentSize(spring(dampingRatio = 0.72f, stiffness = 260f))) {
-        if (!open) Row(Modifier.height(66.dp).padding(start = 16.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Tnum(hm(clock.toLocalTime()), 28.sp)
-                Caption(weekday(clock.toLocalDate()) + " ${clock.dayOfMonth}", Gold)
+        if (!open) Row(Modifier.height(44.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Tnum(hm(clock.toLocalTime()), 18.sp)
+            if (Timer.active) Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring(Timer.progress(now), Orange, 13.dp, 2.2.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(6.dp))
+                Tnum(Timer.fmt(Timer.remaining(now)), 15.sp)
             }
-            val lives = listOfNotNull(if (Timer.active) 0 else null, if (Chrono.active) 1 else null, if (song != null) 2 else null)
-            if (lives.isNotEmpty()) {
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.width(1.dp).height(36.dp).background(Color.White.copy(alpha = 0.14f)))
-                Spacer(Modifier.width(14.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    lives.take(2).forEach { k ->
-                        when (k) {
-                            0 -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                Ring(Timer.progress(now), Orange, 16.dp, 2.5.dp, track = Orange.copy(alpha = 0.25f)); Spacer(Modifier.width(7.dp))
-                                Tnum(Timer.fmt(Timer.remaining(now)), 16.sp, Orange)
-                            }
-                            1 -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                Ring((Chrono.elapsed(now) % 60_000) / 60_000f, ChronoC, 16.dp, 2.5.dp, track = ChronoC.copy(alpha = 0.2f)); Spacer(Modifier.width(7.dp))
-                                Tnum(Chrono.fmt(Chrono.elapsed(now)), 16.sp, ChronoC)
-                            }
-                            else -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF2C2C2E))) {
-                                    song?.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
-                                }
-                                Spacer(Modifier.width(7.dp))
-                                T(song?.title ?: "", 13.sp, Color.White, FontWeight(600), maxLines = 1, modifier = Modifier.widthIn(max = 110.dp))
-                                Spacer(Modifier.width(7.dp))
-                                Bars(Color(song?.color ?: 0xFFFFFFFF.toInt()), MusicHub.playing)
-                            }
-                        }
-                    }
+            if (Chrono.active) Row(verticalAlignment = Alignment.CenterVertically) {
+                Ring((Chrono.elapsed(now) % 60_000) / 60_000f, ChronoC, 13.dp, 2.2.dp, track = ChronoC.copy(alpha = 0.2f)); Spacer(Modifier.width(6.dp))
+                Tnum(Chrono.fmt(Chrono.elapsed(now)), 15.sp)
+            }
+            if (song != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF2C2C2E))) {
+                    song.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
+                Spacer(Modifier.width(6.dp))
+                Bars(Color(song.color), MusicHub.playing)
             }
         } else Column(Modifier.width(270.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {

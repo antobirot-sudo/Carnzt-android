@@ -215,7 +215,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         else -> IM.Idle
     }
     val d = when (mode) {
-        IM.Idle -> if (pressed) Dims(28.dp, 28.dp, 14.dp) else Dims(22.dp, 22.dp, 11.dp)
+        IM.Idle -> if (pressed) Dims(28.dp, 28.dp, 9.dp) else Dims(22.dp, 22.dp, 7.dp)
         IM.Pill -> {
             val base = when { both -> 172.dp; any -> 112.dp; else -> 0.dp }
             val hh = if (song != null) (if (any) base + 66.dp else 84.dp) else base
@@ -272,9 +272,11 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val radA by animateDpAsState(d.r, spr, label = "r")
     // pendant la tirette seulement : bouts arrondis ; au lâcher, plus de saut de forme
     // vers la gauche : l'île garde ses coins (rectangle arrondi), le contenu reste lisible ; vers le bas : bouts ronds
+    // toujours un rectangle aux coins arrondis, au repos comme quand on l'étire : pas de passage rond → carré à l'ouverture
+    val stretching = pulling || pullingX || ext > 0.5.dp || extX > 0.5.dp
     val rad = when {
-        pullingX || extX > 0.5.dp -> if (mode == IM.Idle) ih / 2 else minOf(radA, minOf(iw, ih) / 2)
-        pulling || ext > 0.5.dp || mode == IM.Idle || mode == IM.Pill || mode == IM.Peek -> minOf(iw, ih) / 2
+        stretching -> minOf(if (mode == IM.Idle) 12.dp else radA, minOf(iw, ih) / 2)
+        mode == IM.Pill || mode == IM.Peek -> minOf(iw, ih) / 2
         else -> radA
     }
     val idle = mode == IM.Idle && !pulling && !pullingX
