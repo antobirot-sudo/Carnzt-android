@@ -29,7 +29,7 @@ html.fi .ms{visibility:visible}
 .lt h1{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin-top:2px}
 .circ{width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .15s}
 .circ:active{transform:scale(.9)}.circ .ms{font-size:20px}
-.circ.ok{color:var(--green)}.circ.err{color:var(--red)}.circ.spin .ms{animation:spin 1s linear infinite}
+.circ.synced{color:var(--green)}.circ.err{color:var(--red)}.circ.spin .ms{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #nav{position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 44px);padding-top:var(--top);z-index:15;display:flex;align-items:center;justify-content:center;background:var(--navbg);border-bottom:.5px solid var(--sep);opacity:0;pointer-events:none;transition:opacity .2s}
 #nav.on{opacity:1}
@@ -315,7 +315,7 @@ function toast(t,undo){const el=$('#toast');el.innerHTML='<span>'+esc(t)+'</span
 const CB={};let cbid=0;
 window.__cb=(id,ok,text)=>{const c=CB[id];if(!c)return;delete CB[id];ok?c[0](text):c[1](new Error(text))};
 function http(method,url,body){return new Promise((res,rej)=>{if(N&&N.request){const id='c'+(++cbid);CB[id]=[res,rej];N.request(id,method,url,body||'')}else fetch(url,method==='POST'?{method:'POST',body,headers:{'Content-Type':'text/plain;charset=utf-8'}}:{}).then(r=>r.text()).then(res,rej)})}
-function setSync(s){syncState=s;document.querySelectorAll('.sbtn').forEach(el=>{el.className='circ sbtn '+(s==='ok'?'ok':s==='err'?'err':s==='busy'?'spin':'');el.innerHTML=ms(s==='ok'?'cloud_done':s==='err'||s==='off'?'cloud_off':'sync')})}
+function setSync(s){syncState=s;document.querySelectorAll('.sbtn').forEach(el=>{el.className='circ sbtn '+(s==='ok'?'synced':s==='err'?'err':s==='busy'?'spin':'');el.innerHTML=ms(s==='ok'?'cloud_done':s==='err'||s==='off'?'cloud_off':'sync')})}
 let fl=null;
 function flush(){if(fl)return fl;fl=(async()=>{while(PEND.length){const p=PEND[0];const txt=await http('POST',SYNC.url,JSON.stringify(Object.assign({key:SYNC.key},p)));let j;try{j=JSON.parse(txt)}catch(e){throw new Error('réponse illisible')}
  if(j.ok){if(p.action==='add'&&j.idx){const r=ROWS.find(x=>x.uid===p.uid);if(r){r.idx=j.idx}}PEND.shift();saveRows();continue}
@@ -326,15 +326,16 @@ async function pull(quiet){if(!SYNC.url){setSync('off');return false}setSync('bu
   ROWS=j.rows.map((r,i)=>fromArr(r,i,j.v>=2?'srv':'o'));SYNC.v=j.v||1;SYNC.at=Date.now();LS.set('sa-sync',SYNC);saveRows();build();setSync('ok');if(ist==='idle')drawIdle();render(false);if(!quiet)toast(TX.length+' lignes synchronisées');fixSolde();return true}
  catch(e){setSync('err');if(!quiet)toast('Synchro impossible : '+String(e.message||e).slice(0,60));return false}}
 const canEdit=()=>!SYNC.url||SYNC.v>=2;
-/* l'ajustement ne doit pas compter dans décembre : on le range en mai, là où était le plus gros écart */
-function fixAdj(){if(LS.get('sa-fix2',false)||!canEdit())return;LS.set('sa-fix2',true);const r=ROWS.find(x=>/ajustement [ée]carts courbe/i.test(x.note)&&String(x.date).trim()!=='05/04');if(r)editRow(r,{date:'05/04'})}
+/* l'ajustement ne doit pas compter dans le mois en cours : on le range au 1er janvier (vérifié à chaque synchro jusqu'à ce que ce soit fait) */
+function fixAdj(){if(!canEdit())return;const r=ROWS.find(x=>/ajustement/i.test(x.note)&&/courbe/i.test(x.note)&&String(x.date).trim()!=='01/01');if(!r)return;
+ if(PEND.some(p=>(p.idx&&p.idx===r.idx)||p.uid===r.uid))return;editRow(r,{date:'01/01'})}
 /* Correction ponctuelle (3 déc.) : le tableau de saisie ne contenait pas le solde de départ (109 € au 1er janvier, repris de la courbe « Suivi Graphique »),
    ni l'abonnement Claude du 10/08 ; plus 7,55 € d'écarts entre saisie et courbe. On ajoute ces lignes une seule fois, elles partent aussi dans le tableau. */
 function fixSolde(){fixAdj();if(LS.get('sa-fix1',false)||!canEdit())return;LS.set('sa-fix1',true);
  if(ROWS.some(r=>/solde de d[ée]part/i.test(r.note))||Math.abs(stats().solde-468.45)>0.01)return;
  [{date:'01/01',pp:'Perso',type:'Gain',montant:109,note:'Solde de départ',cat:''},
   {date:'08/10',pp:'Pro',type:'Investissement',montant:21.78,note:'abonnement claude',cat:''},
-  {date:'05/04',pp:'Perso',type:'Gain',montant:7.55,note:'Ajustement écarts courbe',cat:''}].forEach(o=>addRow(o));
+  {date:'01/01',pp:'Perso',type:'Gain',montant:7.55,note:'Ajustement écarts courbe',cat:''}].forEach(o=>addRow(o));
  toast('Solde corrigé : '+f(stats().solde))}
 function commit(){saveRows();build();render(false);if(SYNC.url)flush().then(()=>setSync('ok'),()=>setSync('err'))}
 const pad=n=>String(n).padStart(2,'0');
