@@ -303,12 +303,12 @@ const saveRows=()=>{LS.set('sa-rows2',ROWS);LS.set('sa-ops',PEND)};
 let TX=[];
 function build(){const out=[];ROWS.forEach((r,k)=>{const dp=r.date.split(/[\/\-.]/);const m=parseInt(dp[0],10)-1,d=parseInt(dp[1],10),t=typeOf(r.type),v=amt(r.montant);
  if(!t||!(v>0)||!(m>=0&&m<12)||!(d>=1&&d<=31))return;const pro=/pro/i.test(r.pp)?1:0,note=r.note.trim()||CAT[t][0][1];let c=CAT[t].findIndex(x=>norm(x[1])===norm(r.cat));if(c<0)c=infer(t,note,pro);
- out.push({m,d,pro,t,v:Math.round(v*100)/100,n:note.charAt(0).toUpperCase()+note.slice(1),c,k,ref:r})});TX=out.sort((a,b)=>a.m-b.m||a.d-b.d||a.k-b.k)}
+ out.push({m,d,pro,t,v:Math.round(v*100)/100,n:note.charAt(0).toUpperCase()+note.slice(1),c,k,ref:r,start:t==='g'&&/solde de d[ée]part/i.test(note)})});TX=out.sort((a,b)=>a.m-b.m||a.d-b.d||a.k-b.k)}
 build();
 let tab='home',selM=CUR,ft='all',fp='all',fc=null,q='',pm='d',syncState=SYNC.url?'idle':'off';
 const sum=(L,t)=>L.reduce((a,x)=>a+(t&&x.t!==t?0:x.v),0);
-function stats(){const g=sum(TX,'g'),d=sum(TX,'d'),i=sum(TX,'i');const mon=Array.from({length:NM},(_,m)=>{const L=TX.filter(x=>x.m===m);return{g:sum(L,'g'),d:sum(L,'d'),i:sum(L,'i')}});mon.forEach(x=>x.r=x.g-x.d-x.i);
- let run=0;const ser=TX.map(x=>run+=x.t==='g'?x.v:-x.v);return{g,d,i,solde:g-d-i,mon,ser}}
+function stats(){const TG=TX.filter(x=>!x.start),st=sum(TX.filter(x=>x.start)),g=sum(TG,'g'),d=sum(TG,'d'),i=sum(TG,'i');const mon=Array.from({length:NM},(_,m)=>{const L=TG.filter(x=>x.m===m);return{g:sum(L,'g'),d:sum(L,'d'),i:sum(L,'i')}});mon.forEach(x=>x.r=x.g-x.d-x.i);
+ let run=0;const ser=TX.map(x=>run+=x.t==='g'?x.v:-x.v);return{g,d,i,st,solde:st+g-d-i,mon,ser}}
 /* toast avec annulation */
 function toast(t,undo){const el=$('#toast');el.innerHTML='<span>'+esc(t)+'</span>'+(undo?'<button id="undo">Annuler</button>':'');el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),undo?4500:2200);if(undo)$('#undo').onclick=()=>{el.classList.remove('on');undo()}}
 /* réseau */
@@ -326,13 +326,15 @@ async function pull(quiet){if(!SYNC.url){setSync('off');return false}setSync('bu
   ROWS=j.rows.map((r,i)=>fromArr(r,i,j.v>=2?'srv':'o'));SYNC.v=j.v||1;SYNC.at=Date.now();LS.set('sa-sync',SYNC);saveRows();build();setSync('ok');if(ist==='idle')drawIdle();render(false);if(!quiet)toast(TX.length+' lignes synchronisées');fixSolde();return true}
  catch(e){setSync('err');if(!quiet)toast('Synchro impossible : '+String(e.message||e).slice(0,60));return false}}
 const canEdit=()=>!SYNC.url||SYNC.v>=2;
+/* l'ajustement ne doit pas compter dans décembre : on le range en mai, là où était le plus gros écart */
+function fixAdj(){if(LS.get('sa-fix2',false)||!canEdit())return;LS.set('sa-fix2',true);const r=ROWS.find(x=>/ajustement [ée]carts courbe/i.test(x.note)&&String(x.date).trim()!=='05/04');if(r)editRow(r,{date:'05/04'})}
 /* Correction ponctuelle (3 déc.) : le tableau de saisie ne contenait pas le solde de départ (109 € au 1er janvier, repris de la courbe « Suivi Graphique »),
    ni l'abonnement Claude du 10/08 ; plus 7,55 € d'écarts entre saisie et courbe. On ajoute ces lignes une seule fois, elles partent aussi dans le tableau. */
-function fixSolde(){if(LS.get('sa-fix1',false)||!canEdit())return;LS.set('sa-fix1',true);
+function fixSolde(){fixAdj();if(LS.get('sa-fix1',false)||!canEdit())return;LS.set('sa-fix1',true);
  if(ROWS.some(r=>/solde de d[ée]part/i.test(r.note))||Math.abs(stats().solde-468.45)>0.01)return;
  [{date:'01/01',pp:'Perso',type:'Gain',montant:109,note:'Solde de départ',cat:''},
   {date:'08/10',pp:'Pro',type:'Investissement',montant:21.78,note:'abonnement claude',cat:''},
-  {date:'12/03',pp:'Perso',type:'Gain',montant:7.55,note:'Ajustement écarts courbe',cat:''}].forEach(o=>addRow(o));
+  {date:'05/04',pp:'Perso',type:'Gain',montant:7.55,note:'Ajustement écarts courbe',cat:''}].forEach(o=>addRow(o));
  toast('Solde corrigé : '+f(stats().solde))}
 function commit(){saveRows();build();render(false);if(SYNC.url)flush().then(()=>setSync('ok'),()=>setSync('err'))}
 const pad=n=>String(n).padStart(2,'0');
@@ -385,17 +387,17 @@ function ringsSVG(R,size){const c=size/2,sw=size*.105;let h='';R.forEach((r,j)=>
  (over>0?'<circle cx="'+c+'" cy="'+c+'" r="'+rad+'" fill="none" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-over)).toFixed(1)+'" transform="rotate(-90 '+c+' '+c+')" style="stroke:'+r.c+';filter:brightness(.78)"/>':'')});
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+h+'</svg>'}
 function home(){const S=stats(),ser=S.ser.length?S.ser:[0,0],n=ser.length,pk=Math.max(...ser),mn=Math.min(0,...ser),last=ser[n-1];
- const M=HM=cgeo(series(0),true),lp=M.P[M.P.length-1];
- const pkX=TX[S.ser.indexOf(pk)],cm=S.mon[CUR],lab=[0,2,4,6,8,10].filter(m=>m<=CUR).map(m=>'<span style="left:'+M.X(doy(m,1)).toFixed(1)+'%">'+MS[m]+'</span>').join('');
+ const from3=Math.max(0,TODAY-91),M=HM=cgeo(series(from3),false),lp=M.P[M.P.length-1],var3=lp.v-M.P[0].v;
+ const pkX=null,cm=S.mon[CUR],lab=Array.from({length:12},(_,m)=>m).filter(m=>m<=CUR&&doy(m,1)>=from3).map(m=>'<span style="left:'+M.X(doy(m,1)).toFixed(1)+'%">'+MS[m]+'</span>').join('');
  const depMax=S.g*G.dep/100,invObj=S.g*G.inv/100;
  const R=[{c:'var(--pink)',p:depMax?S.d/depMax:0},{c:'var(--cyan)',p:invObj?S.i/invObj:0},{c:'var(--green)',p:G.remb?rembGain()/G.remb:0}];const RG=rembGain();
  const ins=insights(S);
  return '<div class="st">'+head(hello()+', Anto',JOURS[NOW.getDay()]+' '+NOW.getDate()+' '+MO[CUR].toLowerCase(),sbtn)+
- '<div class="hero" data-act="solde"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:12px;color:#8b8b90">Solde actuel</span>'+(pkX&&pk-last>1?'<span style="font-size:11px;padding:4px 8px;border-radius:10px;background:#4C8DFF24;color:#4C8DFF;display:flex;align-items:center;gap:3px;white-space:nowrap">'+ms('trending_down','font-size:14px')+f0(pk-last)+' depuis le '+pkX.d+' '+MD[pkX.m]+'</span>':'')+'</div>'+
+ '<div class="hero" data-act="solde"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:12px;color:#8b8b90">Solde actuel</span>'+'<span style="font-size:11px;padding:4px 9px;border-radius:10px;background:'+(var3<0?'#ffffff12;color:#b8b8bd':'#30D15824;color:#30D158')+';white-space:nowrap">'+sg(var3,true)+' sur 3 mois</span>'+(pkX&&pk-last>1?'<span style="font-size:11px;padding:4px 8px;border-radius:10px;background:#4C8DFF24;color:#4C8DFF;display:flex;align-items:center;gap:3px;white-space:nowrap">'+ms('trending_down','font-size:14px')+f0(pk-last)+' depuis le '+pkX.d+' '+MD[pkX.m]+'</span>':'')+'</div>'+
  '<div class="big" id="solde">'+fb(S.solde)+'</div>'+
  '<div class="area">'+areaSVG(M,'fa','#4C8DFF')+'<div class="dot" style="left:'+M.X(lp.x)+'%;top:'+M.Y(lp.v)+'%"></div></div>'+
  '<div class="xl">'+lab+'</div>'+
- '<div class="trio"><div><small>Gagné</small><b style="color:#4C8DFF">'+f0(S.g)+'</b></div><div><small>Dépensé</small><b>'+f0(S.d)+'</b></div><div><small>Investi</small><b>'+f0(S.i)+'</b></div></div></div>'+
+ '<div class="trio"><div><small>Gagné en '+YEAR+'</small><b style="color:#4C8DFF">'+f0(S.g)+'</b></div><div><small>Dépensé</small><b>'+f0(S.d)+'</b></div><div><small>Investi</small><b>'+f0(S.i)+'</b></div></div></div>'+
  '<div class="sh2"><span>Objectifs '+YEAR+'</span><button data-act="goals">Modifier</button></div>'+
  '<div class="grp tap" data-act="rings" style="position:relative">'+ms('chevron_right','position:absolute;top:12px;right:10px','chev')+'<div class="rings">'+ringsSVG(R,118)+'<div class="rl">'+
  '<div><div class="k" style="color:var(--pink)">Dépenses</div><div class="v">'+f0(S.d)+' <span>/ '+f0(depMax)+'</span></div><div class="n">'+(S.d>depMax?f0(S.d-depMax)+' au-dessus des '+G.dep+' % de tes gains':'Max '+G.dep+' % de tes gains · '+f0(depMax-S.d)+' de marge')+'</div></div>'+
@@ -403,7 +405,7 @@ function home(){const S=stats(),ser=S.ser.length?S.ser:[0,0],n=ser.length,pk=Mat
  '<div><div class="k" style="color:var(--green)">Remboursement</div><div class="v">'+f0(RG)+' <span>/ '+f0(G.remb)+'</span></div><div class="n">Depuis le '+G.from.d+' '+MD[G.from.m]+' · '+(G.remb>RG?'encore '+f0(G.remb-RG):'objectif atteint')+'</div></div>'+
  '</div></div></div>'+
  '<div class="sh2"><span>'+MO[CUR]+'</span><button data-go="mois" data-m="'+CUR+'">Détails</button></div>'+
- '<div class="grp"><div class="cell plain" data-go="mois" data-m="'+CUR+'"><div style="flex:1"><div class="sub" style="margin:0">Résultat du mois</div><div style="font-size:24px;font-weight:700;letter-spacing:-.6px;color:'+(cm.r<0?'var(--red)':'var(--green)')+'">'+sg(cm.r)+'</div></div><div style="display:flex;gap:14px;text-align:right">'+[['Gains',cm.g,'var(--green)'],['Dépenses',cm.d,'var(--pink)'],['Invest.',cm.i,'var(--cyan)']].map(k=>'<div><div style="font-size:11px;color:var(--ink2)">'+k[0]+'</div><div style="font-size:15px;font-weight:600;color:'+k[2]+'">'+f0(k[1])+'</div></div>').join('')+'</div></div></div>'+
+ ((cm.g+cm.d+cm.i)===0?'<div class="grp"><div class="cell plain" data-go="mois" data-m="'+Math.max(CUR-1,0)+'"><div class="sq" style="background:var(--ink3)">'+ms('wb_twilight')+'</div><div style="flex:1"><div class="ttl">Rien encore ce mois-ci</div><div class="sub">'+(CUR>0?MO[CUR-1]+' s’est fini à '+sg(S.mon[CUR-1].r):'Le mois commence')+'</div></div>'+ms('chevron_right','','chev')+'</div></div>':'<div class="grp"><div class="cell plain" data-go="mois" data-m="'+CUR+'"><div style="flex:1"><div class="sub" style="margin:0">Résultat du mois</div><div style="font-size:24px;font-weight:700;letter-spacing:-.6px;color:'+(cm.r<0?'var(--red)':'var(--green)')+'">'+sg(cm.r)+'</div></div><div style="display:flex;gap:14px;text-align:right">'+[['Gains',cm.g,'var(--green)'],['Dépenses',cm.d,'var(--pink)'],['Invest.',cm.i,'var(--cyan)']].map(k=>'<div><div style="font-size:11px;color:var(--ink2)">'+k[0]+'</div><div style="font-size:15px;font-weight:600;color:'+k[2]+'">'+f0(k[1])+'</div></div>').join('')+'</div></div></div>')+
  '<div class="sh2"><span>À retenir</span></div><div class="grp">'+ins.map(x=>'<div class="cell" '+(x.go?'data-go="'+x.go+'"':'data-q="'+esc(x.q||'')+'"')+'><div class="sq" style="background:'+x.bg+'">'+ms(x.ic)+'</div><div style="flex:1;min-width:0"><div class="ttl">'+esc(x.t)+'</div><div class="sub">'+esc(x.s||'')+'</div></div><span class="dim">'+x.v+'</span>'+ms('chevron_right','','chev')+'</div>').join('')+'</div>'+
  '<div class="sh2"><span>Récent</span><button data-go="mouv">Tout voir</button></div><div class="grp">'+recent().slice(0,4).map(x=>row(x,false)).join('')+'</div>'+
  '<div class="foot" id="ago">'+ago()+'</div></div>'}
