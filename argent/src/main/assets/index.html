@@ -323,9 +323,17 @@ function flush(){if(fl)return fl;fl=(async()=>{while(PEND.length){const p=PEND[0
  throw new Error(j.error||'refusé')}})().finally(()=>{fl=null});return fl}
 async function pull(quiet){if(!SYNC.url){setSync('off');return false}setSync('busy');
  try{await flush();const txt=await http('GET',SYNC.url+(SYNC.url.includes('?')?'&':'?')+'key='+encodeURIComponent(SYNC.key)+'&t='+Date.now());const j=JSON.parse(txt);if(!j.rows)throw new Error(j.error||'réponse vide');
-  ROWS=j.rows.map((r,i)=>fromArr(r,i,j.v>=2?'srv':'o'));SYNC.v=j.v||1;SYNC.at=Date.now();LS.set('sa-sync',SYNC);saveRows();build();setSync('ok');if(ist==='idle')drawIdle();render(false);if(!quiet)toast(TX.length+' lignes synchronisées');return true}
+  ROWS=j.rows.map((r,i)=>fromArr(r,i,j.v>=2?'srv':'o'));SYNC.v=j.v||1;SYNC.at=Date.now();LS.set('sa-sync',SYNC);saveRows();build();setSync('ok');if(ist==='idle')drawIdle();render(false);if(!quiet)toast(TX.length+' lignes synchronisées');fixSolde();return true}
  catch(e){setSync('err');if(!quiet)toast('Synchro impossible : '+String(e.message||e).slice(0,60));return false}}
 const canEdit=()=>!SYNC.url||SYNC.v>=2;
+/* Correction ponctuelle (3 déc.) : le tableau de saisie ne contenait pas le solde de départ (109 € au 1er janvier, repris de la courbe « Suivi Graphique »),
+   ni l'abonnement Claude du 10/08 ; plus 7,55 € d'écarts entre saisie et courbe. On ajoute ces lignes une seule fois, elles partent aussi dans le tableau. */
+function fixSolde(){if(LS.get('sa-fix1',false)||!canEdit())return;LS.set('sa-fix1',true);
+ if(ROWS.some(r=>/solde de d[ée]part/i.test(r.note))||Math.abs(stats().solde-468.45)>0.01)return;
+ [{date:'01/01',pp:'Perso',type:'Gain',montant:109,note:'Solde de départ',cat:''},
+  {date:'08/10',pp:'Pro',type:'Investissement',montant:21.78,note:'abonnement claude',cat:''},
+  {date:'12/03',pp:'Perso',type:'Gain',montant:7.55,note:'Ajustement écarts courbe',cat:''}].forEach(o=>addRow(o));
+ toast('Solde corrigé : '+f(stats().solde))}
 function commit(){saveRows();build();render(false);if(SYNC.url)flush().then(()=>setSync('ok'),()=>setSync('err'))}
 const pad=n=>String(n).padStart(2,'0');
 function rowOut(r){return{date:r.date,pp:r.pp,type:r.type,montant:Number(amt(r.montant)),note:r.note,cat:r.cat}}
