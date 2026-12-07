@@ -235,6 +235,20 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                     runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             }
+            Lbl("Mac")
+            var mcode by remember { mutableStateOf(MacLink.code(ctx)) }
+            T(when (MacLink.status) {
+                "ok" -> "Connecté à ${MacLink.macName.ifBlank { "ton Mac" }} : tâches, notes, musique, minuteur et chrono suivent sur l’ordinateur. Les messages restent sur le téléphone."
+                "refuse" -> "Le Mac refuse ce code. Vérifie le code affiché sur le Mac (clic droit sur l’île › Lier le téléphone)."
+                "cherche" -> "Recherche du Mac sur le Wi-Fi… Ouvre l’appli Carnet sur le Mac, sur le même réseau."
+                else -> "Ouvre Carnet sur ton Mac, fais un clic droit sur la petite île › Lier le téléphone, et tape ici le code à 6 chiffres."
+            }, 14.sp, C.muted, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.soft).padding(14.dp)) {
+                Field(mcode, { mcode = it.filter { ch -> ch.isDigit() }.take(6) }, "Code du Mac (6 chiffres)", Modifier.fillMaxWidth(), onDone = { MacLink.setCode(ctx, mcode); MacLink.start(ctx); toast("Code enregistré") }, style = TextStyle(fontFamily = Sans, fontSize = 16.sp, color = C.ink, letterSpacing = 3.sp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Btn("Lier le Mac", C.ink, C.cream) { MacLink.setCode(ctx, mcode); MacLink.start(ctx); toast("Code enregistré") }
             Lbl("Claude (facultatif)")
             var key by remember { mutableStateOf(Ai.key(ctx)) }
             T(if (Ai.enabled(ctx)) "Clé enregistrée : Embellir, Ranger et « Modifier avec Claude » passent par Claude, directement dans l’appli." else "Sans clé, Embellir et Ranger fonctionnent en automatique, et « Claude » ouvre l’appli Claude. Avec une clé API (console.anthropic.com, payée à l’usage, séparée de ton abonnement), tout se fait ici.", 14.sp, C.muted, lineHeight = 20.sp)

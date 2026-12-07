@@ -60,3 +60,21 @@ jobs:
             argent.apk
             fiches.apk
           make_latest: true
+
+  mac:
+    needs: build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Polices
+        run: |
+          base="https://github.com/google/fonts/raw/main/ofl"
+          curl -fsSL --retry 4 -o mac/Resources/Fraunces.ttf "$base/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf"
+          curl -fsSL --retry 4 -o mac/Resources/DMSans.ttf "$base/dmsans/DMSans%5Bopsz,wght%5D.ttf"
+      - name: Compiler l'appli Mac
+        run: BUILD_NUMBER=${{ github.run_number }} ./mac/build.sh
+      - name: Ajouter à la version
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: Carnet-Mac.zip

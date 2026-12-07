@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume() {
+        MacLink.start(this)
         super.onResume()
         Timer.fg = true
         Ui.calendarGranted = Agenda.granted(this)
