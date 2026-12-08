@@ -170,17 +170,6 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     LaunchedEffect(expand) { if (expand) { delay(10_000); expand = false } }
     LaunchedEffect(Timer.done) { if (Timer.done) { setOpen(false); expand = false; phase = 0 } }
     LaunchedEffect(Unit) { MusicHub.start(ctx) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            if (alertTask == null) TaskAlerts.due()?.let { t ->
-                setOpen(false); expand = false; hub = 0; phase = 0
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                alertTask = t
-            }
-            delay(3000)
-        }
-    }
-    LaunchedEffect(alertTask?.id) { if (alertTask != null) { val id = alertTask!!.id; delay(20_000); if (alertTask?.id == id) alertTask = null } }
     val song = MusicHub.track
     var musicOpen by remember { mutableStateOf(false) }
     var trackPeek by remember { mutableStateOf(false) }
@@ -208,6 +197,17 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         scope.launch { delay(420); haptic.performHapticFeedback(HapticFeedbackType.LongPress); flash = p.t; delay(1900); flash = null }
     }
 
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (alertTask == null) TaskAlerts.due()?.let { t ->
+                setOpen(false); expand = false; hub = 0; phase = 0
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                alertTask = t
+            }
+            delay(3000)
+        }
+    }
+    LaunchedEffect(alertTask?.id) { if (alertTask != null) { val id = alertTask!!.id; delay(20_000); if (alertTask?.id == id) alertTask = null } }
     val any = Timer.active || Chrono.active
     val both = Timer.active && Chrono.active
     val mode = when {
