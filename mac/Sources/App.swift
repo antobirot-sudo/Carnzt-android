@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = Store.shared
     let ui = UIState.shared
     var server: LinkServer!
+    var statusItem: NSStatusItem?
     var poll: Timer?
     var alarms: Timer?
     var alerted = Set<String>()
@@ -45,6 +46,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Fonts.register()
         server = LinkServer(store: store); server.start()
         buildPanel()
+        let si = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        si.button?.title = "●"
+        let menu = NSMenu()
+        let o = NSMenuItem(title: "Ouvrir Carnet", action: #selector(menuOpen), keyEquivalent: ""); o.target = self; menu.addItem(o)
+        let c = NSMenuItem(title: "Code téléphone : \(store.code)", action: nil, keyEquivalent: ""); menu.addItem(c)
+        menu.addItem(.separator())
+        let q = NSMenuItem(title: "Quitter", action: #selector(menuQuit), keyEquivalent: "q"); q.target = self; menu.addItem(q)
+        si.menu = menu
+        statusItem = si
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in self?.place() }
         // la fenêtre ne capte la souris que sur l'île (ou le panneau ouvert) : le reste de l'écran reste cliquable
         poll = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.hitTest() }
@@ -98,7 +108,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let p = panel else { return }
         let m = NSEvent.mouseLocation, f = p.frame, r = ui.hitRect
         let screenRect = NSRect(x: f.minX + r.minX - 4, y: f.maxY - r.maxY - 4, width: r.width + 8, height: r.height + 8)
-        let inside = screenRect.contains(m)
+        let corner = NSRect(x: f.maxX - 60, y: f.maxY - 60, width: 60, height: 60)
+        let inside = screenRect.contains(m) || corner.contains(m) || ui.expanded
         if p.ignoresMouseEvents == inside { p.ignoresMouseEvents = !inside }
     }
 
@@ -106,6 +117,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func overIsland() -> Bool {
         guard let p = panel else { return false }
         let m = NSEvent.mouseLocation, f = p.frame, r = ui.hitRect
+        let corner = NSRect(x: f.maxX - 60, y: f.maxY - 60, width: 60, height: 60)
+        if corner.contains(m) { return true }
         return NSRect(x: f.minX + r.minX - 6, y: f.maxY - r.maxY - 6, width: r.width + 12, height: r.height + 12).contains(m)
     }
     func pressBegan() {
@@ -158,6 +171,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         func m(_ s: String) -> Int { let p = s.split(separator: ":").compactMap { Int($0) }; return p.count == 2 ? p[0] * 60 + p[1] : 0 }
         return m(b) - m(a)
     }
+
+    @objc func menuOpen() { open() }
+    @objc func menuQuit() { NSApp.terminate(nil) }
 
     func fire(_ t: TaskItem) {
         guard !ui.expanded else { return }
