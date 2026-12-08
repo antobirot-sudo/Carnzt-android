@@ -228,7 +228,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         else -> IM.Idle
     }
     val d = when (mode) {
-        IM.Idle -> if (pressed) Dims(58.dp, 20.dp, 10.dp) else Dims(48.dp, 17.dp, 8.5.dp)
+        IM.Idle -> if (pressed) Dims(26.dp, 26.dp, 13.dp) else Dims(20.dp, 20.dp, 10.dp)
         IM.Pill -> {
             val base = when { both -> 172.dp; any -> 112.dp; else -> 0.dp }
             val hh = if (song != null) (if (any) base + 66.dp else 84.dp) else base
