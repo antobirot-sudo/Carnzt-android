@@ -9,6 +9,7 @@ final class UIState: ObservableObject {
     @Published var tab = 0
     @Published var alert: TaskItem? = nil
     @Published var liveOpen = false
+    @Published var pressing = false
     @Published var showMusic = UserDefaults.standard.object(forKey: "showMusic") as? Bool ?? true { didSet { UserDefaults.standard.set(showMusic, forKey: "showMusic") } }
     @Published var showTimer = UserDefaults.standard.object(forKey: "showTimer") as? Bool ?? true { didSet { UserDefaults.standard.set(showTimer, forKey: "showTimer") } }
     @Published var showChrono = UserDefaults.standard.object(forKey: "showChrono") as? Bool ?? true { didSet { UserDefaults.standard.set(showChrono, forKey: "showChrono") } }
@@ -48,9 +49,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // la fenêtre ne capte la souris que sur l'île (ou le panneau ouvert) : le reste de l'écran reste cliquable
         poll = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.hitTest() }
         NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            guard let self, self.ui.expanded else { return }
-            self.close()
+            guard let self else { return }
+            if self.ui.expanded { self.close(); return }
+            self.pressBegan()
         }
+        NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseUp]) { [weak self] _ in self?.pressEnded() }
+        // appui long détecté ici (et non par SwiftUI) : fonctionne que la fenêtre capte la souris ou non
+        NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown]) { [weak self] e in
+            guard let self, !self.ui.expanded else { return e }
+            if e.clickCount >= 2 && self.overIsland() { self.open(); return e }
+            self.pressBegan(); return e
+        }
+        NSEvent.addLocalMonitorForEvents(matching: [.leftMouseUp]) { [weak self] e in self?.pressEnded(); return e }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
             if e.keyCode == 53, let self, self.ui.expanded { self.close(); return nil }
             return e
@@ -92,11 +102,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if p.ignoresMouseEvents == inside { p.ignoresMouseEvents = !inside }
     }
 
+    var pressWork: DispatchWorkItem?
+    func overIsland() -> Bool {
+        guard let p = panel else { return false }
+        let m = NSEvent.mouseLocation, f = p.frame, r = ui.hitRect
+        return NSRect(x: f.minX + r.minX - 6, y: f.maxY - r.maxY - 6, width: r.width + 12, height: r.height + 12).contains(m)
+    }
+    func pressBegan() {
+        guard !ui.expanded, overIsland() else { return }
+        ui.pressing = true
+        pressWork?.cancel()
+        let w = DispatchWorkItem { [weak self] in
+            guard let self, self.ui.pressing, !self.ui.expanded else { return }
+            self.ui.pressing = false
+            self.open()
+        }
+        pressWork = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: w)
+    }
+    func pressEnded() { pressWork?.cancel(); ui.pressing = false }
+
     func open() {
         ui.liveOpen = false; ui.alert = nil
         NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         withAnimation(.spring(response: 0.52, dampingFraction: 0.78)) { ui.expanded = true }
         panel.ignoresMouseEvents = false
+        NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
     }
 

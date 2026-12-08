@@ -8,7 +8,7 @@ struct IslandRoot: View {
     var close: () -> Void
     @EnvironmentObject var store: Store
     @EnvironmentObject var ui: UIState
-    @State private var pressing = false
+    private var pressing: Bool { ui.pressing }
     @State private var hover = false
 
     private var liveTimer: LiveTimer? { ui.showTimer && store.connected ? store.timer : nil }
@@ -86,11 +86,7 @@ struct IslandRoot: View {
             if mode == .alert { withAnimation { ui.alert = nil }; return }
             if hasLive { withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { ui.liveOpen.toggle() } }
         }
-        .onLongPressGesture(minimumDuration: 0.35, pressing: { p in if mode != .open { pressing = p } }) {
-            pressing = false
-            if mode != .open { open() }
-        }
-        .contextMenu { IslandMenu() }
+        .contextMenu { Button("Ouvrir Carnet") { open() }; IslandMenu() }
     }
 }
 
