@@ -142,7 +142,7 @@ private fun DayLine(now: LocalDateTime, tasks: List<Task>, evs: List<Ev>, modifi
     }
 }
 
-private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Compose, Tasks, Notes, Note, Success }
+private enum class IM { Idle, Pill, Expand, Done, Peek, Notif, Over, Track, MusicX, Compose, Tasks, Notes, Note, Success, Alert }
 
 private data class Dims(val w: Dp, val h: Dp, val r: Dp)
 
@@ -170,6 +170,17 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     LaunchedEffect(expand) { if (expand) { delay(10_000); expand = false } }
     LaunchedEffect(Timer.done) { if (Timer.done) { setOpen(false); expand = false; phase = 0 } }
     LaunchedEffect(Unit) { MusicHub.start(ctx) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (alertTask == null) TaskAlerts.due()?.let { t ->
+                setOpen(false); expand = false; hub = 0; phase = 0
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                alertTask = t
+            }
+            delay(3000)
+        }
+    }
+    LaunchedEffect(alertTask?.id) { if (alertTask != null) { val id = alertTask!!.id; delay(20_000); if (alertTask?.id == id) alertTask = null } }
     val song = MusicHub.track
     var musicOpen by remember { mutableStateOf(false) }
     var trackPeek by remember { mutableStateOf(false) }
@@ -184,6 +195,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     var hub by remember { mutableIntStateOf(0) }
     var flash by remember { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf("") }
+    var alertTask by remember { mutableStateOf<Task?>(null) }
     val scope = rememberCoroutineScope()
     var noteId by remember { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(hub != 0) { hub = if (hub == 4) 3 else 0 }
@@ -201,6 +213,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val mode = when {
         open -> IM.Over
         Timer.done -> IM.Done
+        alertTask != null -> IM.Alert
         flash != null -> IM.Success
         hub == 1 -> IM.Compose
         hub == 2 -> IM.Tasks
@@ -215,7 +228,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         else -> IM.Idle
     }
     val d = when (mode) {
-        IM.Idle -> if (pressed) Dims(28.dp, 28.dp, 9.dp) else Dims(22.dp, 22.dp, 7.dp)
+        IM.Idle -> if (pressed) Dims(58.dp, 20.dp, 10.dp) else Dims(48.dp, 17.dp, 8.5.dp)
         IM.Pill -> {
             val base = when { both -> 172.dp; any -> 112.dp; else -> 0.dp }
             val hh = if (song != null) (if (any) base + 66.dp else 84.dp) else base
@@ -227,6 +240,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
         IM.Notes -> Dims(minOf(scrW - 32.dp, 760.dp), scrH - topInset - 24.dp, 32.dp)
         IM.Note -> Dims(scrW - 32.dp, scrH - topInset - 24.dp, 34.dp)
         IM.Success -> Dims(250.dp, 54.dp, 27.dp)
+        IM.Alert -> Dims(320.dp, 132.dp, 40.dp)
         IM.MusicX -> Dims(268.dp, 240.dp, 38.dp)
         IM.Peek -> Dims(40.dp, 116.dp, 20.dp)
         IM.Expand -> Dims(200.dp, if (both) 236.dp else 200.dp, 36.dp)
@@ -288,10 +302,11 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
     val edgeCol by animateColorAsState(when {
         mode == IM.Done -> Orange.copy(alpha = 0.5f * glow)
         mode == IM.Success -> IslandGreen.copy(alpha = 0.55f)
+        mode == IM.Alert -> C.gold.copy(alpha = 0.6f)
         musicy && MusicHub.playing -> tint.copy(alpha = 0.32f)
         else -> Color.White.copy(alpha = 0.08f)
     }, tween(500), label = "e")
-    val big = mode == IM.Expand || mode == IM.Done || mode == IM.Notif || mode == IM.Over || mode == IM.MusicX || mode == IM.Track || mode == IM.Success
+    val big = mode == IM.Expand || mode == IM.Done || mode == IM.Notif || mode == IM.Over || mode == IM.MusicX || mode == IM.Track || mode == IM.Success || mode == IM.Alert
     val pillMusicFrom = with(LocalDensity.current) { (ih - 72.dp).toPx() }
 
     LaunchedEffect(glass) { if (!glass) Lens.spec = null }
@@ -314,7 +329,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 onDragEnd = { if (armed) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); expand = false; draft = ""; hub = 1 }; pull = 0f; armed = false },
                 onDragCancel = { pull = 0f; armed = false },
             ) { ch, dy ->
-                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success) return@detectVerticalDragGestures
+                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success || mode == IM.Alert) return@detectVerticalDragGestures
                 ch.consume()
                 pull = (pull + dy).coerceAtLeast(0f)
                 val a = pull >= pullMax
@@ -327,7 +342,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                 onDragEnd = { if (armedX) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); setOpen(false); expand = false; hub = 3 }; pullX = 0f; armedX = false },
                 onDragCancel = { pullX = 0f; armedX = false },
             ) { ch, dx ->
-                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success) return@detectHorizontalDragGestures
+                if (mode == IM.MusicX || mode == IM.Over || glass || mode == IM.Success || mode == IM.Alert) return@detectHorizontalDragGestures
                 ch.consume()
                 pullX = (pullX - dx).coerceAtLeast(0f)
                 val a = pullX >= pullMax
@@ -354,6 +369,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Over -> setOpen(false)
                         IM.Compose, IM.Tasks, IM.Notes, IM.Note -> {}
                         IM.Success -> flash = null
+                        IM.Alert -> {}
                     }
                 },
             )
@@ -393,6 +409,7 @@ private fun Island(open: Boolean, setOpen: (Boolean) -> Unit, nx: Task?, day: St
                         IM.Notes -> BlurIn { HubNotes(onOpen = { noteId = it; hub = 4 }, onClose = { hub = 0 }) }
                         IM.Note -> noteId?.let { BlurIn { HubNote(it, onBack = { hub = 3 }, onClose = { hub = 0 }) } }
                         IM.Success -> flash?.let { SuccessContent(it) }
+                        IM.Alert -> alertTask?.let { t -> AlertContent(t, onDone = { Store.toggle(t.id); alertTask = null }, onLater = { TaskAlerts.snooze(t.id); alertTask = null }) }
                     }
                 }
             }

@@ -378,3 +378,61 @@ fun SuccessContent(title: String) {
         }
     }
 }
+
+
+// ——— Tâche à l'heure ———
+
+object TaskAlerts {
+    private val fired = HashSet<String>()
+    private val snoozed = HashMap<String, Long>()
+    fun snooze(id: String) { snoozed[id] = System.currentTimeMillis() + 10 * 60_000L }
+    /** Tâche non faite dont l'heure vient d'arriver (à la minute près, rattrapée sur 2 min), ou dont le report de 10 min est écoulé. */
+    fun due(): Task? {
+        val now = System.currentTimeMillis()
+        val tasks = Store.state.tasks
+        snoozed.entries.firstOrNull { it.value <= now }?.let { e ->
+            snoozed.remove(e.key); tasks.firstOrNull { it.id == e.key && !it.d }?.let { return it }
+        }
+        val nowT = java.time.LocalTime.now(); val nm = nowT.hour * 60 + nowT.minute
+        for (t in tasks) {
+            if (t.d || t.due != today() || t.time.length < 5) continue
+            val m = (t.time.substring(0, 2).toIntOrNull() ?: continue) * 60 + (t.time.substring(3, 5).toIntOrNull() ?: continue)
+            val key = t.id + t.due + t.time
+            if (key in fired) continue
+            if (nm - m in 0..2) { fired.add(key); return t } else if (nm > m) fired.add(key)
+        }
+        return null
+    }
+}
+
+@Composable
+fun AlertContent(t: Task, onDone: () -> Unit, onLater: () -> Unit) {
+    val f = Store.folder(t.f)
+    val tr = rememberInfiniteTransition(label = "al")
+    val ring by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "ring")
+    val swing by tr.animateFloat(-14f, 14f, infiniteRepeatable(tween(260, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sw")
+    var go by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(150); go = true }
+    val rise by animateFloatAsState(if (go) 1f else 0f, tween(520, easing = FastOutSlowInEasing), label = "rise")
+    Column(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(C.gold.copy(alpha = 0.22f), Color.Transparent))).padding(horizontal = 16.dp, vertical = 12.dp)
+        .graphicsLayer { alpha = rise; translationY = (1f - rise) * 14f }, verticalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(38.dp).graphicsLayer { val k = 0.7f + 0.6f * ring; scaleX = k; scaleY = k; alpha = 1f - ring }.clip(CircleShape).background(C.gold.copy(alpha = 0.55f)))
+                Box(Modifier.size(30.dp).clip(CircleShape).background(C.gold), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Text("🔔", fontSize = 15.sp, modifier = Modifier.graphicsLayer { rotationZ = swing })
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                T("C'EST L'HEURE · ${t.time}", 11.sp, C.gold, FontWeight(700), maxLines = 1)
+                T(t.t, 18.sp, Color.White, FontWeight(600), serif = true, maxLines = 2, lineHeight = 21.sp)
+                T(f.n, 12.sp, Color.White.copy(alpha = 0.6f), FontWeight(500), maxLines = 1)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).height(34.dp).clip(CircleShape).background(C.gold).tap(onDone), contentAlignment = Alignment.Center) { T("Fait", 14.sp, Color.Black, FontWeight(700)) }
+            Box(Modifier.weight(1f).height(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).tap(onLater), contentAlignment = Alignment.Center) { T("Dans 10 min", 13.sp, Color.White, FontWeight(600)) }
+        }
+    }
+}
