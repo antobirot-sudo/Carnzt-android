@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        fastest()
         Store.ensure(this)
         Timer.load(this)
         Chrono.load(this)
@@ -51,6 +52,14 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(land) { standbyWindow(land) }
             if (land) Standby() else CarnetApp()
         }
+    }
+
+    /** Demande la cadence la plus élevée de l'écran (120 Hz sur l'A36), à définition égale. */
+    private fun fastest() {
+        val d = (if (Build.VERSION.SDK_INT >= 30) display else @Suppress("DEPRECATION") windowManager.defaultDisplay) ?: return
+        val now = d.mode
+        val best = d.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId; preferredRefreshRate = best.refreshRate }
     }
 
     /** Raccourcis des widgets : « nouvelle tâche », « nouvelle note », note précise… */

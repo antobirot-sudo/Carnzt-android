@@ -11,14 +11,16 @@ def hold(x,y,ms,w=.6): sh(f'shell input swipe {int(x)} {int(y)} {int(x)} {int(y)
 def swipe(a,b,c,d,ms=250,w=.7): sh(f'shell input swipe {a} {b} {c} {d} {ms}'); time.sleep(w)
 def dump():
     sh('shell uiautomator dump /sdcard/u.xml'); return sh('shell cat /sdcard/u.xml')
+def nodes(x):
+    for n in re.findall(r'<node [^>]*>',x):
+        t=re.search(r' text="([^"]*)"',n)[1]; d=re.search(r'content-desc="([^"]*)"',n)[1]; a=list(map(int,re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"',n).groups()))
+        if t or d: yield t,d,((a[0]+a[2])/2,(a[1]+a[3])/2)
 def find(t,x=None):
-    x=x or dump()
-    for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x):
-        if t.lower() in m[1].lower(): a=list(map(int,m.groups()[1:])); return ((a[0]+a[2])/2,(a[1]+a[3])/2)
-    # content-desc placé après text
-    for n in re.finditer(r'<node [^>]*>',x):
-        if t.lower() in n[0].lower():
-            b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n[0]); a=list(map(int,b.groups())); return ((a[0]+a[2])/2,(a[1]+a[3])/2)
+    """texte exact d'abord, puis début, puis contenu"""
+    x=x or dump(); l=list(nodes(x)); k=t.lower()
+    for f in (lambda v:v.lower()==k,lambda v:v.lower().startswith(k),lambda v:k in v.lower()):
+        for a,b,c in l:
+            if f(a) or f(b): return c
 def go(t,w=.7):
     p=find(t)
     if not p: say('INTROUVABLE',t); return False
@@ -34,7 +36,7 @@ def crash():
 def alive(k):
     ok=bool(sh(f'shell pidof {P}').strip()); say(('ok  ' if ok and not crash() else 'KO  ')+k); return ok
 
-say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('shell settings put global hide_error_dialogs 1'); time.sleep(15); sh('logcat -c'); sh('logcat -b crash -c')
+say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('shell settings put global hide_error_dialogs 1'); sh('shell settings put secure immersive_mode_confirmations confirmed'); time.sleep(15); sh('logcat -c'); sh('logcat -b crash -c')
 now=datetime.datetime.now(); 
 sh('shell settings put system time_12_24 24')
 say(sh('install -r app/build/outputs/apk/debug/app-debug.apk',180))
@@ -68,7 +70,10 @@ tap(*T[0],.8)
 tap(*F,.7); shot('04_menu_plus'); tap(540,700,.6)
 # minuteur
 swipe(540,1700,540,500,400,1); shot('05_defile')
-swipe(540,1500,540,900,400,1); 
+for _ in range(4):
+    if (find('Démarrer') or (0,9999))[1]<1850: break
+    swipe(540,1500,540,1000,400,.8)
+
 q=find('Démarrer'); say('démarrer',q)
 if q:
     tap(*q,1.2); shot('06_minuteur')
@@ -106,19 +111,18 @@ dev=sh('shell date +%H:%M:%S').strip(); say('heure',dev)
 h,mi,s=map(int,dev.split(':')); 
 if s>35: time.sleep(62-s); h,mi,s=map(int,sh('shell date +%H:%M:%S').strip().split(':'))
 z=(h*60+mi+1)%1440; at=f'{z//60}h{z%60:02d}'
-f=find('Nouvelle tâche…') or find('Nouvelle t')
-tap(*f,.9); sh(f"shell input text 'Appeler%s{at}'"); time.sleep(.4); sh('shell input keyevent 66'); time.sleep(.8); shot('18_tache_ajoutee')
+tap(540,540,.9); sh(f"shell input text 'Appeler%s{at}'"); time.sleep(.4); sh('shell input keyevent 66'); time.sleep(.8); shot('18_tache_ajoutee')
 sh('shell input keyevent 111'); 
 tap(*T[1],.6)
 s=int(sh('shell date +%S')); time.sleep(max(0,58.2-s))
 film('rappel',10,lambda:None,'select=not(mod(n\\,3)),scale=300:-1,crop=300:200:0:0,tile=5x10')
 shot('19_apres_rappel'); alive('rappel à l’heure')
 # réglages : rappel de démonstration
-isl=find('Île Carnet'); tap(*isl,1.1); go('Profil',1.4); shot('20_reglages'); go('Tester un rappel',0)
+isl=find('Île Carnet'); hold(*isl,600,1.2); shot('20a_panneau'); go('Profil',1.6); shot('20_reglages'); go('Tester un rappel',0)
 time.sleep(6.6); shot('21_demo_rappel'); time.sleep(5); shot('22_pastille')
 # valider une tâche
 tap(*T[2],.9); q=find('Refaire')
-if q: film('coche',5,lambda:(tap(20*D+22*D,q[1],1.6)),'select=not(mod(n\\,3)),scale=300:-1,crop=300:420:0:0,tile=6x5')
+if q: film('coche',5,lambda:(tap(42*D,q[1]+20,1.8)),'select=not(mod(n\\,3)),scale=300:-1,crop=300:420:0:0,tile=6x5')
 shot('23_coche'); alive('validation')
 # création
 tap(*F,.6); go('Nouvelle tâche',1.0); shot('24_feuille'); go('Dem.',.5); go('Haute',.6); shot('25_feuille_choix')
@@ -127,8 +131,7 @@ swipe(540,1250,540,2200,220,.9); shot('26_feuille_fermee'); alive('feuille')
 sh('shell settings put system accelerometer_rotation 0'); sh('shell settings put system user_rotation 1'); time.sleep(2.5); shot('27_horizontal'); alive('horizontal')
 sh('shell settings put system user_rotation 0'); time.sleep(1.5); shot('28_retour_vertical'); alive('retour vertical')
 # capsule au-dessus des autres applis
-sh(f"shell run-as {P} true")
-isl=find('Île Carnet'); tap(*isl,1); go('Profil',1.3)
+isl=find('Île Carnet'); hold(*isl,600,1.2); go('Profil',1.6)
 for _ in range(3):
     if find('Activer la capsule'): break
     swipe(540,1700,540,1100,300,.6)
