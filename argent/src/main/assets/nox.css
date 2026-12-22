@@ -272,3 +272,5 @@ html.lg .plus{background:radial-gradient(circle at 30% 22%,rgba(214,236,253,.86)
 :focus-visible{outline:2px solid var(--acc)}
 .rhead2 .sdv small{font-size:.62em;color:inherit}
 html,body,#app{overflow:hidden;overflow:clip}
+/* couches propres : redessiner un chiffre ne touche plus au reste de la page */
+.bal,.gring,.gleg,.trio3,.next{will-change:transform}.gring{z-index:0}
