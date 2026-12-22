@@ -84,12 +84,17 @@ def nouvelle():
 def ile():
     js("NOX.pause(true)"); say(sh("shell 'dumpsys window displays | grep -i cutout | head -3'")[:600]); shot('i_repos')
     def cap(): js("Native.pill(JSON.stringify({type:'d',cat:4,text:'−12,50 €',old:468.45,new:455.95,priv:false}))")
-    film('panneau',7,lambda:tap(527,60,.1),'fps=8,scale=200:-1,tile=10x5'); time.sleep(2); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(6); shot('i_ferme')
-@bloc
-def envoi():
-    tap(527,60,6); say([n[0] for n in nodes(dump())][:40])
+    def ouvre():
+        for k in range(4):
+            p=find('Wait')
+            if p: tap(*p,2)
+            tap(540,50,5)
+            if find('Nouveau mouvement'): say('panneau ouvert, essai',k+1); return True
+        say('KO panneau')
+    ouvre(); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(6); shot('i_ferme'); say('refermé :',not find('Nouveau mouvement'))
+    ouvre()
     for t in ('1','2'): go(t,1.5)
-    shot('i_12'); go('Enregistrer',4); shot('i_vol'); time.sleep(8); say('solde',solde()); shot('i_fin'); alive('ile')
+    shot('i_12'); go('Enregistrer',2.5); shot('i_vol'); time.sleep(9); say('solde',solde()); shot('i_fin'); alive('ile')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
