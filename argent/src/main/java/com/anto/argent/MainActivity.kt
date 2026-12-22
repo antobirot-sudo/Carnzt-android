@@ -88,6 +88,14 @@ class MainActivity : ComponentActivity() {
                 val js = pending; pending = ""
                 if (js.isNotEmpty()) view.postDelayed({ view.evaluateJavascript(js, null) }, 260)
             }
+            /** Si le moteur d'affichage tombe, on relance l'écran au lieu de laisser Android fermer l'appli. */
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                (view.parent as? ViewGroup)?.removeView(view)
+                runCatching { view.destroy() }
+                loaded = false
+                if (!isFinishing) recreate()
+                return true
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
                 if (u.scheme == "file") return false

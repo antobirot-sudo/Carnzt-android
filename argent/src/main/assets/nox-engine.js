@@ -145,13 +145,17 @@ function points(){const n=q().n,ln=Math.round(n*.4),fn=n-ln,A=new Float32Array(n
  const ga=Math.PI*(3-Math.sqrt(5)),L=20;for(let i=0;i<n;i++){const o=ord[i]*7;if(i<fn){const y=1-(i+.5)/fn*2,r=Math.sqrt(1-y*y),t=ga*i;const j=()=>(Math.random()-.5)*.055;A.set([Math.cos(t)*r+j(),y+j(),Math.sin(t)*r+j(),0],o)}else{const k=(i-fn)%L;A.set([k/(L-1)*2-1,Math.floor((i-fn)/L)/(ln/L)+(k%2)*.013,0,1],o)}A[o+4]=Math.random();A[o+5]=Math.random();A[o+6]=0}
  N=n;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW)}
 const img=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
-async function init(){try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'default',preserveDrawingBuffer:!!window.NOX_TEST})}catch(e){}
- if(!gl){root.classList.add('nogl');return}
+/* filet de sécurité : si la 3D fait tomber la page deux fois de suite avant d'avoir tenu 2 s, on démarre sans elle.
+   Changer la fluidité dans les réglages lui redonne sa chance. */
+const GLK='nox-gl',glN=()=>{try{return +localStorage.getItem(GLK)||0}catch(e){return 0}},glS=v=>{try{localStorage.setItem(GLK,v)}catch(e){}};
+async function init(){if(glN()>=2){root.classList.add('nogl');return}glS(glN()+1);try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'default',preserveDrawingBuffer:!!window.NOX_TEST})}catch(e){}
+ if(!gl){glS(0);root.classList.add('nogl');return}
  P.land=prog(VS,FS);P.orb=prog(PV,PF);P.snow=prog(SV,SF);tex.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tex.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  buf=gl.createBuffer();points();snowB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,snowB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(90*4).map(Math.random),gl.STATIC_DRAW);
  texture(6,noise(),256,256,gl.LUMINANCE,true);texture(7,new Uint8Array(S.ramp),64,3,gl.RGB);
  const im=await Promise.all(['minuit','horizon','aurore'].flatMap(k=>[img(S[k].rgb),img(S[k].m)]));im.forEach((x,i)=>texture(i,x));
- ready=1;resize();wake();root.classList.add('glok')}
+ ready=1;resize();wake();root.classList.remove('nogl');root.classList.add('glok');setTimeout(()=>glS(0),900)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)glS(0)});
 function resize(){W=cv.clientWidth||innerWidth;H=cv.clientHeight||W*.95;const d=Math.min(window.devicePixelRatio||1,q().d);dpr=d;const w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}wake()}
 
 /* ——— État animé ——— */
@@ -203,10 +207,10 @@ function draw(dt,now){tNow+=dt*(RM.matches?0:1);place();
  gl.uniform3f(u.uTouch,o.tx,o.ty,o.ts.x);gl.uniform2f(u.uDrag,o.dx.x,o.dy.x);gl.uniform2f(u.uDot,.4687,.736);
  const cnt=Math.round(N*mix(1,.2,smooth(.55,1,o.dock.x)));gl.drawArrays(gl.POINTS,0,cnt)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){env();weather();wake()}});
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=0});cv.addEventListener('webglcontextrestored',()=>{init().catch(()=>{})});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=0;root.classList.add('nogl')});cv.addEventListener('webglcontextrestored',()=>{init().catch(()=>{})});
 addEventListener('resize',resize);setInterval(()=>{if(!document.hidden)env()},6e4);setInterval(()=>{if(!document.hidden)weather()},15*6e4);
-window.NOX={set,save(){save()},start(opt){http=opt.http||http;cbComp=opt.comp||cbComp;cbPaper=opt.paper||cbPaper;env(true);cbComp(comp);cbPaper(paperT);o.x.x=POS[comp][0];o.y.x=POS[comp][1]+top_/W-29/384;o.r.x=POS[comp][2];o.fade.x=1;paint(cy,paper);init().catch(e=>{console.warn('NOX GL',e);root.classList.add('nogl')});weather()},
- theme(t){set.theme=t;save();env(true)},quality(v){set.q=v;qDrop=0;save();if(gl&&ready){points();resize()}},city(c){set.city=c;save();env(true);weather(true)},wx(v){set.wx=v;save();weather(true);wake()},cities,
+window.NOX={set,save(){save()},start(opt){http=opt.http||http;cbComp=opt.comp||cbComp;cbPaper=opt.paper||cbPaper;env(true);cbComp(comp);cbPaper(paperT);o.x.x=POS[comp][0];o.y.x=POS[comp][1]+top_/W-29/384;o.r.x=POS[comp][2];o.fade.x=1;paint(cy,paper);init().catch(e=>{console.warn('NOX GL',e);glS(0);root.classList.add('nogl')});weather()},
+ theme(t){set.theme=t;save();env(true)},quality(v){set.q=v;qDrop=0;save();if(gl&&ready){points();resize()}else{glS(0);init().catch(()=>{glS(0)})}},city(c){set.city=c;save();env(true);weather(true)},wx(v){set.wx=v;save();weather(true);wake()},cities,
  scroll(y){scroll=y;hold=Date.now();wake()},home(h){tabHome=h;wake()},inset(t){top_=t;resize()},pause(p){paused=p;if(!p)wake()},touch(x,y,on){o.tx=x;o.ty=y;o.ts.t=on?1:0;hold=Date.now();wake()},drag(vx,vy){o.dx.t=0;o.dy.t=0;o.dx.x=clamp(o.dx.x+vx,-1,1);o.dy.x=clamp(o.dy.x+vy,-1,1);o.wave=Math.min(1,o.wave+Math.hypot(vx,vy)*.5);wake()},nudge(a){o.wave=Math.min(.6,o.wave+a);wake()},
  event,orb:orbAt,density(d){density=d},hold(){hold=Date.now()},resize,get comp(){return comp},get paper(){return paperT},get cy(){return cy},get docked(){return o.dock.x>.5},get wx_(){return wxInfo?Object.assign({l:WXL[wxFrom(wxInfo.code,wxInfo.cc).k]},wxInfo):null},sun(){return sunTimes(Date.now(),set.city.lat,set.city.lon)},alt:()=>sunAlt(Date.now(),set.city.lat,set.city.lon),
  _dbg:{wx:w=>{Object.assign(wx,w);Object.assign(wxT,w);wake()},cycle:c=>{set.theme='x';cyT=cy=c;first=false;targetCycle=()=>c;paper=paperT=c>1.5?1:0;const k=compFor(c);if(k!==comp){comp=k;cbComp(k)}cbPaper(paperT);wake()},o,settle(){for(const k of['x','y','r','dock','fade']){place();o[k].x=o[k].t;o[k].v=0}o.form=1;wake()},stats:()=>({qDrop,N,dpr,ready})}};
