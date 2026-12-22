@@ -182,7 +182,7 @@ function moving(){return ev||o.form<1||Math.abs(cyT-cy)>.002||paper!==paperT||!o
 function frame(now){raf=0;if(document.hidden||paused){last=0;return}raf=requestAnimationFrame(frame);const mv=moving(),step=1000/(mv?120:tabHome&&scroll<W*.5?q().f:Math.min(q().f,20));if(RM.matches&&!mv&&!dirty){cancelAnimationFrame(raf);raf=0;return}
  if(now-lastDraw<step-3)return;const dt=last?Math.min((now-last)/1000,.05):.016;
  // qualité adaptative : si le téléphone peine pendant une animation, on allège
- if(mv&&last&&now-last>30&&now-last<200){if(++slow>40&&qDrop<2){qDrop++;slow=0;if(gl){points();resize()}}}else if(slow>0)slow-=.25;
+ if(last&&now-last>(mv?30:step+24)&&now-last<1500){slow+=now-last>90?5:1;if(slow>40&&qDrop<3){qDrop++;slow=0;if(gl){points();resize()}}}else if(slow>0)slow-=.25;
  last=now;lastDraw=now;dirty=false;draw(dt,now)}
 let dirty=true;function wake(){dirty=true;if(!raf&&!document.hidden&&!paused){last=0;raf=requestAnimationFrame(frame)}}
 function draw(dt,now){tNow+=dt*(RM.matches?0:1);place();

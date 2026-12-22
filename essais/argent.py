@@ -82,10 +82,14 @@ def tuiles():
     def tour(n):
         js("NOX.theme('horizon')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(4); shot(n+'_h1'); time.sleep(8); shot(n+'_h2')
         js("NOX.theme('minuit')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(3); at('.tab[data-t=postes]',4); at('.tab[data-t=home]',4); shot(n+'_r1'); time.sleep(6); shot(n+'_r2')
-    tour('A')
+    pass
 @bloc
 def ajout():
-    at('#plus'); shot('n1'); time.sleep(3); at('#form [data-v=g]',3); at('#form .fkeys button:nth-child(5)',2); at('#form .fkeys button:nth-child(11)',3); shot('n2')
+    say('allègement',js('JSON.stringify(NOX._dbg.stats())'))
+    for k in range(4):
+        at('#plus',4)
+        if js("document.querySelector('#form').classList.contains('on')"): break
+    shot('n1'); at('#form [data-v=g]',3); at('#form .fkeys button:nth-child(5)',2); at('#form .fkeys button:nth-child(11)',3); shot('n2')
     film('save',7,lambda:at('#form .fok',.1),'fps=6,scale=200:-1,tile=9x4'); say('après +50 :',solde()); shot('n3'); alive('ajout')
 @bloc
 def camera():
