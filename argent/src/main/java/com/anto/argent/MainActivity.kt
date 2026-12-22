@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
 
+        // essais automatiques seulement : jamais actif sur un vrai téléphone
+        if (Build.HARDWARE == "ranchu") WebView.setWebContentsDebuggingEnabled(true)
         web = WebView(this)
         web.setBackgroundColor(0xFF02060C.toInt())
         web.overScrollMode = WebView.OVER_SCROLL_NEVER

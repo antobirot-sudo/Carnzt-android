@@ -52,50 +52,64 @@ def prepare():
 def ancienne():
     say('ancienne',sh('install -r ancien.apk',180)); sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(8); shot('a0')
     tap(*PLUS,1.5); go('1'); go('2'); shot('a1'); go('Enregistrer',5); shot('a2'); say('ancien:',txt()[:400]); sh('shell input keyevent 3'); time.sleep(1); sh(f'shell am force-stop {P}')
+
+import websocket, urllib.request
+ws=None
+def js(e):
+    """évalue dans la page"""
+    global ws
+    for k in range(3):
+        try:
+            if ws is None:
+                pid=sh(f'shell pidof {P}').split()[0]; sh(f'forward tcp:9333 localabstract:webview_devtools_remote_{pid}')
+                t=json.load(urllib.request.urlopen('http://127.0.0.1:9333/json'))[0]; ws=websocket.create_connection(t['webSocketDebuggerUrl'],timeout=40,suppress_origin=True)
+            ws.send(json.dumps(dict(id=1,method='Runtime.evaluate',params=dict(expression=e,returnByValue=True,awaitPromise=True))))
+            while True:
+                r=json.loads(ws.recv())
+                if r.get('id')==1: return r['result'].get('result',{}).get('value',r['result'].get('exceptionDetails'))
+        except Exception as x: ws=None; time.sleep(1); err=x
+    say('js:',repr(err)[:150])
+def at(sel,w=1.2):
+    """vrai appui du doigt au centre de l'élément"""
+    p=js("(()=>{const e=document.querySelector(%s);if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"%json.dumps(sel))
+    if not p: say('ABSENT',sel); return
+    tap(p[0]*D,p[1]*D,w)
+key=lambda k:at(f'#form [data-n="{k}"]',.3)
+solde=lambda:js("document.querySelector('.solde')&&document.querySelector('.solde').getAttribute('aria-label')")
 @bloc
 def nouvelle():
     say('nouvelle',sh('install -r argent/build/outputs/apk/debug/argent-debug.apk',180)); sh(f'shell pm grant {P} android.permission.POST_NOTIFICATIONS')
-    film('ouverture',4,lambda:sh(f'shell am start -W -n {P}/.MainActivity'),'fps=10,scale=200:-1,tile=8x3'); time.sleep(4); shot('n0'); alive('ouverture'); say('nouveau:',txt()[:900])
+    sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); shot('n0'); alive('ouverture'); say('solde après mise à jour :',solde(),js("JSON.stringify([...document.fonts].map(f=>f.family+f.status))"),js("JSON.stringify(NOX._dbg.stats())"))
+    js("NOX.quality('eco')")
 @bloc
 def ajout():
-    def a():
-        tap(*PLUS,.9)
-    film('form',4,a,'fps=15,scale=200:-1,tile=10x3'); shot('n1')
-    go('Gain'); go('5'); go('0'); shot('n2')
-    film('save',6,lambda:go('Enregistrer',.2),'fps=6,scale=200:-1,tile=9x3'); shot('n3'); alive('ajout'); say(txt()[:300])
-@bloc
-def onglets():
-    for i,k in enumerate(('mois','activite','categories')): tap(340+i*187,2163,1.6); shot('t_'+k)
-    tap(152,2163,1.4); alive('onglets')
+    at('#plus'); shot('n1'); at('#form [data-v=g]'); at('#form .fkeys button:nth-child(5)',.3); at('#form .fkeys button:nth-child(11)',.3); shot('n2')
+    film('save',7,lambda:at('#form .fok',.1),'fps=6,scale=200:-1,tile=9x4'); say('après +50 :',solde()); shot('n3'); alive('ajout')
 @bloc
 def camera():
-    tap(540,60,1.6); shot('cam'); sh('shell input keyevent 4'); time.sleep(1); alive('ile')
-@bloc
-def defile():
-    film('scroll',5,lambda:(swipe(540,1700,540,700,350,.5),swipe(540,1700,540,900,300,.6),swipe(540,800,540,2000,300,.5),swipe(540,800,540,2000,300,.3)),'fps=6,scale=200:-1,tile=9x3'); alive('defilement')
+    tap(540,38,2.2); shot('cam'); sh('shell input keyevent 4'); time.sleep(1.5); alive('ile')
 @bloc
 def themes():
-    tap(170,155,1.6); shot('reglages'); go('Horizon',2.5); shot('reg_h'); sh('shell input keyevent 4'); time.sleep(1.2); shot('horizon')
-    tap(170,155,1.6); go('Aurore',2.5); sh('shell input keyevent 4'); time.sleep(1.5); shot('aurore'); alive('themes')
+    for t in ('horizon','aurore'): js(f"NOX.theme('{t}')"); time.sleep(4); shot('th_'+t)
+    js("NOX.theme('minuit')"); at('.tab[data-t=mois]',2); shot('t_mois'); at('.tab[data-t=home]',1.5)
+    at('#brand',2); shot('reglages'); sh('shell input keyevent 4'); time.sleep(1); alive('themes')
+@bloc
+def rappel():
+    js("Native.remind(JSON.stringify([{at:Date.now()+4000,t:'Claude demain',s:'−21,78 € le 13 janv.'}]))"); time.sleep(20)
+    say(sh('shell dumpsys alarm | grep -c nox.remind'),sh('shell dumpsys notification --noredact | grep -m3 -E "android.title|android.text"'))
 @bloc
 def widgets():
-    tap(170,155,1.4)
-    for k in range(3): swipe(540,1900,540,500,300,.6)
-    shot('reg_bas'); b=[n for n in nodes(dump()) if n[0] in('Solde','Objectif','Ajout','Ajout rapide')]; say(b)
-    for t,_,c in b[-3:]:
-        tap(*c,2.5); shot('pin_'+t[:4]); go('Add to home screen',2) or go('Add automatically',2) or go('Ajouter',2)
-        if P not in sh('shell dumpsys activity activities | grep -m1 ResumedActivity'): sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5)
-    sh('shell input keyevent 3'); time.sleep(3); shot('accueil'); say('accueil:',txt()[:700])
+    for w in 'soa':
+        js(f"Native.pin('{w}')"); time.sleep(3); shot('pin_'+w); go('Add to home screen',2) or go('Add automatically',2)
+        sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5)
+    sh('shell input keyevent 3'); time.sleep(3); shot('accueil'); say('accueil:',txt()[:500])
     p=find('Masquer ou montrer')
-    if p: tap(*p,2); shot('accueil2')
+    if p: tap(*p,3); shot('accueil2'); sh(f'shell am start -n {P}/.MainActivity'); time.sleep(2); say('masqué dans l’appli :',solde()); at('#eye'); sh('shell input keyevent 3'); time.sleep(2)
     p=find('Nouvel investissement')
-    if p: tap(*p,3.5); shot('w_inv'); say(txt()[:300])
-    sh('shell input keyevent 3'); time.sleep(1)
-    p=find('Nouvelle dépense')
-    if p: sh(f'shell am force-stop {P}'); tap(*p,6); shot('w_dep'); say('depuis zéro:',txt()[:300])
+    if p: tap(*p,4); shot('w_inv'); say('formulaire :',js("document.querySelector('#form').className+' '+(document.querySelector('#form [data-v=i]')||{}).className"))
+    sh('shell input keyevent 3'); time.sleep(1.5); p=find('Nouvelle dépense')
+    if p: sh(f'shell am kill {P}'); sh(f'shell am force-stop {P}') if False else None; tap(*p,8); shot('w_dep'); global ws; ws=None; say('dépense :',js("document.querySelector('#form').className"))
     alive('widgets')
 @bloc
-def perf():
-    sh('shell input keyevent 4'); time.sleep(1); sh(f'shell dumpsys gfxinfo {P} reset'); swipe(540,1700,540,700,350,.4); swipe(540,800,540,1900,350,.4); time.sleep(3)
-    say('\n'.join(sh(f'shell dumpsys gfxinfo {P}').split('\n')[:28])); say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL|Graphics"'))
-    say('--- console'); say(sh('logcat -d -s chromium:I | grep -i -E "console|error" | tail -15')); alive('fin')
+def fin():
+    say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
