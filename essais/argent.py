@@ -77,36 +77,16 @@ def nouvelle():
     sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); shot('n0'); alive('ouverture'); say('solde après mise à jour :',solde(),js("JSON.stringify([...document.fonts].map(f=>f.family+f.status))"),js("JSON.stringify(NOX._dbg.stats())"))
     js("NOX.quality('eco')")
 @bloc
-def ajout():
-    at('#plus'); shot('n1'); at('#form [data-v=g]'); at('#form .fkeys button:nth-child(5)',.3); at('#form .fkeys button:nth-child(11)',.3); shot('n2')
-    film('save',7,lambda:at('#form .fok',.1),'fps=6,scale=200:-1,tile=9x4'); say('après +50 :',solde()); shot('n3'); alive('ajout')
-@bloc
-def camera():
-    tap(540,38,2.2); shot('cam'); sh('shell input keyevent 4'); time.sleep(1.5); alive('ile')
-@bloc
-def themes():
-    geo="(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return s+':-';const r=e.getBoundingClientRect();return s+':'+[r.left,r.top,r.width,r.height].map(Math.round)};return [q('#bal'),q('.panel'),q('.goals'),'st='+document.querySelector('#view').scrollTop,document.querySelectorAll('.panel').length+' panneaux'].join(' ')})()"
-    for t in ('horizon','aurore','minuit'):
-        js(f"NOX.theme('{t}')"); time.sleep(3); shot('th_'+t+'_1'); js("NOX._dbg.settle&&NOX._dbg.settle()"); time.sleep(2); js("NOX.pause(true)"); time.sleep(4); shot('th_'+t+'_2'); say(t,js(geo)); js("NOX.pause(false)")
-    alive('themes')
-@bloc
-def onglets():
-    js("NOX.pause(true)")
-    for t in ('mois','mouv','postes'): at(f'.tab[data-t={t}]',4); shot('t_'+t)
-    at('.tab[data-t=home]',4); shot('t_home'); at('#brand',4); shot('reglages'); sh('shell input keyevent 4'); time.sleep(2); js("NOX.pause(false)")
-@bloc
-def widgets():
-    for w in 'soa':
-        js(f"Native.pin('{w}')"); time.sleep(3); shot('pin_'+w); go('Add to home screen',2) or go('Add automatically',2)
-        sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5)
-    sh('shell input keyevent 3'); time.sleep(3); shot('accueil'); say('accueil:',txt()[:500])
-    p=find('Masquer ou montrer')
-    if p: tap(*p,3); shot('accueil2'); sh(f'shell am start -n {P}/.MainActivity'); time.sleep(2); say('masqué dans l’appli :',solde()); at('#eye'); sh('shell input keyevent 3'); time.sleep(2)
-    p=find('Nouvel investissement')
-    if p: tap(*p,4); shot('w_inv'); say('formulaire :',js("document.querySelector('#form').className+' '+(document.querySelector('#form [data-v=i]')||{}).className"))
-    sh('shell input keyevent 3'); time.sleep(1.5); p=find('Nouvelle dépense')
-    if p: sh(f'shell am kill {P}'); sh(f'shell am force-stop {P}') if False else None; tap(*p,8); shot('w_dep'); global ws; ws=None; say('dépense :',js("document.querySelector('#form').className"))
-    alive('widgets')
+def tuiles():
+    def tour(n):
+        for t in ('horizon','minuit'):
+            js(f"NOX.theme('{t}')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(4); shot(f'{n}_{t}')
+        at('.tab[data-t=postes]',4); shot(n+'_cat'); at('.tab[data-t=home]',4); shot(n+'_home')
+    tour('A_gl'); 
+    js("(()=>{const s=document.createElement('style');s.textContent='#view{-webkit-mask-image:none!important;mask-image:none!important}';document.head.append(s)})()"); tour('B_sansmasque')
+    js("NOX.pause(true)"); js("document.querySelector('#sky').style.display='none'"); tour('C_sansciel')
+    global ws
+    js("document.dispatchEvent(new Event('x'));localStorage['nox-gl']=2;document.addEventListener('visibilitychange',e=>{localStorage['nox-gl']=2})"); sh(f'shell am force-stop {P}'); ws=None; time.sleep(1); sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); say(js("document.documentElement.className")); tour('D_nogl')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
