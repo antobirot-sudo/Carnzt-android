@@ -37,7 +37,11 @@ def alive(k):
     ok=bool(sh(f'shell pidof {P}').strip()); say(('ok  ' if ok and not crash() else 'KO  ')+k); return ok
 
 import traceback
+import signal
+def _t(*a): raise TimeoutError('bloc trop long')
+signal.signal(signal.SIGALRM,_t)
 def bloc(f):
+    signal.alarm(170)
     try: f()
     except Exception as e: say('BLOC RATÉ',f.__name__,repr(e)[:200]); traceback.print_exc()
 W,H=1080,2340
@@ -78,7 +82,7 @@ def nouvelle():
     js("NOX.quality('eco')")
 @bloc
 def ile():
-    js("NOX.pause(true)"); say(sh('shell dumpsys window displays | grep -m2 -i -E "cutout"')[:400]); shot('i_repos')
+    js("NOX.pause(true)"); say(sh("shell 'dumpsys window displays | grep -i cutout | head -3'")[:600]); shot('i_repos')
     def cap(): js("Native.pill(JSON.stringify({type:'d',cat:4,text:'−12,50 €',old:468.45,new:455.95,priv:false}))")
     film('capsule',7,cap,'fps=12,crop=720:160:0:0,scale=360:-1,tile=5x14')
     cap(); time.sleep(2.2); sh('shell screencap -p /sdcard/c.png'); sh(f'pull /sdcard/c.png {O}/capsule.png'); time.sleep(5)
