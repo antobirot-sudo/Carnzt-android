@@ -3,10 +3,10 @@ package com.anto.argent
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.widget.RemoteViews
 import kotlinx.coroutines.CoroutineScope
@@ -14,51 +14,69 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Widgets dessinés en image (verre liquide) avec de simples RemoteViews :
- * les clics passent par des PendingIntent modifiables, ce qui permet à Android de nous donner
- * la position exacte du widget quand on le touche (pour y caler le vrai fond d'écran).
- */
-abstract class GlassWidget(private val plus: Boolean) : AppWidgetProvider() {
-    abstract fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?): Bitmap
+/** Trois widgets 2×2 dessinés en image, avec de simples RemoteViews pour les zones à toucher. */
+abstract class NoxWidget : AppWidgetProvider() {
+    abstract fun views(c: Context, d: WData, id: Int, w: Float, h: Float, k: Float): RemoteViews
 
-    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+    private fun work(block: suspend () -> Unit) {
         val p = goAsync()
-        CoroutineScope(Dispatchers.Default).launch { try { ids.forEach { render(c, m, it) } } finally { p.finish() } }
+        CoroutineScope(Dispatchers.Default).launch { try { block() } finally { p.finish() } }
     }
-
-    override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) {
-        val p = goAsync()
-        CoroutineScope(Dispatchers.Default).launch { try { render(c, m, id) } finally { p.finish() } }
-    }
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = work { ids.forEach { render(c, m, it) } }
+    override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) = work { render(c, m, id) }
 
     fun render(c: Context, m: AppWidgetManager, id: Int) {
         runCatching {
             val o = m.getAppWidgetOptions(id)
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat().takeIf { it > 40f } ?: 170f
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat().takeIf { it > 40f } ?: 170f
-            val k = minOf(c.resources.displayMetrics.density, 2.6f)
-            val wall: Bitmap? = null
-            val bmp = draw(c, WData.load(c), w, h, k, wall)
-            val rv = RemoteViews(c.packageName, if (plus) R.layout.w_plus else R.layout.w_plain)
-            rv.setImageViewBitmap(R.id.img, bmp)
-            rv.setOnClickPendingIntent(R.id.root, pi(c, id, false))
-            if (plus) rv.setOnClickPendingIntent(R.id.plus, pi(c, id, true))
-            m.updateAppWidget(id, rv)
+            m.updateAppWidget(id, views(c, WData.load(c), id, w, h, minOf(c.resources.displayMetrics.density, 2.6f)))
         }
     }
 
-    private fun pi(c: Context, id: Int, add: Boolean): PendingIntent {
-        val i = Intent(c, MainActivity::class.java).putExtra("wid", id).putExtra("add", add)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        // modifiable : le lanceur y ajoute la position du widget à l'écran
-        return PendingIntent.getActivity(c, id * 2 + if (add) 1 else 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+    protected fun open(c: Context, code: Int, key: String, v: String): PendingIntent = PendingIntent.getActivity(
+        c, code, Intent(c, MainActivity::class.java).setAction("nox.$key.$v").putExtra(key, v).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+}
+
+class SoldeWidgetReceiver : NoxWidget() {
+    override fun views(c: Context, d: WData, id: Int, w: Float, h: Float, k: Float) = RemoteViews(c.packageName, R.layout.w_plus).apply {
+        setImageViewBitmap(R.id.img, Art.solde(c, d, w, h, k))
+        setContentDescription(R.id.img, if (d.priv) "Solde masqué" else "Solde " + d.solde)
+        setOnClickPendingIntent(R.id.root, open(c, 1, "go", "home"))
+        setOnClickPendingIntent(R.id.plus, PendingIntent.getBroadcast(c, 2, Intent(c, WidgetActions::class.java).setAction("nox.priv"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
     }
 }
 
-class SoldeWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.small(c, d, w, h, k, wall) }
-class ArgentWidgetReceiver : GlassWidget(false) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.medium(c, d, w, h, k, wall) }
-class DashboardWidgetReceiver : GlassWidget(true) { override fun draw(c: Context, d: WData, w: Float, h: Float, k: Float, wall: Bitmap?) = Art.large(c, d, w, h, k, wall) }
+class ArgentWidgetReceiver : NoxWidget() {
+    override fun views(c: Context, d: WData, id: Int, w: Float, h: Float, k: Float) = RemoteViews(c.packageName, R.layout.w_plain).apply {
+        setImageViewBitmap(R.id.img, Art.objectif(c, d, w, h, k))
+        setContentDescription(R.id.img, d.goal.n + " " + Math.round(d.goal.p * 100) + " %")
+        setOnClickPendingIntent(R.id.root, open(c, 3, "go", "rings"))
+    }
+}
+
+class DashboardWidgetReceiver : NoxWidget() {
+    override fun views(c: Context, d: WData, id: Int, w: Float, h: Float, k: Float) = RemoteViews(c.packageName, R.layout.w_add).apply {
+        setImageViewBitmap(R.id.img, Art.ajouter(c, w, h, k))
+        setOnClickPendingIntent(R.id.a_d, open(c, 4, "add", "d"))
+        setOnClickPendingIntent(R.id.a_g, open(c, 5, "add", "g"))
+        setOnClickPendingIntent(R.id.a_i, open(c, 6, "add", "i"))
+    }
+}
+
+/** L'œil du widget Solde : bascule l'affichage des montants, l'appli reprend le même état à l'ouverture. */
+class WidgetActions : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action != "nox.priv") return
+        val s = c.getSharedPreferences("widget", Context.MODE_PRIVATE)
+        val v = !WData.load(c).priv
+        s.edit().putBoolean("priv", v).putBoolean("privChanged", true).apply()
+        val p = goAsync()
+        CoroutineScope(Dispatchers.Default).launch { try { updateAllWidgets(c) } finally { p.finish() } }
+    }
+}
 
 suspend fun updateAllWidgets(c: Context) = withContext(Dispatchers.Default) {
     val m = AppWidgetManager.getInstance(c)

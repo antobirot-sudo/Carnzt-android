@@ -63,19 +63,24 @@ object Isl {
     var openReq by mutableIntStateOf(0)
     var closeReq by mutableIntStateOf(0)
     var isOpen by mutableStateOf(false)
+    var pillReq by mutableIntStateOf(0)
+    var pill: Pill? = null
 }
+
+/** Mouvement déjà enregistré par la page, à confirmer dans la capsule. */
+data class Pill(val type: Char, val cat: Int, val text: String, val old: Float, val new: Float, val priv: Boolean)
 
 data class NCat(val icon: String, val label: String, val color: Color)
 private val CATS = mapOf(
-    'd' to listOf(NCat("checkroom", "Vêtements", Color(0xFFDB6A9E)), NCat("devices", "High-tech", Color(0xFF4F86C6)), NCat("bed", "Chambre", Color(0xFF2E9C8A)), NCat("sports_soccer", "Loisirs & sport", Color(0xFF9B6BDF)), NCat("restaurant", "Nourriture & sorties", Color(0xFFE2645A)), NCat("school", "Scolaire & divers", Color(0xFF5B6B82)), NCat("autorenew", "Abonnements", Color(0xFF8A8A86))),
-    'g' to listOf(NCat("language", "Webario", Color(0xFF4C8DFF)), NCat("nfc", "Cartes NFC", Color(0xFF2E9C8A)), NCat("sell", "Vinted", Color(0xFFDB6A9E)), NCat("redeem", "Étrennes", Color(0xFFE2645A)), NCat("child_care", "Baby-sitting", Color(0xFF9B6BDF)), NCat("more_horiz", "Autre", Color(0xFF8A8A86))),
-    'i' to listOf(NCat("auto_awesome", "Outils IA", Color(0xFF9B6BDF)), NCat("web", "Sites", Color(0xFF4F86C6)), NCat("campaign", "Publicité", Color(0xFFE2645A)), NCat("inventory_2", "Produit", Color(0xFF2E9C8A)), NCat("recycling", "Achat-revente", Color(0xFFDB6A9E)), NCat("more_horiz", "Autre", Color(0xFF8A8A86))),
+    'd' to listOf(NCat("checkroom", "Vêtements", Color(0xFF9CC9EE)), NCat("devices", "High-tech", Color(0xFF6FA6D8)), NCat("bed", "Chambre", Color(0xFF4F86BE)), NCat("sports_soccer", "Loisirs & sport", Color(0xFF84A0BC)), NCat("restaurant", "Nourriture & sorties", Color(0xFF5C93CC)), NCat("school", "Scolaire & divers", Color(0xFF6C8CAF)), NCat("autorenew", "Abonnements", Color(0xFFA9BFD4))),
+    'g' to listOf(NCat("language", "Webario", Color(0xFF8FC7F2)), NCat("nfc", "Cartes NFC", Color(0xFF6AA3D6)), NCat("sell", "Vinted", Color(0xFFA9C3DB)), NCat("redeem", "Étrennes", Color(0xFF7D9CBD)), NCat("child_care", "Baby-sitting", Color(0xFF5A8FC6)), NCat("more_horiz", "Autre", Color(0xFF8FA7BF))),
+    'i' to listOf(NCat("auto_awesome", "Outils IA", Color(0xFF8FC7F2)), NCat("web", "Sites", Color(0xFF6AA3D6)), NCat("campaign", "Publicité", Color(0xFF5A8FC6)), NCat("inventory_2", "Produit", Color(0xFFA9C3DB)), NCat("recycling", "Achat-revente", Color(0xFF7D9CBD)), NCat("more_horiz", "Autre", Color(0xFF8FA7BF))),
 )
 private val TYPES = listOf('d' to "Dépense", 'g' to "Gain", 'i' to "Invest.")
 private val DAYS = listOf("Aujourd’hui", "Hier", "Avant-hier")
-private val BLUE = Color(0xFF0A84FF)
-private val KEY = Color(0xFF1C1C1E)
-private val GRAY = Color(0xFF8E8E93)
+private val BLUE = Color(0xFF91CCF5)
+private val KEY = Color(0xFF111E2C)
+private val GRAY = Color(0xFF9DB1C4)
 
 private val typefaces = HashMap<String, Typeface>()
 private fun inter(c: Context, w: Int): FontFamily = FontFamily(typefaces.getOrPut("i$w") {
@@ -171,6 +176,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
 
     fun open() {
         if (ph == Ph.Open || ph == Ph.Saving) return
+        pillJob?.cancel()
         type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
         ph = Ph.Open; Isl.isOpen = true; tick(c)
         showPanel = true; showScrim = true;
@@ -226,6 +232,25 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
         }
     }
 
+    // la page a enregistré un mouvement : la caméra s'étire en capsule, montre l'ancien puis le nouveau solde, et se referme
+    var pillJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun confirm(p: Pill) {
+        if (ph == Ph.Open || ph == Ph.Saving) return
+        pillJob?.cancel()
+        pillCat = CATS[p.type]?.getOrNull(p.cat) ?: CATS.getValue('d')[4]
+        flyGain = p.type == 'g'; flyText = p.text; soldeTxt = if (p.priv) "••••" else euro0(p.old)
+        ph = Ph.Done; showPill = true
+        shapeTo(pillW, pillH, pillH / 2, springPill)
+        pillJob = scope.launch {
+            launch { ringA.animateTo(0f, tween(140, easing = soft)); if (ph == Ph.Done) showRing = false }
+            launch { delay(130); pillA.animateTo(1f, tween(240, easing = soft)) }
+            if (!p.priv) { count.snapTo(p.old); delay(620); count.animateTo(p.new, tween(700, easing = soft)) { soldeTxt = euro0(value) } } else delay(1300)
+            delay(1700)
+            if (ph == Ph.Done) toIdle()
+        }
+    }
+
+    LaunchedEffect(Isl.pillReq) { if (Isl.pillReq > 0) Isl.pill?.let { confirm(it) } }
     LaunchedEffect(ph == Ph.Idle) { onBusy(ph != Ph.Idle) }
     // préchauffe : le panneau est composé une fois, invisible, pour que la première ouverture ne saccade pas
     LaunchedEffect(Unit) { delay(500); if (ph == Ph.Idle) { panelA.snapTo(0f); showPanel = true; delay(120); if (ph == Ph.Idle) showPanel = false } }
@@ -287,8 +312,8 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
                     }) {
                     Canvas(Modifier.fillMaxSize().padding(1.dp)) {
                         val stroke = 2.6.dp.toPx(); val rad = size.minDimension / 2 - stroke / 2
-                        drawCircle(Color(0xFF2A2A2C), rad, style = Stroke(stroke))
-                        drawArc(Color(0xFF4C8DFF), -90f, 360f * ringP, false,
+                        drawCircle(Color(0xFF1B2A3A), rad, style = Stroke(stroke))
+                        drawArc(Color(0xFF91CCF5), -90f, 360f * ringP, false,
                             topLeft = Offset(size.width / 2 - rad, size.height / 2 - rad), size = androidx.compose.ui.geometry.Size(rad * 2, rad * 2), style = Stroke(stroke, cap = StrokeCap.Round))
                     }
                 }
@@ -307,20 +332,20 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(pillCat.color), contentAlignment = Alignment.Center) {
-                    Text(pillCat.icon, fontFamily = sym, fontSize = 16.sp, color = Color.White)
+                    Text(pillCat.icon, fontFamily = sym, fontSize = 16.sp, color = Color(0xFF06101C))
                 }
                 Spacer(Modifier.width(9.dp))
-                Text(flyText, fontFamily = f700, fontSize = 15.sp, color = if (flyGain) Color(0xFF30D158) else Color.White, maxLines = 1)
+                Text(flyText, fontFamily = f700, fontSize = 15.sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1)
                 Spacer(Modifier.weight(1f))
                 Text("Solde ", fontFamily = f400, fontSize = 12.sp, color = GRAY)
-                Text(soldeTxt, fontFamily = f600, fontSize = 13.sp, color = Color(0xFF4C8DFF), maxLines = 1)
+                Text(soldeTxt, fontFamily = f600, fontSize = 13.sp, color = Color(0xFF91CCF5), maxLines = 1)
             }
         }
         // le montant qui vole du clavier vers la pilule
         if (showFly) {
             val startY = top + rs + 113f; val endY = top + pillH / 2
             val startX = camX; val endX = camX - pillW / 2 + 44f + flyText.length * 4.3f
-            Text(flyText, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-1.5).sp, color = if (flyGain) Color(0xFF30D158) else Color.White, maxLines = 1, softWrap = false,
+            Text(flyText, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-1.5).sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1, softWrap = false,
                 modifier = Modifier.wrapContentSize(unbounded = true)
                     .layout { m, cons -> val p = m.measure(cons.copy(minWidth = 0, minHeight = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)); layout(0, 0) {
                         val t = fly.value
@@ -331,7 +356,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
         if (showHalo) Box(
             Modifier.offset { IntOffset(((camX - rs / 2).dp.toPx()).roundToInt(), top.dp.roundToPx()) }.size(rs.dp)
                 .graphicsLayer { val s = 1f + halo.value * .9f; scaleX = s; scaleY = s; alpha = (1f - halo.value) * .5f }
-                .background(Color(0xFF4C8DFF), CircleShape)
+                .background(Color(0xFF91CCF5), CircleShape)
         )
     }
 }
@@ -348,7 +373,7 @@ private fun Panel(
             Text("Nouveau mouvement", fontFamily = f400, fontSize = 13.sp, color = GRAY, modifier = Modifier.weight(1f))
             listOf(false to "Perso", true to "Pro").forEach { (v, l) ->
                 val on = pro == v
-                Box(Modifier.padding(start = 4.dp).clip(CircleShape).background(if (on) Color.White else Color.Transparent).border(1.dp, if (on) Color.White else Color(0xFF2C2C2E), CircleShape)
+                Box(Modifier.padding(start = 4.dp).clip(CircleShape).background(if (on) Color.White else Color.Transparent).border(1.dp, if (on) Color.White else Color(0xFF24384C), CircleShape)
                     .clickable(remember { MutableInteractionSource() }, null) { onPro(v) }.padding(horizontal = 11.dp, vertical = 3.dp)) {
                     Text(l, fontFamily = f600, fontSize = 12.sp, color = if (on) Color.Black else GRAY)
                 }
@@ -359,7 +384,7 @@ private fun Panel(
         val thumb by animateFloatAsState(idx.toFloat(), spring(.8f, 500f), label = "seg")
         BoxWithConstraints(Modifier.padding(top = 10.dp).fillMaxWidth().height(34.dp).clip(RoundedCornerShape(10.dp)).background(KEY).padding(2.dp)) {
             val cw = maxWidth / 3
-            Box(Modifier.offset(x = cw * thumb).width(cw).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Color(0xFF3A3A3C)))
+            Box(Modifier.offset(x = cw * thumb).width(cw).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Color(0xFF2A4059)))
             Row(Modifier.fillMaxSize()) {
                 TYPES.forEach { (t, l) ->
                     Box(Modifier.weight(1f).fillMaxHeight().clickable(remember { MutableInteractionSource() }, null) { onType(t) }, contentAlignment = Alignment.Center) {
@@ -374,8 +399,8 @@ private fun Panel(
         val sx = if (shake > 0f) kotlin.math.sin(shake * Math.PI * 6).toFloat() * (1f - shake) * 10f else 0f
         Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(58.dp).graphicsLayer { translationX = sx.dp.toPx(); scaleX = popA.value; scaleY = popA.value },
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-2).sp, color = if (amt.isEmpty()) Color(0xFF3A3A3C) else Color.White, maxLines = 1)
-            Text(" €", fontFamily = f600, fontSize = 22.sp, color = Color(0xFF636366))
+            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-2).sp, color = if (amt.isEmpty()) Color(0xFF2A4059) else Color.White, maxLines = 1)
+            Text(" €", fontFamily = f600, fontSize = 22.sp, color = Color(0xFF8095A9))
         }
         Text(cats[cat].label, fontFamily = f600, fontSize = 12.sp, color = cats[cat].color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().height(16.dp))
         Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -385,7 +410,7 @@ private fun Panel(
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(40.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(RoundedCornerShape(13.dp)).background(if (on) cc.color else KEY)
                         .clickable(remember { MutableInteractionSource() }, null) { onCat(i) }, contentAlignment = Alignment.Center) {
-                        Text(cc.icon, fontFamily = sym, fontSize = 20.sp, color = if (on) Color.White else cc.color)
+                        Text(cc.icon, fontFamily = sym, fontSize = 20.sp, color = if (on) Color(0xFF06101C) else cc.color)
                     }
                 }
             }
@@ -400,7 +425,7 @@ private fun Panel(
             Spacer(Modifier.width(6.dp))
             val fm = LocalFocusManager.current
             Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(KEY).padding(horizontal = 11.dp), contentAlignment = Alignment.CenterStart) {
-                if (note.isEmpty()) Text("Note (facultatif)", fontFamily = f400, fontSize = 14.sp, color = Color(0xFF636366))
+                if (note.isEmpty()) Text("Note (facultatif)", fontFamily = f400, fontSize = 14.sp, color = Color(0xFF8095A9))
                 BasicTextField(note, { if (it.length <= 60) onNote(it) }, singleLine = true,
                     textStyle = TextStyle(fontFamily = f400, fontSize = 14.sp, color = Color.White), cursorBrush = SolidColor(BLUE),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { fm.clearFocus() }),
@@ -415,7 +440,7 @@ private fun Panel(
                         val pressed by src.collectIsPressedAsState()
                         val s by animateFloatAsState(if (pressed) .92f else 1f, spring(.6f, 900f), label = "k")
                         Box(Modifier.weight(1f).height(42.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(RoundedCornerShape(12.dp))
-                            .background(if (pressed) Color(0xFF3A3A3C) else KEY).clickable(src, null) { onKey(k) }, contentAlignment = Alignment.Center) {
+                            .background(if (pressed) Color(0xFF2A4059) else KEY).clickable(src, null) { onKey(k) }, contentAlignment = Alignment.Center) {
                             if (k == "⌫") Text("backspace", fontFamily = sym, fontSize = 22.sp, color = Color.White)
                             else Text(k, fontFamily = f400, fontSize = 20.sp, color = Color.White)
                         }
@@ -429,8 +454,8 @@ private fun Panel(
         val s by animateFloatAsState(if (pressed) .97f else 1f, spring(.6f, 800f), label = "ok")
         val doneA by animateFloatAsState(if (saved) 1f else 0f, tween(260), label = "d")
         Box(Modifier.fillMaxWidth().height(48.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape).background(BLUE).clickable(src, null) { if (!saved) onSave() }, contentAlignment = Alignment.Center) {
-            Text("Enregistrer", fontFamily = f600, fontSize = 16.sp, color = Color.White, modifier = Modifier.graphicsLayer { alpha = 1f - doneA; scaleX = 1f - doneA * .1f; scaleY = 1f - doneA * .1f })
-            Text("check", fontFamily = sym, fontSize = 26.sp, color = Color.White, modifier = Modifier.graphicsLayer { alpha = doneA; scaleX = .6f + doneA * .4f; scaleY = .6f + doneA * .4f })
+            Text("Enregistrer", fontFamily = f600, fontSize = 16.sp, color = Color(0xFF06101C), modifier = Modifier.graphicsLayer { alpha = 1f - doneA; scaleX = 1f - doneA * .1f; scaleY = 1f - doneA * .1f })
+            Text("check", fontFamily = sym, fontSize = 26.sp, color = Color(0xFF06101C), modifier = Modifier.graphicsLayer { alpha = doneA; scaleX = .6f + doneA * .4f; scaleY = .6f + doneA * .4f })
         }
     }
 }

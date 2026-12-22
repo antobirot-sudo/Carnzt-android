@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/img" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="NOX, ajouter" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:weightSum="170">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="42" />
+        <FrameLayout android:id="@+id/a_d" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:contentDescription="Nouvelle dépense" />
+        <FrameLayout android:id="@+id/a_g" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:contentDescription="Nouveau gain" />
+        <FrameLayout android:id="@+id/a_i" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="48" android:contentDescription="Nouvel investissement" />
+    </LinearLayout>
+</FrameLayout>

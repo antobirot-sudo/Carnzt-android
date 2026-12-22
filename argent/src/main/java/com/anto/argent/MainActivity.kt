@@ -12,7 +12,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -40,7 +39,7 @@ import kotlin.concurrent.thread
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var insetJs = ""
-    private var pendingAdd = false
+    private var pending = ""
     private var loaded = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -56,12 +55,12 @@ class MainActivity : ComponentActivity() {
         }
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
 
         web = WebView(this)
-        web.setBackgroundColor(if (isDark()) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
+        web.setBackgroundColor(0xFF02060C.toInt())
         web.overScrollMode = WebView.OVER_SCROLL_NEVER
         web.isVerticalScrollBarEnabled = false
         web.settings.apply {
@@ -84,9 +83,10 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (insetJs.isNotEmpty()) view.evaluateJavascript(insetJs, null)
-                applyTheme()
                 loaded = true
-                if (pendingAdd) { pendingAdd = false; view.postDelayed({ Isl.openReq++ }, 350) }
+                syncPriv()
+                val js = pending; pending = ""
+                if (js.isNotEmpty()) view.postDelayed({ view.evaluateJavascript(js, null) }, 260)
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
         web.setOnLongClickListener { true }
         web.isLongClickable = false
         web.isHapticFeedbackEnabled = false
-        pendingAdd = intent?.getBooleanExtra("add", false) == true
+        if (savedInstanceState == null) pending = route(intent)
         val island = ComposeView(this).apply {
             setContent {
                 IslandLayer(LocalConfiguration.current.screenWidthDp.dp, onBusy = { busy ->
@@ -152,39 +152,34 @@ class MainActivity : ComponentActivity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
-    private fun isDark() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-
-    private fun applyTheme() {
-        val dark = isDark()
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !dark
-            isAppearanceLightNavigationBars = !dark
+    /** Ce que demande un widget ou une notification, traduit pour la page. */
+    private fun route(i: Intent?): String {
+        val add = i?.getStringExtra("add") ?: ""
+        return when {
+            add == "d" || add == "g" || add == "i" -> "window.openAdd&&openAdd('$add')"
+            i?.getStringExtra("go") == "home" -> "window.goHome&&goHome()"
+            i?.getStringExtra("go") == "rings" -> "window.goTo&&goTo('rings')"
+            i?.getStringExtra("go") == "subs" -> "window.goTo&&goTo('subs')"
+            else -> ""
         }
-        web.setBackgroundColor(if (dark) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
-        window.decorView.setBackgroundColor(if (dark) 0xFF000000.toInt() else 0xFFF2F2F7.toInt())
-        web.evaluateJavascript("window.setTheme&&setTheme($dark)", null)
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        applyTheme()
-    }
-
-    private fun anyWidget(): Boolean {
-        val m = android.appwidget.AppWidgetManager.getInstance(this)
-        return listOf(SoldeWidgetReceiver::class.java, ArgentWidgetReceiver::class.java, DashboardWidgetReceiver::class.java)
-            .any { runCatching { m.getAppWidgetIds(android.content.ComponentName(this, it)).isNotEmpty() }.getOrDefault(false) }
+    /** L'œil du widget a pu changer l'affichage des montants pendant que l'appli dormait. */
+    private fun syncPriv() {
+        val s = getSharedPreferences("widget", Context.MODE_PRIVATE)
+        if (!s.getBoolean("privChanged", false)) return
+        s.edit().putBoolean("privChanged", false).apply()
+        web.evaluateJavascript("window.widgetPriv&&widgetPriv(${s.getBoolean("priv", false)})", null)
     }
 
     override fun onResume() {
-        super.onResume(); web.onResume()
+        super.onResume(); web.onResume(); if (loaded) syncPriv()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra("add", false)) {
-            if (loaded) web.postDelayed({ Isl.openReq++ }, 200) else pendingAdd = true
-        }
+        val js = route(intent)
+        if (js.isNotEmpty()) { if (loaded) web.postDelayed({ web.evaluateJavascript(js, null) }, 120) else pending = js }
     }
 
     override fun onPause() { web.onPause(); super.onPause() }
@@ -237,8 +232,40 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun widget(json: String) {
-            getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putString("data", json).apply()
+            getSharedPreferences("widget", Context.MODE_PRIVATE).edit().putString("data", json)
+                .putBoolean("priv", runCatching { JSONObject(json).optBoolean("priv") }.getOrDefault(false)).putBoolean("privChanged", false).apply()
             CoroutineScope(Dispatchers.Default).launch { updateAllWidgets(this@MainActivity) }
+        }
+
+        /** Icônes de la barre d'état : sombres sur fond clair, claires sinon. */
+        @JavascriptInterface
+        fun bars(light: Boolean) {
+            runOnUiThread { WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light } }
+        }
+
+        /** Confirmation dans la capsule autour de la caméra. */
+        @JavascriptInterface
+        fun pill(json: String) {
+            val o = runCatching { JSONObject(json) }.getOrNull() ?: return
+            runOnUiThread {
+                Isl.pill = Pill(o.optString("type", "d").firstOrNull() ?: 'd', o.optInt("cat"), o.optString("text"), o.optDouble("old", 0.0).toFloat(), o.optDouble("new", 0.0).toFloat(), o.optBoolean("priv"))
+                Isl.pillReq++
+            }
+        }
+
+        @JavascriptInterface
+        fun remind(json: String) { runCatching { Remind.set(applicationContext, json) } }
+
+        @JavascriptInterface
+        fun askNotif() {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 5) }
+        }
+
+        /** Propose de poser un widget sur l'écran d'accueil. */
+        @JavascriptInterface
+        fun pin(which: String) {
+            val k = when (which) { "s" -> SoldeWidgetReceiver::class.java; "o" -> ArgentWidgetReceiver::class.java; else -> DashboardWidgetReceiver::class.java }
+            runOnUiThread { runCatching { android.appwidget.AppWidgetManager.getInstance(this@MainActivity).requestPinAppWidget(android.content.ComponentName(this@MainActivity, k), null, null) } }
         }
 
         @JavascriptInterface

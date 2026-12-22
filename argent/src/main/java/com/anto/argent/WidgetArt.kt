@@ -4,169 +4,121 @@ import android.content.Context
 import android.graphics.*
 import android.text.TextPaint
 import android.text.TextUtils
+import org.json.JSONArray
 import org.json.JSONObject
 
-/** Données envoyées par l'appli (voir pushWidget dans index.html). */
-class WData(o: JSONObject) {
-    val has = o.has("solde")
-    val solde = o.optString("solde", "—")
-    val delta = o.optString("delta", "")
-    val mois = o.optString("mois", "")
-    val res = o.optString("res", "")
-    val neg = o.optBoolean("neg", false)
-    val gain = o.optString("gain"); val dep = o.optString("dep"); val inv = o.optString("inv")
-    val ser: FloatArray = o.optJSONArray("ser")?.let { a -> FloatArray(a.length()) { a.optDouble(it).toFloat() } } ?: floatArrayOf(0f, 0f)
-    data class Ring(val k: String, val cur: String, val max: String, val p: Float, val c: Int)
-    val rings: List<Ring> = o.optJSONArray("rings")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Ring(it.optString("k"), it.optString("cur"), it.optString("max"), it.optDouble("p").toFloat(), Color.parseColor(it.optString("c", "#FFFFFF"))) } }
-        ?: listOf(Ring("Dépenses", "—", "—", 0f, 0xFFFF375F.toInt()), Ring("Invest.", "—", "—", 0f, 0xFF64D2FF.toInt()), Ring("Rembours.", "—", "—", 0f, 0xFF30D158.toInt()))
-    data class Mo(val m: String, val g: Float, val d: Float, val i: Float, val r: Float)
-    val mon: List<Mo> = o.optJSONArray("mon")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Mo(it.optString("m"), it.optDouble("g").toFloat(), it.optDouble("d").toFloat(), it.optDouble("i").toFloat(), it.optDouble("r").toFloat()) } } ?: emptyList()
-    data class Mv(val n: String, val d: String, val v: String, val g: Boolean, val c: Int)
-    val recent: List<Mv> = o.optJSONArray("recent")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { Mv(it.optString("n"), it.optString("d"), it.optString("v"), it.optBoolean("g"), runCatching { Color.parseColor(it.optString("c")) }.getOrDefault(Color.GRAY)) } } ?: emptyList()
+/** Données envoyées par l'appli (voir pushWidget dans app.js). */
+class WData(o: JSONObject, val priv: Boolean, forced: String) {
+    data class Goal(val id: String, val n: String, val cur: String, val max: String, val p: Float, val cap: Boolean)
+    val solde: String = o.optString("solde", "—")
+    // anciennes données (avant NOX) : la liste s'appelait « rings »
+    val goals: List<Goal> = (o.optJSONArray("goals") ?: JSONArray()).let { a ->
+        (0 until a.length()).map { a.getJSONObject(it) }.map { Goal(it.optString("id"), it.optString("n"), it.optString("cur"), it.optString("max"), it.optDouble("p", 0.0).toFloat(), it.optBoolean("cap")) }
+    }.ifEmpty {
+        (o.optJSONArray("rings") ?: JSONArray()).let { a ->
+            (0 until a.length()).map { i -> a.getJSONObject(i).let { Goal(listOf("d", "i", "r").getOrElse(i) { "x" }, it.optString("k"), it.optString("cur"), it.optString("max"), it.optDouble("p", 0.0).toFloat(), i == 0) } }
+        }
+    }
+    val goal: Goal = goals.firstOrNull { it.id == forced.ifEmpty { o.optString("wg", "i") } } ?: goals.getOrNull(1) ?: Goal("i", "Investi", "—", "—", 0f, false)
 
     companion object {
-        fun load(c: Context) = WData(runCatching { JSONObject(c.getSharedPreferences("widget", Context.MODE_PRIVATE).getString("data", null) ?: "{}") }.getOrDefault(JSONObject()))
+        fun load(c: Context): WData {
+            val s = c.getSharedPreferences("widget", Context.MODE_PRIVATE)
+            val o = runCatching { JSONObject(s.getString("data", "{}") ?: "{}") }.getOrDefault(JSONObject())
+            return WData(o, s.getBoolean("priv", o.optBoolean("priv")), "")
+        }
     }
 }
 
-
-/**
- * Widgets sobres : une carte sombre unie, un filet fin, de la typographie et trois couleurs de données.
- * Aucun effet, aucun fond d'écran : lisibles partout, rapides à dessiner.
- */
 object Art {
-    private val fonts = HashMap<Int, Typeface>()
-    private fun tf(c: Context, w: Int): Typeface = fonts.getOrPut(w) {
-        runCatching { Typeface.createFromAsset(c.assets, if (w >= 600) "fonts/inter-700.otf" else "fonts/inter-500.otf") }.getOrNull()
-            ?: Typeface.create(Typeface.DEFAULT, if (w >= 600) Typeface.BOLD else Typeface.NORMAL)
+    private val faces = HashMap<String, Typeface>()
+    private fun face(c: Context, file: String, w: Int, extra: String = ""): Typeface = faces.getOrPut("$file$w$extra") {
+        runCatching { Typeface.Builder(c.assets, "fonts/$file").setFontVariationSettings("'wght' $w$extra").build() }.getOrNull() ?: Typeface.DEFAULT
     }
-    private const val AA = Paint.ANTI_ALIAS_FLAG
-    private const val BG = 0xFF111215.toInt(); private const val FG = 0xFFF5F5F7.toInt(); private const val SUB = 0xFF8E8E93.toInt()
-    private const val LINE = 0x1FFFFFFF; private const val GREEN = 0xFF30D158.toInt(); private const val RED = 0xFFFF453A.toInt()
-    private fun a(c: Int, al: Int) = Color.argb(al.coerceIn(0, 255), Color.red(c), Color.green(c), Color.blue(c))
+    private fun inter(c: Context, w: Int) = face(c, "inter.ttf", w)
+    private fun bodoni(c: Context) = face(c, "bodoni.ttf", 500, ", 'opsz' 18")
+    private fun tp(t: Typeface, size: Float, col: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = t; textSize = size; color = col }
+    private fun fit(p: TextPaint, s: String, max: Float) { val w = p.measureText(s); if (w > max && w > 0) p.textSize = p.textSize * max / w }
 
-    private class Pen(val c: Context, val k: Float) {
-        fun dp(v: Float) = v * k
-        fun text(cv: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, w: Int, align: Paint.Align = Paint.Align.LEFT, maxW: Float = 0f, track: Float = 0f) {
-            val p = TextPaint(AA or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = tf(c, w); textSize = dp(size); this.color = color; textAlign = align; letterSpacing = track }
-            val t = if (maxW > 0) TextUtils.ellipsize(s, p, dp(maxW), TextUtils.TruncateAt.END).toString() else s
-            cv.drawText(t, x, y, p)
+    /** Fond : image recadrée pour remplir, coins arrondis, liseré de verre. */
+    private fun base(c: Context, w: Float, h: Float, k: Float, res: Int, rim: Int): Pair<Bitmap, Canvas> {
+        val b = Bitmap.createBitmap((w * k).toInt().coerceIn(1, 1000), (h * k).toInt().coerceIn(1, 1000), Bitmap.Config.ARGB_8888)
+        val cv = Canvas(b); cv.scale(b.width / w, b.height / h)
+        val r = 26f; val box = RectF(0f, 0f, w, h)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val img = BitmapFactory.decodeResource(c.resources, res)
+        if (img != null) {
+            val s = maxOf(w / img.width, h / img.height)
+            p.shader = BitmapShader(img, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(s, s); postTranslate((w - img.width * s) / 2, (h - img.height * s) / 2) }) }
+        } else p.color = 0xFF07101C.toInt()
+        cv.drawRoundRect(box, r, r, p)
+        val l = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f; shader = LinearGradient(0f, 0f, w * .5f, h, rim, (rim and 0xFFFFFF) or 0x18000000, Shader.TileMode.CLAMP) }
+        cv.drawRoundRect(RectF(.5f, .5f, w - .5f, h - .5f), r - .5f, r - .5f, l)
+        return b to cv
+    }
+
+    private fun stroke(col: Int, w: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w; color = col; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+
+    fun solde(c: Context, d: WData, w: Float, h: Float, k: Float): Bitmap {
+        val (b, cv) = base(c, w, h, k, R.drawable.w_solde, 0x70C8E2F6)
+        val u = minOf(w, h) / 170f
+        cv.drawText("Solde", 15 * u, 28 * u, tp(inter(c, 600), 15 * u, 0xFFF5F9FC.toInt()))
+        // œil : masque ou montre le montant sans ouvrir l'appli
+        val ex = w - 24 * u; val ey = 23 * u; val s = stroke(0xFFF5F9FC.toInt(), 1.5f * u)
+        val eye = Path().apply { moveTo(ex - 9 * u, ey); quadTo(ex, ey - 10.5f * u, ex + 9 * u, ey); quadTo(ex, ey + 10.5f * u, ex - 9 * u, ey); close() }
+        cv.drawPath(eye, s); cv.drawCircle(ex, ey, 2.7f * u, s)
+        if (d.priv) cv.drawLine(ex - 7.5f * u, ey + 7 * u, ex + 7.5f * u, ey - 7 * u, stroke(0xFFF5F9FC.toInt(), 1.7f * u))
+        val t = if (d.priv) "•••• €" else d.solde
+        val p = tp(bodoni(c), 27 * u, 0xFFF5F9FC.toInt()); p.setShadowLayer(8 * u, 0f, u, 0x8802101E.toInt()); fit(p, t, w * .60f)
+        cv.drawText(t, 14 * u, h * .435f, p)
+        return b
+    }
+
+    fun objectif(c: Context, d: WData, w: Float, h: Float, k: Float): Bitmap {
+        val (b, cv) = base(c, w, h, k, R.drawable.w_obj, 0xB0FFFFFF.toInt())
+        val u = minOf(w, h) / 170f; val cx = w / 2; val cy = h * .505f; val r = 44 * u; val g = d.goal
+        val ink = 0xFF0B1F3C.toInt()
+        val t = tp(inter(c, 600), 15 * u, ink).apply { textAlign = Paint.Align.CENTER }
+        val title = if (g.cap) g.n + " · plafond" else g.n
+        fit(t, title, w - 28 * u); cv.drawText(title, cx, 26 * u, t)
+        cv.drawCircle(cx, cy, r, stroke(0xFFD3E2F8.toInt(), 8.5f * u))
+        val p = g.p.coerceIn(0f, 1f)
+        if (p > .004f) cv.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), -90f, 360f * p, false, stroke(0, 8.5f * u).apply {
+            color = Color.BLACK; shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, 0xFF0B45B8.toInt(), 0xFF3F86EE.toInt(), Shader.TileMode.CLAMP) })
+        val pc = Math.round(g.p * 100).toString() + " %"
+        val n = tp(bodoni(c), 27 * u, ink).apply { textAlign = Paint.Align.CENTER }; fit(n, pc, r * 1.62f)
+        cv.drawText(pc, cx, cy + n.textSize * .33f, n)
+        val sub = if (d.priv) "•••• € sur •••• €" else g.cur + " sur " + g.max
+        val q = tp(inter(c, 600), 12.5f * u, 0xFF2B4566.toInt()).apply { textAlign = Paint.Align.CENTER }; fit(q, sub, w - 26 * u)
+        cv.drawText(sub, cx, h - 15 * u, q)
+        return b
+    }
+
+    fun ajouter(c: Context, w: Float, h: Float, k: Float): Bitmap {
+        val (b, cv) = base(c, w, h, k, R.drawable.w_add, 0x80C8E2F6.toInt())
+        val u = minOf(w, h) / 170f
+        cv.drawText("Ajouter", 15 * u, 28 * u, tp(inter(c, 600), 15 * u, 0xFFF5F9FC.toInt()))
+        BitmapFactory.decodeResource(c.resources, R.drawable.nox_logo)?.let {
+            val lw = 40 * u; val lh = lw * it.height / it.width
+            cv.drawBitmap(it, null, RectF(w - 15 * u - lw, 13 * u, w - 15 * u, 13 * u + lh), Paint(Paint.FILTER_BITMAP_FLAG))
         }
-        fun width(s: String, size: Float, w: Int, track: Float = 0f): Float = TextPaint(AA).apply { typeface = tf(c, w); textSize = dp(size); letterSpacing = track }.measureText(s)
-        fun fit(s: String, start: Float, maxW: Float, w: Int, track: Float): Float { var z = start; while (z > 12f && width(s, z, w, track) > dp(maxW)) z -= 1f; return z }
-    }
-
-    private class Card(wDp: Float, hDp: Float, val k: Float, radius: Float = 24f) {
-        val W = (wDp * k).toInt().coerceAtLeast(40); val H = (hDp * k).toInt().coerceAtLeast(40)
-        val bmp: Bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val cv = Canvas(bmp)
-        init {
-            val rr = radius * k
-            cv.drawRoundRect(RectF(0f, 0f, W.toFloat(), H.toFloat()), rr, rr, Paint(AA).apply { color = BG })
-            cv.drawRoundRect(RectF(.5f * k, .5f * k, W - .5f * k, H - .5f * k), rr, rr, Paint(AA).apply { style = Paint.Style.STROKE; strokeWidth = k; color = LINE })
-        }
-    }
-
-    private fun pct(p: Float) = "${(p * 100).toInt()} %"
-    private fun hair(cv: Canvas, x1: Float, x2: Float, y: Float, k: Float) = cv.drawLine(x1, y, x2, y, Paint().apply { color = 0x1AFFFFFF; strokeWidth = k })
-
-    private fun curve(ser: FloatArray, l: Float, t: Float, r: Float, b: Float): Path {
-        val n = ser.size.coerceAtLeast(2); val v = if (ser.size >= 2) ser else floatArrayOf(0f, 0f)
-        val mn = v.min(); val mx = v.max(); val sp = (mx - mn).takeIf { it > 0f } ?: 1f
-        val xs = FloatArray(n) { l + (r - l) * it / (n - 1) }; val ys = FloatArray(n) { b - (v[it] - mn) / sp * (b - t) }
-        return Path().apply { moveTo(xs[0], ys[0]); for (i in 1 until n) { val m = (xs[i - 1] + xs[i]) / 2; cubicTo(m, ys[i - 1], m, ys[i], xs[i], ys[i]) } }
-    }
-
-    private fun spark(cv: Canvas, ser: FloatArray, l: Float, t: Float, r: Float, b: Float, col: Int, k: Float) {
-        val p = curve(ser, l, t, r, b)
-        cv.drawPath(Path(p).apply { lineTo(r, b + 6 * k); lineTo(l, b + 6 * k); close() }, Paint(AA).apply { shader = LinearGradient(0f, t, 0f, b + 6 * k, a(col, 46), a(col, 0), Shader.TileMode.CLAMP) })
-        cv.drawPath(p, Paint(AA).apply { style = Paint.Style.STROKE; strokeWidth = 2f * k; color = col; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND })
-    }
-
-    private fun rings(cv: Canvas, cx: Float, cy: Float, outer: Float, list: List<WData.Ring>, sw: Float, gap: Float) {
-        list.forEachIndexed { j, r ->
-            val rad = outer - sw / 2 - j * (sw + gap); if (rad <= sw) return@forEachIndexed
-            val box = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
-            val base = Paint(AA).apply { style = Paint.Style.STROKE; strokeWidth = sw; strokeCap = Paint.Cap.ROUND }
-            cv.drawArc(box, 0f, 360f, false, Paint(base).apply { color = a(r.c, 52) })
-            cv.drawArc(box, -90f, (r.p.coerceIn(0f, 1f) * 360f).coerceAtLeast(1.5f), false, Paint(base).apply { color = r.c })
-        }
-    }
-
-    /** Bouton « + » : un cercle au filet fin, un plus. Zone de toucher gérée par la mise en page (54 dp, en haut à droite). */
-    private fun plus(cv: Canvas, cx: Float, cy: Float, k: Float) {
-        cv.drawCircle(cx, cy, 14 * k, Paint(AA).apply { color = 0x14FFFFFF })
-        val p = Paint(AA).apply { color = FG; strokeWidth = 1.8f * k; strokeCap = Paint.Cap.ROUND }
-        cv.drawLine(cx - 5 * k, cy, cx + 5 * k, cy, p); cv.drawLine(cx, cy - 5 * k, cx, cy + 5 * k, p)
-    }
-
-    private fun resCol(d: WData) = if (d.neg) RED else GREEN
-
-    /** Petit : solde, résultat du mois, courbe discrète. */
-    fun small(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, wall: Bitmap? = null): Bitmap {
-        val f = Card(wDp, hDp, k); val pen = Pen(c, k); val W = f.W.toFloat(); val H = f.H.toFloat(); val pad = 16 * k
-        pen.text(f.cv, "Solde", pad, pad + 11 * k, 13f, SUB, 500)
-        plus(f.cv, W - pad - 6 * k, pad + 6 * k, k)
-        spark(f.cv, d.ser, pad, H * .36f, W - pad, H * .54f, resCol(d), k)
-        val z = pen.fit(d.solde, 28f, (W - pad * 2) / k, 700, -.03f)
-        pen.text(f.cv, d.solde, pad, H - pad - 22 * k, z, FG, 700, track = -.03f)
-        pen.text(f.cv, "${d.mois} ${d.res}".trim(), pad, H - pad - 2 * k, 12f, resCol(d), 600, maxW = (W - pad * 2) / k)
-        return f.bmp
-    }
-
-    /** Objectifs : trois anneaux nets et leurs montants. (Gardé aussi pour l'ancien widget « Anneaux ».) */
-    fun medium(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, wall: Bitmap? = null): Bitmap {
-        val f = Card(wDp, hDp, k); val pen = Pen(c, k); val W = f.W.toFloat(); val H = f.H.toFloat(); val pad = 16 * k
-        val outer = (H - pad * 2) / 2f
-        rings(f.cv, pad + outer, H / 2, outer, d.rings, outer * .2f, outer * .06f)
-        val x0 = pad + outer * 2 + 22 * k; val x1 = W - pad
-        val rowH = (H - pad * 2) / 3f
-        d.rings.forEachIndexed { j, ri ->
-            val top = pad + rowH * j; val mid = top + rowH / 2
-            f.cv.drawCircle(x0 + 3.5f * k, mid - 6 * k, 3.5f * k, Paint(AA).apply { color = ri.c })
-            pen.text(f.cv, ri.k, x0 + 14 * k, mid - 2 * k, 12.5f, SUB, 500, maxW = (x1 - x0) / k * .55f)
-            pen.text(f.cv, pct(ri.p), x1, mid - 2 * k, 12.5f, FG, 700, Paint.Align.RIGHT)
-            pen.text(f.cv, ri.cur, x0 + 14 * k, mid + 15 * k, 15f, FG, 700, maxW = (x1 - x0) / k * .5f, track = -.01f)
-            pen.text(f.cv, " / ${ri.max}", x0 + 14 * k + pen.width(ri.cur, 15f, 700, -.01f), mid + 15 * k, 12f, SUB, 500, maxW = (x1 - x0) / k * .4f)
-            if (j < 2) hair(f.cv, x0, x1, top + rowH, k)
-        }
-        return f.bmp
-    }
-
-    /** Tableau de bord : solde, courbe, objectifs, derniers mouvements. */
-    fun large(c: Context, d: WData, wDp: Float, hDp: Float, k: Float, wall: Bitmap? = null): Bitmap {
-        val f = Card(wDp, hDp, k); val pen = Pen(c, k); val W = f.W.toFloat(); val H = f.H.toFloat(); val pad = 18 * k
-        pen.text(f.cv, "Solde actuel", pad, pad + 11 * k, 13f, SUB, 500)
-        plus(f.cv, W - pad - 6 * k, pad + 6 * k, k)
-        val z = pen.fit(d.solde, 36f, (W - pad * 2) / k, 700, -.035f)
-        pen.text(f.cv, d.solde, pad, pad + 20 * k + z * k, z, FG, 700, track = -.035f)
-        val y1 = pad + 26 * k + z * k
-        if (d.delta.isNotEmpty()) pen.text(f.cv, d.delta, pad, y1 + 8 * k, 12f, resCol(d), 600, maxW = (W - pad * 2) / k)
-        val sTop = y1 + 22 * k; val sBot = sTop + maxOf(28 * k, H * .12f)
-        spark(f.cv, d.ser, pad, sTop, W - pad, sBot, resCol(d), k)
-        var y = sBot + 18 * k
-        hair(f.cv, pad, W - pad, y, k)
-        // objectifs : trois colonnes, un trait de progression
-        val cell = (W - pad * 2) / 3f
-        d.rings.forEachIndexed { j, ri ->
-            val x = pad + cell * j; val bw = cell - 12 * k
-            pen.text(f.cv, ri.k, x, y + 22 * k, 11.5f, SUB, 500, maxW = bw / k)
-            pen.text(f.cv, pct(ri.p), x, y + 44 * k, 18f, FG, 700, track = -.02f)
-            f.cv.drawRoundRect(RectF(x, y + 54 * k, x + bw, y + 58 * k), 2 * k, 2 * k, Paint(AA).apply { color = a(ri.c, 52) })
-            f.cv.drawRoundRect(RectF(x, y + 54 * k, x + bw * ri.p.coerceIn(.02f, 1f), y + 58 * k), 2 * k, 2 * k, Paint(AA).apply { color = ri.c })
-        }
-        y += 72 * k
-        hair(f.cv, pad, W - pad, y, k)
-        val rows = ((H - y - pad + 4 * k) / (40 * k)).toInt().coerceAtMost(d.recent.size)
-        if (rows > 0) {
-            val rh = (H - y - pad + 4 * k) / rows
-            d.recent.take(rows).forEachIndexed { j, mv ->
-                val top = y + rh * j; val mid = top + rh / 2
-                val vw = pen.width(mv.v, 13.5f, 600)
-                pen.text(f.cv, mv.n, pad, mid - 1 * k, 13.5f, FG, 500, maxW = (W - pad * 2 - vw) / k - 12f)
-                pen.text(f.cv, mv.d, pad, mid + 14 * k, 11f, SUB, 500)
-                pen.text(f.cv, mv.v, W - pad, mid + 5 * k, 13.5f, if (mv.g) GREEN else FG, 600, Paint.Align.RIGHT)
+        // mêmes zones que les trois boutons posés par-dessus (w_add.xml : titre 42/170, puis trois tiers)
+        val top = h * 42f / 170f; val rh = (h - top - 8 * u) / 3
+        listOf("Dépense", "Gain", "Investir").forEachIndexed { i, s ->
+            val cy = top + rh * (i + .5f); val cx = 31 * u; val r = minOf(16.5f * u, rh * .43f)
+            val disc = Paint(Paint.ANTI_ALIAS_FLAG)
+            if (i == 1) disc.shader = RadialGradient(cx - r * .3f, cy - r * .5f, r * 1.7f, 0xFFC4E4FB.toInt(), 0xFF4A93D0.toInt(), Shader.TileMode.CLAMP) else disc.color = 0x2E8CB4D7
+            cv.drawCircle(cx, cy, r, disc); cv.drawCircle(cx, cy, r - .5f, stroke(0x59C8E2F6, 1f))
+            val a = 6f * u; val l = stroke(Color.WHITE, 1.9f * u)
+            when (i) {
+                0 -> cv.drawLine(cx - a, cy, cx + a, cy, l)
+                1 -> { cv.drawLine(cx - a, cy, cx + a, cy, l); cv.drawLine(cx, cy - a, cx, cy + a, l) }
+                else -> cv.drawPath(Path().apply { moveTo(cx - 7 * u, cy + 4 * u); lineTo(cx - 2.6f * u, cy - .6f * u); lineTo(cx + .8f * u, cy + 2.6f * u); lineTo(cx + 6.6f * u, cy - 4 * u); moveTo(cx + 2.4f * u, cy - 4.4f * u); lineTo(cx + 6.8f * u, cy - 4.4f * u); lineTo(cx + 6.8f * u, cy) }, l)
             }
-        } else if (!d.has) pen.text(f.cv, "Ouvre Argent une fois pour remplir le widget", W / 2, H - pad - 8 * k, 12f, SUB, 500, Paint.Align.CENTER)
-        return f.bmp
+            val p = tp(inter(c, 500), 14.5f * u, 0xFFF5F9FC.toInt())
+            cv.drawText(TextUtils.ellipsize(s, p, w - 74 * u, TextUtils.TruncateAt.END).toString(), 60 * u, cy + 5.2f * u, p)
+            if (i < 2) cv.drawLine(60 * u, top + rh * (i + 1), w - 15 * u, top + rh * (i + 1), stroke(0x30C8E2F6, .8f))
+        }
+        return b
     }
 }
