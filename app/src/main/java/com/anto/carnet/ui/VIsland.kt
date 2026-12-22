@@ -185,7 +185,7 @@ fun VIsland(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTask: (Task) ->
         Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 14.dp, end = 16.dp)
             .graphicsLayer {
                 scaleX = squash.value; scaleY = 1f - (1f - squash.value) * 0.6f; transformOrigin = TransformOrigin(1f, 0f)
-                shape = RoundedCornerShape(minOf(r.value.toPx(), size.minDimension / 2f)); clip = true
+                this.shape = RoundedCornerShape(minOf(r.value.toPx(), size.minDimension / 2f)); clip = true
                 shadowElevation = if (dark) 12.dp.toPx() else 0f; ambientShadowColor = Color.Black.copy(alpha = 0.5f); spotShadowColor = Color.Black.copy(alpha = 0.5f)
             }
             .layout { m, _ ->
