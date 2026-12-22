@@ -89,13 +89,11 @@ def nouvelle():
     sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); shot('n0'); alive('ouverture'); say('solde après mise à jour :',solde(),js("JSON.stringify([...document.fonts].map(f=>f.family+f.status))"),js("JSON.stringify(NOX._dbg.stats())"))
     js("NOX.quality('eco')")
 @bloc
-def traces():
-    L=lambda k:say(k,sh("shell 'logcat -d -s NOXI:I | tail -12'"))
-    tap(540,36,6); shot('d1'); L('A 540,36')
-    tap(540,90,6); shot('d2'); L('B 540,90')
-    js("NOX.pause(true)"); tap(540,36,6); shot('d3'); L('C pause')
-    js("Native.openIsland()"); time.sleep(5); shot('d4'); L('D direct')
-    sh('shell input keyevent 4'); time.sleep(5); shot('d5'); L('E retour')
+def panneau():
+    js("NOX.pause(true)"); shot('g1'); tap(540,84,5); shot('g2'); sh('shell input keyevent 4'); time.sleep(5); shot('g3')
+    tap(540,84,5)
+    for t in ('1','2'): go(t,1.5)
+    shot('g4'); go('Enregistrer',2.2); shot('g5'); time.sleep(9); say('solde',solde()); shot('g6'); alive('panneau')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')

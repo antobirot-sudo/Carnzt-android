@@ -59,6 +59,7 @@ object Isl {
     var camX by mutableFloatStateOf(-1f)   // dp
     var camY by mutableFloatStateOf(18f)
     var camD by mutableFloatStateOf(0f)
+    var bar by mutableFloatStateOf(24f)    // hauteur de la barre d'état, dp
     var solde by mutableStateOf("")
     var prog by mutableFloatStateOf(0f)
     var openReq by mutableIntStateOf(0)
@@ -188,7 +189,6 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     val soft = FastOutSlowInEasing
 
     fun open() {
-        android.util.Log.i("NOXI", "open ph=$ph")
         if (ph == Ph.Open || ph == Ph.Saving) return
         pillJob?.cancel()
         type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
@@ -202,7 +202,6 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     }
 
     fun toIdle() {
-        android.util.Log.i("NOXI", "toIdle ph=$ph")
         ph = Ph.Closing; Isl.isOpen = false; focus.clearFocus()
         scope.launch { panelA.animateTo(0f, tween(120)); showPanel = false }
         scope.launch { pillA.animateTo(0f, tween(160, easing = soft)); showPill = false }
@@ -268,7 +267,6 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     LaunchedEffect(Unit) { delay(500); if (ph == Ph.Idle) { panelA.snapTo(0f); showPanel = true; delay(120); if (ph == Ph.Idle) showPanel = false } }
     LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
     LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && ph == Ph.Open) toIdle() }
-    LaunchedEffect(rs, camX, camY) { android.util.Log.i("NOXI", "camera x=$camX y=$camY d=$rs") }
     LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }
 
     val onType: (Char) -> Unit = remember { { t: Char -> if (t != type) { type = t; cat = 0; pro = t != 'd'; tick(c) } } }
@@ -357,12 +355,11 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
                 }
             }
         }
-        // zone à toucher, plus large que l'objectif et sans rien dessiner
+        // zone à toucher, sans rien dessiner. Android garde pour lui les appuis dans la barre d'état : elle doit donc descendre un peu dessous
         if (ph == Ph.Idle) Box(
-            Modifier.offset { IntOffset((camX - 26f).dp.roundToPx(), maxOf(0f, camY - 26f).dp.roundToPx()) }.size(52.dp)
+            Modifier.offset { IntOffset((camX - 36f).dp.roundToPx(), 0) }.size(72.dp, maxOf(camY + 26f, Isl.bar + 18f).dp)
                 .pointerInput(Unit) {
                     detectTapGestures(onPress = {
-                        android.util.Log.i("NOXI", "appui ph=$ph")
                         val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
                         val ok = tryAwaitRelease()
                         job.cancel(); if (ph == Ph.Idle && ok) open()
@@ -422,7 +419,7 @@ private fun Panel(
         val sx = if (shake > 0f) kotlin.math.sin(shake * Math.PI * 6).toFloat() * (1f - shake) * 10f else 0f
         Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(58.dp).graphicsLayer { translationX = sx.dp.toPx(); scaleX = popA.value; scaleY = popA.value },
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = fBod, fontSize = 50.sp, letterSpacing = (-1).sp, color = if (amt.isEmpty()) Color(0xFF2A4059) else Color.White, maxLines = 1)
+            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = fBod, fontSize = 50.sp, letterSpacing = (-1).sp, color = if (amt.isEmpty()) Color(0xFF6C88A3) else Color.White, maxLines = 1)
             Text(" €", fontFamily = f600, fontSize = 22.sp, color = Color(0xFF8095A9))
         }
         Text(cats[cat].label, fontFamily = f600, fontSize = 12.sp, color = cats[cat].color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().height(16.dp))

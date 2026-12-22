@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
                 // certains téléphones comptent la bande au-dessus de l'objectif : le cercle est alors collé en bas de la boîte
                 cy = if (hole.top <= 1f && hole.height() > hole.width() * 1.08f) hole.bottom - hole.width() / 2 else hole.centerY()
             }
-            Isl.camX = cx / d; Isl.camY = cy / d; Isl.camD = cd / d
+            Isl.bar = sb / d; Isl.camX = cx / d; Isl.camY = cy / d; Isl.camD = cd / d
             val js = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
             // on ne repousse les marges à la page que si elles changent : pas de recalcul pendant une animation
             if (js != insetJs) { insetJs = js; v.post { web.evaluateJavascript(insetJs, null) } }
