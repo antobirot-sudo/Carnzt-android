@@ -84,12 +84,12 @@ def nouvelle():
 def ile():
     js("NOX.pause(true)"); say(sh("shell 'dumpsys window displays | grep -i cutout | head -3'")[:600]); shot('i_repos')
     def cap(): js("Native.pill(JSON.stringify({type:'d',cat:4,text:'−12,50 €',old:468.45,new:455.95,priv:false}))")
-    film('capsule',7,cap,'fps=12,crop=720:160:0:0,scale=360:-1,tile=5x14')
-    cap(); time.sleep(2.2); sh('shell screencap -p /sdcard/c.png'); sh(f'pull /sdcard/c.png {O}/capsule.png'); time.sleep(5)
-    film('panneau',6,lambda:tap(540,40,.1),'fps=8,scale=220:-1,tile=8x5'); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(4); shot('i_ferme')
-    tap(540,40,4)
-    for t in ('1','2'): go(t)
-    shot('i_12'); film('envoi',7,lambda:go('Enregistrer',.1),'fps=8,scale=220:-1,tile=8x6'); time.sleep(3); say('solde',solde()); shot('i_fin'); alive('ile')
+    film('panneau',7,lambda:tap(527,60,.1),'fps=8,scale=200:-1,tile=10x5'); time.sleep(2); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(6); shot('i_ferme')
+@bloc
+def envoi():
+    tap(527,60,6); say([n[0] for n in nodes(dump())][:40])
+    for t in ('1','2'): go(t,1.5)
+    shot('i_12'); go('Enregistrer',4); shot('i_vol'); time.sleep(8); say('solde',solde()); shot('i_fin'); alive('ile')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
