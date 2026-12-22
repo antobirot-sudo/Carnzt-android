@@ -158,6 +158,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     var pillCat by remember { mutableStateOf(CATS.getValue('d')[4]) }
     var soldeTxt by remember { mutableStateOf("") }
     val shake = remember { Animatable(0f) }
+    var pillJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var pop by remember { mutableIntStateOf(0) }
     val ringP by animateFloatAsState(Isl.prog.coerceIn(0.004f, 1f), tween(900, easing = FastOutSlowInEasing), label = "ring")
 
@@ -233,7 +234,6 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     }
 
     // la page a enregistré un mouvement : la caméra s'étire en capsule, montre l'ancien puis le nouveau solde, et se referme
-    var pillJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     fun confirm(p: Pill) {
         if (ph == Ph.Open || ph == Ph.Saving) return
         pillJob?.cancel()
