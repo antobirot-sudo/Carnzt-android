@@ -98,9 +98,9 @@ if n:
     film('note',5,lambda:(tap(*n,1.2),sh('shell input keyevent 4'),time.sleep(.8)),'select=not(mod(n\\,2)),scale=240:-1,tile=8x4')
     tap(*n,1.2); shot('12_note'); 
     b=find('Écris ici') or (540,1500)
-    tap(540,1500,1.2); sh('shell input text " test"'); time.sleep(1.2); shot('13_note_clavier'); sh('shell input keyevent 4'); time.sleep(.6); sh('shell input keyevent 4'); time.sleep(.9); shot('14_note_fermee')
+    tap(540,1500,1.2); sh('shell input text " test"'); time.sleep(1.2); shot('13_note_clavier'); sh('shell input keyevent 4'); time.sleep(.6); go('Retour',1.0); shot('14_note_fermee')
     n=find('Corps purs') or n
-    hold(n[0],n[1],700,.8); shot('15_menu_note'); tap(1000,1900,.6)
+    hold(n[0],n[1],700,.8); shot('15_menu_note'); tap(1000,1500,.8)
 alive('notes')
 go('Sport',.25); shot('16a_filtre'); time.sleep(.6); go('Toutes',.6)
 swipe(540,1700,540,700,300,.8); shot('16_notes_defile')
@@ -112,14 +112,15 @@ h,mi,s=map(int,dev.split(':'));
 if s>35: time.sleep(62-s); h,mi,s=map(int,sh('shell date +%H:%M:%S').strip().split(':'))
 z=(h*60+mi+1)%1440; at=f'{z//60}h{z%60:02d}'
 tap(540,540,.9); sh(f"shell input text 'Appeler%s{at}'"); time.sleep(.4); sh('shell input keyevent 66'); time.sleep(.8); shot('18_tache_ajoutee')
-sh('shell input keyevent 111'); 
+if 'mInputShown=true' in sh('shell dumpsys input_method'): sh('shell input keyevent 4'); time.sleep(.8)
 tap(*T[1],.6)
 s=int(sh('shell date +%S')); time.sleep(max(0,58.2-s))
 film('rappel',10,lambda:None,'select=not(mod(n\\,3)),scale=300:-1,crop=300:200:0:0,tile=5x10')
 shot('19_apres_rappel'); alive('rappel à l’heure')
 # réglages : rappel de démonstration
 isl=find('Île Carnet'); hold(*isl,600,1.2); shot('20a_panneau'); go('Profil',1.6); shot('20_reglages'); go('Tester un rappel',0)
-time.sleep(6.6); shot('21_demo_rappel'); time.sleep(5); shot('22_pastille')
+film('demo',10,lambda:None,'select=not(mod(n\\,3)),scale=300:-1,crop=300:200:0:0,tile=5x8')
+time.sleep(2); shot('22_pastille')
 # valider une tâche
 tap(*T[2],.9); q=find('Refaire')
 if q: film('coche',5,lambda:(tap(42*D,q[1]+20,1.8)),'select=not(mod(n\\,3)),scale=300:-1,crop=300:420:0:0,tile=6x5')
@@ -127,6 +128,20 @@ shot('23_coche'); alive('validation')
 # création
 tap(*F,.6); go('Nouvelle tâche',1.0); shot('24_feuille'); go('Dem.',.5); go('Haute',.6); shot('25_feuille_choix')
 swipe(540,1250,540,2200,220,.9); shot('26_feuille_fermee'); alive('feuille')
+# widgets
+tap(*T[0],.6)
+isl=find('Île Carnet'); hold(*isl,600,1.2); go('Profil',1.6)
+for _ in range(9):
+    if find('+ Minuteur'): break
+    swipe(540,1800,540,900,250,.5)
+for k in ('+ Minuteur','+ Aujourd','+ Prochaine'):
+    if go(k,2): go('Add',1.5) or go('Ajouter',1.5)
+swipe(1000,(find('+ Prochaine') or (0,1200))[1],100,(find('+ Prochaine') or (0,1200))[1],300,.6)
+for k in ('+ Chrono','+ Notes','+ Focus'):
+    if go(k,2): go('Add',1.5) or go('Ajouter',1.5)
+shot('27a_reglages_widgets'); sh('shell input keyevent 3'); time.sleep(3); shot('27b_widgets'); swipe(900,1200,100,1200,200,1.5); shot('27c_widgets'); swipe(900,1200,100,1200,200,1.5); shot('27d_widgets')
+sh('shell cmd uimode night yes'); time.sleep(3); shot('27e_widgets_nuit'); sh('shell cmd uimode night no')
+sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5); sh('shell input keyevent 4'); time.sleep(1)
 # horizontal
 sh('shell settings put system accelerometer_rotation 0'); sh('shell settings put system user_rotation 1'); time.sleep(2.5); shot('27_horizontal'); alive('horizontal')
 sh('shell settings put system user_rotation 0'); time.sleep(1.5); shot('28_retour_vertical'); alive('retour vertical')

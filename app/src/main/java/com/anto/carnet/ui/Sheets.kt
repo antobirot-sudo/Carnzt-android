@@ -292,6 +292,13 @@ fun SettingsSheet(onDismiss: () -> Unit) {
             Btn("Enregistrer la clé", C.ink, C.cream) { Ai.setKey(ctx, key); toast(if (Ai.enabled(ctx)) "Clé enregistrée" else "Clé retirée") }
             Lbl("Widgets")
             T("Appui long sur l’écran d’accueil → Widgets → Carnet. Six modèles : Aujourd’hui, Prochaine tâche, Minuteur, Chronomètre, Notes et Focus.", 14.sp, C.muted, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("Aujourd’hui" to com.anto.carnet.widget.MediumWidgetReceiver::class.java, "Prochaine tâche" to com.anto.carnet.widget.SmallWidgetReceiver::class.java, "Minuteur" to com.anto.carnet.widget.TimerWidgetReceiver::class.java,
+                    "Chronomètre" to com.anto.carnet.widget.ChronoWidgetReceiver::class.java, "Notes" to com.anto.carnet.widget.NotesWidgetReceiver::class.java, "Focus" to com.anto.carnet.widget.FocusWidgetReceiver::class.java).forEach { (n, k) ->
+                    Btn("+ $n", C.soft, C.ink) { if (!Ui.pinWidget(ctx, k)) toast("Ton écran d’accueil ne permet pas l’ajout direct : appui long › Widgets") }
+                }
+            }
             Lbl("Importer depuis Carnet (web)")
             T("Dans Carnet web : Réglages → Exporter. Colle le texte ici. Cela remplace les données actuelles.", 14.sp, C.muted, lineHeight = 20.sp)
             Spacer(Modifier.height(8.dp))

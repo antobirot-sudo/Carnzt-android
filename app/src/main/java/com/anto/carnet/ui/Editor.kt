@@ -54,12 +54,14 @@ fun EditorScreen(id: String, closing: Boolean, titleAlpha: () -> Float, bodyAlph
     }
 
     val first = remember(id) { note }
+    val fm = androidx.compose.ui.platform.LocalFocusManager.current
     fun persist() { Store.upsertNote(note.copy(t = title, x = body.text, f = folder, pin = pin, u = System.currentTimeMillis())) }
     fun close() {
         if (closing) return
         val same = title == first.t && body.text == first.x && folder == first.f && pin == first.pin
         if (title.isBlank() && body.text.isBlank()) Store.deleteNote(id)
         else if (!same) { persist(); if (title != first.t || body.text != first.x) Isle.say(Flash(FlashKind.NOTE, "Note enregistrée", title.ifBlank { "Sans titre" }, ms = 1700)) }
+        fm.clearFocus(true)
         onClose()
     }
     androidx.activity.compose.BackHandler { close() }
@@ -75,7 +77,7 @@ fun EditorScreen(id: String, closing: Boolean, titleAlpha: () -> Float, bodyAlph
         persist()
     }
 
-    Column(Modifier.fillMaxSize().background(C.bg).statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         // l'île garde sa place à droite ; les actions vivent sur leur propre ligne
         Row(Modifier.fillMaxWidth().padding(top = 14.dp, start = 12.dp).height(40.dp).graphicsLayer { alpha = bodyAlpha() }, verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.press { close() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {

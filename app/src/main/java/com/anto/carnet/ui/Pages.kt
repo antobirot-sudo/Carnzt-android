@@ -74,8 +74,9 @@ fun PageHost(tab: Int, count: Int, page: @Composable (Int) -> Unit) {
 @Composable
 fun StickyTitle(a: String, b: String, show: Boolean) {
     val p by animateFloatAsState(if (show) 1f else 0f, tween(240, easing = Motion.standard), label = "sticky")
-    if (p > 0.001f) Box(Modifier.fillMaxWidth().graphicsLayer { alpha = p }
-        .background(Brush.verticalGradient(0f to C.bg, 0.8f to C.bg.copy(alpha = 0.97f), 1f to C.bg.copy(alpha = 0f))).statusBarsPadding().height(72.dp).padding(start = 22.dp, bottom = 4.dp), contentAlignment = Alignment.CenterStart) {
+    val on by remember { derivedStateOf { p > 0.001f } }
+    if (on) Box(Modifier.fillMaxWidth().graphicsLayer { alpha = p }
+        .background(Brush.verticalGradient(0f to C.bg, 0.88f to C.bg, 1f to C.bg.copy(alpha = 0f))).statusBarsPadding().height(76.dp).padding(start = 22.dp, bottom = 8.dp), contentAlignment = Alignment.CenterStart) {
         androidx.compose.material3.Text(buildAnnotatedString { append(a); withStyle(SpanStyle(color = C.acc, fontStyle = FontStyle.Italic)) { append(b) } },
             fontFamily = Serif, fontWeight = FontWeight(500), fontSize = 23.sp, color = C.ink, maxLines = 1, modifier = Modifier.graphicsLayer { translationY = (1f - p) * 10.dp.toPx() })
     }
@@ -119,7 +120,8 @@ fun NoteStageView(st: NoteStage, onGone: () -> Unit, content: @Composable (title
         } }
         // lire p dans le bloc fait redécouper la couche à chaque image, sans remesurer la page
         Box(Modifier.fillMaxSize().graphicsLayer { clip = true; this.shape = if (st.p.value >= 0.999f) RectangleShape else object : Shape by shape {} }.background(C.bg)) {
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - ramp(0f, 0.5f) }.background(C.sheet))
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - ramp(0f, 0.6f) }.background(C.sheet))
+            if (note != null && hasCard) Box(Modifier.offset { IntOffset(st.from.left.roundToInt(), st.from.top.roundToInt()) }.width(with(dens) { st.from.width.toDp() }).graphicsLayer { alpha = 1f - ramp(0f, 0.28f) }) { NoteCard(note, {}) }
             content({ if (hasCard) ramp(0.62f, 0.86f) else ramp(0.3f, 0.7f) }, { ramp(0.35f, 0.9f) })
         }
         // le titre de la carte voyage jusqu'au titre de la page

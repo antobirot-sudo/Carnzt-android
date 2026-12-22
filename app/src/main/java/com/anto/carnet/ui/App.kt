@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
@@ -55,6 +56,10 @@ object Ui {
     var calendarGranted by mutableStateOf(false)
     var agendaV by mutableStateOf(0)
     var requestCalendar: () -> Unit = {}
+    fun pinWidget(c: android.content.Context, k: Class<*>): Boolean {
+        val m = android.appwidget.AppWidgetManager.getInstance(c)
+        return m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(android.content.ComponentName(c, k), null, null)
+    }
 }
 
 @Composable
@@ -152,7 +157,8 @@ fun CarnetApp() {
     BackHandler(tab != 0) { tab = 0 }
     BackHandler(fab) { fab = false }
 
-    Box(Modifier.fillMaxSize().background(C.bg).onSizeChanged { root = it }) {
+    // focusable : le focus par défaut se pose ici, jamais sur un champ de texte (donc pas de clavier surprise)
+    Box(Modifier.fillMaxSize().focusable().background(C.bg).onSizeChanged { root = it }) {
         Box(Modifier.fillMaxSize().graphicsLayer { val p = stage.p.value.coerceIn(0f, 1f); val k = 1f - 0.025f * p; scaleX = k; scaleY = k; alpha = 1f - 0.45f * p }) {
             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(C.gold.copy(alpha = 0.18f), Color.Transparent), center = Offset(2000f, 0f), radius = 1400f)))
             Box(Modifier.fillMaxSize().nestedScroll(scrollWatch)) {
@@ -203,7 +209,8 @@ private fun FabMenu(open: Boolean, at: Rect, root: IntSize, onClose: () -> Unit,
         acts.indices.forEach { i -> val k = acts.size - 1 - i
             launch { if (open) { delay(30L * k); p[i].animateTo(1f, Motion.expandSpec()) } else { delay(14L * i); p[i].animateTo(0f, tween(140, easing = Motion.micro)) } } }
     }
-    if (veil < 0.004f && !open) return
+    val seen by remember { derivedStateOf { veil > 0.004f } }
+    if (!seen && !open) return
     Box(Modifier.fillMaxSize().then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onClose() } } else Modifier)) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(C.bg.copy(alpha = 0.78f)))
         val d = LocalDensity.current

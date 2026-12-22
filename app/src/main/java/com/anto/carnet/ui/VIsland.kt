@@ -5,7 +5,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
@@ -17,8 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -155,7 +157,7 @@ fun VIsland(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTask: (Task) ->
                 squash.animateTo(0.91f, tween(110, easing = Motion.micro)); shape = mode
                 squash.animateTo(1f, spring(0.55f, 420f))
             } else {
-                if (dims(mode).h < dims(shape).h) delay(85)
+                if (dims(mode).h < dims(shape).h) delay(65)
                 shape = mode; squash.animateTo(1f, Motion.springSpec())
             }
         }
@@ -163,15 +165,16 @@ fun VIsland(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTask: (Task) ->
         LaunchedEffect(d.w, shape) { Isle.width = if (shape == VM.A || shape == VM.LIVE) d.w else if (any || waiting) dims(VM.LIVE).w else 40.dp }
         val opening = shape == VM.PANEL || shape == VM.REMIND || shape == VM.ALARM
         val spec: AnimationSpec<Dp> = if (opening) Motion.expandSpec() else Motion.springSpec()
-        val w by animateDpAsState(d.w, spec, label = "iw")
-        val h by animateDpAsState(d.h, spec, label = "ih")
-        val r by animateDpAsState(d.r, spec, label = "ir")
+        val w = animateDpAsState(d.w, spec, label = "iw")
+        val h = animateDpAsState(d.h, spec, label = "ih")
+        val r = animateDpAsState(d.r, spec, label = "ir")
         val dark = mode != VM.A || shape != VM.A
         val bg by animateColorAsState(if (dark) Espresso else C.sheet, tween(200), label = "ibg")
         val scrim by animateFloatAsState(if (mode == VM.PANEL) 1f else 0f, Motion.standardSpec(), label = "iscrim")
+        val veiled by remember { derivedStateOf { scrim > 0.01f } }
 
         // toucher l'extérieur referme le panneau
-        if (scrim > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim }.background(C.night.copy(alpha = 0.22f))
+        if (veiled) Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim }.background(C.night.copy(alpha = 0.22f))
             .then(if (mode == VM.PANEL) Modifier.pointerInput(Unit) { detectTapGestures { Isle.panel = false } } else Modifier))
         BackHandler(mode == VM.PANEL) { Isle.panel = false }
 
@@ -179,16 +182,22 @@ fun VIsland(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTask: (Task) ->
         val lift = remember { Animatable(0f) }
         val scope = rememberCoroutineScope()
         val spec2 = remember { Brush.linearGradient(listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.14f)), Offset.Zero, Offset(700f, 420f)) }
-        val dens = androidx.compose.ui.platform.LocalDensity.current
-        val hh = (h + with(dens) { lift.value.toDp() }).coerceAtLeast(40.dp)
-        val rr = minOf(r, minOf(w, hh) / 2)
-
         Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 14.dp, end = 16.dp)
-            .graphicsLayer { scaleX = squash.value; scaleY = 1f - (1f - squash.value) * 0.6f; transformOrigin = TransformOrigin(1f, 0f) }
-            .size(w, hh)
-            .shadow(if (dark) 14.dp else 0.dp, RoundedCornerShape(rr), ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.5f))
-            .clip(RoundedCornerShape(rr)).background(bg)
-            .then(if (dark) Modifier.border(0.8.dp, spec2, RoundedCornerShape(rr)) else Modifier.border(1.dp, C.line, RoundedCornerShape(rr)))
+            .graphicsLayer {
+                scaleX = squash.value; scaleY = 1f - (1f - squash.value) * 0.6f; transformOrigin = TransformOrigin(1f, 0f)
+                shape = RoundedCornerShape(minOf(r.value.toPx(), size.minDimension / 2f)); clip = true
+                shadowElevation = if (dark) 12.dp.toPx() else 0f; ambientShadowColor = Color.Black.copy(alpha = 0.5f); spotShadowColor = Color.Black.copy(alpha = 0.5f)
+            }
+            .layout { m, _ ->
+                val ww = w.value.roundToPx(); val hh = maxOf(40.dp.roundToPx(), h.value.roundToPx() + lift.value.toInt())
+                val p = m.measure(Constraints.fixed(ww, hh)); layout(ww, hh) { p.place(0, 0) }
+            }
+            .drawWithContent {
+                drawRect(bg); drawContent()
+                val sw = (if (dark) 0.8.dp else 1.dp).toPx(); val c = CornerRadius(minOf(r.value.toPx(), size.minDimension / 2f) - sw / 2)
+                val o = Offset(sw / 2, sw / 2); val z = Size(size.width - sw, size.height - sw)
+                if (dark) drawRoundRect(spec2, o, z, c, style = Stroke(sw)) else drawRoundRect(C.line, o, z, c, style = Stroke(sw))
+            }
             .then(if (mode == VM.PANEL || mode == VM.REMIND || mode == VM.FLASH) Modifier.pointerInput(mode) {
                 detectVerticalDragGestures(
                     onDragEnd = {
@@ -413,7 +422,7 @@ private fun PanelContent(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTa
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).cascade(3, 110).background(Color.White.copy(alpha = 0.09f)))
-        val f = s.focus?.takeIf { it.end > now }
+        val f = s.focus?.takeIf { it.end > System.currentTimeMillis() }
         val nx = f?.let { fo -> s.tasks.firstOrNull { it.id == fo.id } } ?: Store.day(s).next
         Row(Modifier.fillMaxWidth().height(66.dp).cascade(4, 110).tap { if (nx != null) { Isle.panel = false; onOpenTask(nx) } }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { if (nx != null) CheckDot(nx.d || Finish.pending[nx.id] == true, softC(Store.folder(nx.f).c), 24.dp) { Finish.toggle(nx) } }

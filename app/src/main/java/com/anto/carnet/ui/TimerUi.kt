@@ -78,20 +78,12 @@ private fun StepBtn(s: String, label: String, onClick: () -> Unit) {
     Box(Modifier.size(44.dp).press(0.92f, onClick = onClick).clip(CircleShape).background(C.cream.copy(alpha = 0.12f)).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { T(s, 22.sp, C.cream, FontWeight(500)) }
 }
 
-/**
- * Une seule carte, un seul anneau, une seule rangée de chiffres : passer du minuteur au chronomètre
- * fait évoluer ces mêmes éléments, rien n'est remplacé.
- */
+/** L'anneau et les chiffres : la seule partie de la carte qui se met à jour avec l'horloge. */
 @Composable
-fun TimerCard() {
-    val ctx = LocalContext.current
-    var tab by rememberSaveable { mutableIntStateOf(if (Chrono.active && !Timer.active) 1 else 0) }
-    var mins by rememberSaveable { mutableIntStateOf(5) }
+private fun Dial(tab: Int, mins: Int, tint: Color) {
     val now by clockMs(if (tab == 1 && Chrono.running) 100 else 200)
     val timer = tab == 0
-    val tint by animateColorAsState(if (timer) Amber else ChronoC, tween(Motion.LIQUID, easing = Motion.liquid), label = "tint")
     val el = Chrono.elapsed(now)
-    val idle = timer && !Timer.active && !Timer.done
     val prog = when { !timer -> (el % 60_000) / 60_000f; Timer.done -> 0f; Timer.active -> Timer.progress(now); else -> (mins / 60f).coerceAtMost(1f) }
     // changement d'onglet : l'anneau rejoint la nouvelle valeur ; ensuite il la suit exactement
     val ring = remember { Animatable(prog) }
@@ -101,7 +93,25 @@ fun TimerCard() {
         else ring.snapTo(prog)
     }
     val text = when { !timer -> Chrono.fmt(el, true); Timer.done -> "0:00"; Timer.active -> Timer.fmt(Timer.remaining(now)); else -> Timer.fmt(mins * 60_000L) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Ring(ring.value, tint, 60.dp, 6.dp, track = tint.copy(alpha = 0.18f))
+        Spacer(Modifier.width(16.dp))
+        Rolling(text, if (text.length > 6) 34.sp else 40.sp, C.cream, up = !timer)
+    }
+}
 
+/**
+ * Une seule carte, un seul anneau, une seule rangée de chiffres : passer du minuteur au chronomètre
+ * fait évoluer ces mêmes éléments, rien n'est remplacé.
+ */
+@Composable
+fun TimerCard() {
+    val ctx = LocalContext.current
+    var tab by rememberSaveable { mutableIntStateOf(if (Chrono.active && !Timer.active) 1 else 0) }
+    var mins by rememberSaveable { mutableIntStateOf(5) }
+    val timer = tab == 0
+    val tint by animateColorAsState(if (timer) Amber else ChronoC, tween(Motion.LIQUID, easing = Motion.liquid), label = "tint")
+    val idle = timer && !Timer.active && !Timer.done
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(C.night).padding(16.dp)) {
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(C.cream.copy(alpha = 0.08f)).padding(4.dp)) {
             WormBar(2, tab, { tab = it }, height = 42.dp, spec = { _, _ -> WormSpec.Fast }, label = { if (it == 0) "Minuteur" else "Chronomètre" }) { i, on ->
@@ -113,9 +123,7 @@ fun TimerCard() {
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Ring(ring.value, tint, 60.dp, 6.dp, track = tint.copy(alpha = 0.18f))
-            Spacer(Modifier.width(16.dp))
-            Rolling(text, if (text.length > 6) 34.sp else 40.sp, C.cream, up = !timer)
+            Dial(tab, mins, tint)
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(idle, enter = fadeIn(tween(200, 80)) + scaleIn(Motion.springSpec(), 0.8f), exit = fadeOut(tween(90)) + scaleOut(tween(120), 0.85f)) {
                 Row {

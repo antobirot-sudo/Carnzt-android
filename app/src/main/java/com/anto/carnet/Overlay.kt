@@ -115,7 +115,7 @@ class OverlayService : Service() {
         lp.gravity = Gravity.TOP or Gravity.LEFT
         if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         v.place(lp)
-        try { wm.addView(v, lp); view = v } catch (_: Exception) {}
+        try { wm.addView(v, lp); view = v; getSystemService(NotificationManager::class.java).notify(44, note()) } catch (_: Exception) {}
     }
 
     fun update() { view?.let { try { wm.updateViewLayout(it, lp) } catch (_: Exception) {} } }
@@ -137,6 +137,8 @@ class CapsuleView(private val s: OverlayService) : View(s) {
     private val num: Typeface = runCatching { ResourcesCompat.getFont(s, R.font.fraunces) }.getOrNull() ?: Typeface.SERIF
     private val txt: Typeface = runCatching { ResourcesCompat.getFont(s, R.font.dmsans) }.getOrNull() ?: Typeface.SANS_SERIF
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pn = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = num; fontVariationSettings = "'wght' 500, 'opsz' 60" }
+    private val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = txt; fontVariationSettings = "'wght' 600"; textAlign = Paint.Align.CENTER }
     private val rf = RectF()
     private val path = Path()
     private val h = Handler(Looper.getMainLooper())
@@ -171,7 +173,7 @@ class CapsuleView(private val s: OverlayService) : View(s) {
         fit()
     }
 
-    private fun timeW(t: String, size: Float): Float { p.typeface = num; p.textSize = d(size); val dw = p.measureText("0"); var x = 0f; for (c in t) x += if (c.isDigit()) dw else p.measureText(c.toString()); return x }
+    private fun timeW(t: String, size: Float): Float { pn.textSize = d(size); val dw = pn.measureText("0"); var x = 0f; for (c in t) x += if (c.isDigit()) dw else pn.measureText(c.toString()); return x }
     private fun tText() = Timer.fmt(Timer.remaining())
     private fun cText() = Chrono.fmt(Chrono.elapsed())
     private fun goal(): Pair<Float, Float> = when (mode) {
@@ -238,9 +240,9 @@ class CapsuleView(private val s: OverlayService) : View(s) {
 
     private fun al(col: Int, a: Float) = (col and 0xFFFFFF) or (((col ushr 24) * a).toInt() shl 24)
     private fun time(c: Canvas, t: String, x0: Float, cyy: Float, size: Float, col: Int): Float {
-        p.style = Paint.Style.FILL; p.typeface = num; p.textSize = d(size); p.color = col; p.textAlign = Paint.Align.CENTER
-        val dw = p.measureText("0"); val base = cyy - (p.fontMetrics.ascent + p.fontMetrics.descent) / 2; var x = x0
-        for (ch in t) { val k = if (ch.isDigit()) dw else p.measureText(ch.toString()); c.drawText(ch.toString(), x + k / 2, base, p); x += k }
+        pn.textSize = d(size); pn.color = col; pn.textAlign = Paint.Align.CENTER
+        val dw = pn.measureText("0"); val base = cyy - (pn.fontMetrics.ascent + pn.fontMetrics.descent) / 2; var x = x0
+        for (ch in t) { val k = if (ch.isDigit()) dw else pn.measureText(ch.toString()); c.drawText(ch.toString(), x + k / 2, base, pn); x += k }
         return x
     }
     private fun ring(c: Canvas, x: Float, y: Float, r: Float, a: Float) {
@@ -271,7 +273,7 @@ class CapsuleView(private val s: OverlayService) : View(s) {
     private fun playPause(c: Canvas, x: Float, y: Float, run: Boolean, col: Int) {
         if (run) bars(c, x, y, d(8f), col) else { p.style = Paint.Style.FILL; p.color = col; path.reset(); path.moveTo(x - d(4f), y - d(6.5f)); path.lineTo(x + d(7f), y); path.lineTo(x - d(4f), y + d(6.5f)); path.close(); c.drawPath(path, p) }
     }
-    private fun label(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int) { p.style = Paint.Style.FILL; p.typeface = Typeface.create(txt, Typeface.BOLD); p.textSize = d(size); p.textAlign = Paint.Align.CENTER; p.color = col; c.drawText(t, x, y - (p.fontMetrics.ascent + p.fontMetrics.descent) / 2, p) }
+    private fun label(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int) { pt.textSize = d(size); pt.color = col; c.drawText(t, x, y - (pt.fontMetrics.ascent + pt.fontMetrics.descent) / 2, pt) }
 
     private fun drawOpen(c: Canvas, a: Float) {
         var y = d(8f) + d(26f) + (1 - a) * d(8f)
