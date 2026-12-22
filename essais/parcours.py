@@ -90,7 +90,9 @@ if isl:
     film('ile',5,lambda:(tap(*isl,1.1),tap(300,2000,.9)),'select=not(mod(n\\,2)),scale=300:-1,crop=300:330:0:0,tile=5x6')
     tap(*isl,1.2); shot('09_panneau'); tap(300,2000,.8)
     for _ in range(4): tap(*isl,0); tap(300,2000,0)
-    time.sleep(.8); shot('10_ile_apres'); alive('ouvrir/fermer vite')
+    time.sleep(1.2)
+    if find('En cours'): tap(300,2000,1)
+    shot('10_ile_apres'); alive('ouvrir/fermer vite')
 # note avec minuteur
 tap(*T[1],.9); shot('11_notes')
 n=find('Corps purs')
