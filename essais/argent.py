@@ -3,7 +3,15 @@ import subprocess as sp, time, re, os, datetime, json
 O='out'; os.makedirs(O,exist_ok=True); P='com.anto.argent'
 log=open(O+'/journal.txt','w')
 def say(*a): print(*a,flush=True); print(*a,file=log,flush=True)
-def sh(c,t=60): return sp.run('adb '+c,shell=True,capture_output=True,text=True,timeout=t).stdout
+import signal, threading, tempfile
+def sh(c,t=40):
+    """jamais bloquant : tout le groupe de processus est coupé au bout de t secondes"""
+    f=tempfile.TemporaryFile(); p=sp.Popen('adb '+c,shell=True,stdin=sp.DEVNULL,stdout=f,stderr=sp.DEVNULL,start_new_session=True)
+    try: p.wait(t)
+    except sp.TimeoutExpired:
+        os.killpg(p.pid,signal.SIGKILL); say('LENT',c[:60])
+    f.seek(0); return f.read().decode('utf8','replace')
+threading.Timer(400,lambda:(say('ARRÊT 400 s'),os._exit(0))).start()
 D=2.8125
 def shot(n): sp.run(f'adb exec-out screencap -p > {O}/{n}.png && ffmpeg -loglevel error -y -i {O}/{n}.png -vf scale=540:-1 -q:v 4 {O}/{n}.jpg && rm {O}/{n}.png',shell=True)
 def tap(x,y,w=.6): sh(f'shell input tap {int(x)} {int(y)}'); time.sleep(w)
@@ -27,7 +35,7 @@ def go(t,w=.7):
     tap(*p,w); return True
 def film(n,sec,act,frames,fps=30):
     """filme pendant une action et garde quelques images en planche"""
-    r=sp.Popen(f'adb shell screenrecord --size 720x1560 --bit-rate 12000000 --time-limit {sec} /sdcard/{n}.mp4',shell=True); time.sleep(1.2); act(); r.wait(); time.sleep(.6)
+    r=sp.Popen(f'adb shell screenrecord --size 720x1560 --bit-rate 12000000 --time-limit {sec} /sdcard/{n}.mp4',shell=True); time.sleep(1.2); act(); r.wait(sec+20); time.sleep(.6)
     sh(f'pull /sdcard/{n}.mp4 {O}/{n}.mp4')
     sp.run(f'ffmpeg -loglevel error -y -i {O}/{n}.mp4 -vf "{frames}" -frames:v 1 -q:v 3 {O}/film_{n}.jpg',shell=True)
 def crash(): 
@@ -98,3 +106,4 @@ def ile():
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
+log.flush(); os._exit(0)
