@@ -34,7 +34,7 @@ def crash():
 def alive(k):
     ok=bool(sh(f'shell pidof {P}').strip()); say(('ok  ' if ok and not crash() else 'KO  ')+k); return ok
 
-sh('shell wm size 1080x2340'); sh('shell wm density 450'); sh('logcat -c'); sh('logcat -b crash -c')
+say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('logcat -c'); sh('logcat -b crash -c')
 now=datetime.datetime.now(); 
 sh('shell settings put system time_12_24 24')
 say(sh('install -r app/build/outputs/apk/debug/app-debug.apk',180))
@@ -51,7 +51,7 @@ def tab(i):
     q=find(['Aujourd','Notes','Tâches'][i]) ; return q
 row=[m for m in re.finditer(r'<node [^>]*>',x) if 'Notes' in m[0] or 'Aujourd' in m[0] or 'Tâches' in m[0]]
 def bounds(s): return list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s).groups()))
-bot=sorted([bounds(m[0]) for m in row if bounds(m[0])[1]>1900])
+bot=sorted([bounds(m[0]) for m in row if bounds(m[0])[1]>1900 and 'content-desc=""' not in m[0]])
 say('onglets',bot)
 T=[((b[0]+b[2])/2,(b[1]+b[3])/2) for b in bot][:3]
 F=find('Ajouter',x); say('plus',F)
