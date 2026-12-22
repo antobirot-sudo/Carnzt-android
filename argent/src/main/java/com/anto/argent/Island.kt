@@ -30,6 +30,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -86,6 +87,9 @@ private val typefaces = HashMap<String, Typeface>()
 private fun inter(c: Context, w: Int): FontFamily = FontFamily(typefaces.getOrPut("i$w") {
     runCatching { Typeface.Builder(c.assets, "fonts/inter.ttf").setFontVariationSettings("'wght' $w").build() }.getOrNull() ?: Typeface.DEFAULT
 })
+private fun bodoni(c: Context): FontFamily = FontFamily(typefaces.getOrPut("b") {
+    runCatching { Typeface.Builder(c.assets, "fonts/bodoni.ttf").setFontVariationSettings("'wght' 500, 'opsz' 18").build() }.getOrNull() ?: Typeface.SERIF
+})
 private fun symbols(c: Context): FontFamily = FontFamily(typefaces.getOrPut("s") {
     runCatching { Typeface.Builder(c.assets, "fonts/symbols.ttf").setFontVariationSettings("'FILL' 0, 'wght' 400").build() }.getOrNull() ?: Typeface.DEFAULT
 })
@@ -124,27 +128,32 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     val c = androidx.compose.ui.platform.LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val f400 = remember { inter(c, 400) }; val f600 = remember { inter(c, 600) }; val f700 = remember { inter(c, 700) }
+    val f400 = remember { inter(c, 400) }; val f600 = remember { inter(c, 600) }; val f700 = remember { inter(c, 700) }; val fBod = remember { bodoni(c) }
     val sym = remember { symbols(c) }
 
-    val rs = maxOf(28f, Isl.camD + 10f)
+    // au repos la forme a la taille de la caméra et reste invisible : il n'y a que l'objectif
+    val rs = if (Isl.camD > 0f) Isl.camD.coerceIn(14f, 40f) else 22f
     val camX = if (Isl.camX < 0) screenW.value / 2 else Isl.camX
-    val top = Isl.camY - rs / 2
+    val camY = Isl.camY
+    val openTop = maxOf(4f, camY - rs / 2 - 8f)
     val W = minOf(screenW.value - 24f, 360f)
-    val H = rs + 10f + 476f
-    val pillW = minOf(screenW.value - 48f, 290f)
-    val pillH = maxOf(42f, rs + 8f)
+    val H = camY + rs / 2 - openTop + 10f + 476f
+    // la capsule est centrée sur l'objectif, qui reste dans l'espace vide du milieu
+    val pillH = (2f * (camY - 3f)).coerceIn(rs + 8f, maxOf(rs + 8f, 40f))
+    val gap = rs + 14f
+    val pillW = minOf(screenW.value - 24f, 300f)
 
     var ph by remember { mutableStateOf(Ph.Idle) }
     // valeurs animées : lues seulement pendant la mise en page et le dessin, jamais pendant la composition
     val sw = remember { Animatable(rs) }; val sh = remember { Animatable(rs) }; val sr = remember { Animatable(rs / 2) }
     val bump = remember { Animatable(1f) }
-    val panelA = remember { Animatable(0f) }; val pillA = remember { Animatable(0f) }; val ringA = remember { Animatable(1f) }; val scrimA = remember { Animatable(0f) }
-    val halo = remember { Animatable(0f) }; val fly = remember { Animatable(0f) }; val flyA = remember { Animatable(0f) }
+    val panelA = remember { Animatable(0f) }; val pillA = remember { Animatable(0f) }; val scrimA = remember { Animatable(0f) }
+    val glow = remember { Animatable(0f) }; val body = remember { Animatable(0f) }; val oy = remember { Animatable(0f) }
+    val fly = remember { Animatable(0f) }; val flyA = remember { Animatable(0f) }
     val count = remember { Animatable(0f) }
     var showPanel by remember { mutableStateOf(false) }; var showPill by remember { mutableStateOf(false) }
-    var showRing by remember { mutableStateOf(true) }; var showScrim by remember { mutableStateOf(false) }
-    var showFly by remember { mutableStateOf(false) }; var showHalo by remember { mutableStateOf(false) }
+    var showScrim by remember { mutableStateOf(false) }
+    var showFly by remember { mutableStateOf(false) };
 
     var type by remember { mutableStateOf('d') }
     var cat by remember { mutableIntStateOf(4) }
@@ -160,7 +169,6 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     val shake = remember { Animatable(0f) }
     var pillJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var pop by remember { mutableIntStateOf(0) }
-    val ringP by animateFloatAsState(Isl.prog.coerceIn(0.004f, 1f), tween(900, easing = FastOutSlowInEasing), label = "ring")
 
     val springOpen = spring<Float>(dampingRatio = .82f, stiffness = 340f)
     val springPill = spring<Float>(dampingRatio = .8f, stiffness = 300f)
@@ -169,6 +177,10 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     fun shapeTo(w: Float, h: Float, r: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
         scope.launch { sw.animateTo(w, spec) }; scope.launch { sh.animateTo(h, spec) }; scope.launch { sr.animateTo(r, spec) }
     }
+    /** Un reflet glacier fait une fois le tour du bord. */
+    fun shine() { scope.launch { glow.snapTo(0f); glow.animateTo(1f, tween(1150, easing = LinearEasing)); glow.snapTo(0f) } }
+    /** Haut de la forme : 0 = centrée sur l'objectif, 1 = panneau ouvert. */
+    fun yTo(v: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) { scope.launch { oy.animateTo(v, spec) } }
     fun shakeIt() { tick(c, true); scope.launch { shake.snapTo(0f); shake.animateTo(1f, tween(320, easing = LinearEasing)); shake.snapTo(0f) } }
 
     // Une seule chorégraphie qui se chevauche : chaque élément part pendant que le précédent finit, jamais l'un après l'autre.
@@ -182,8 +194,8 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
         ph = Ph.Open; Isl.isOpen = true; tick(c)
         showPanel = true; showScrim = true;
         scope.launch { pillA.animateTo(0f, tween(110)); showPill = false }
-        scope.launch { ringA.animateTo(0f, tween(150, easing = soft)); showRing = false }
         scope.launch { scrimA.animateTo(1f, tween(320, easing = soft)) }
+        scope.launch { body.snapTo(1f) }; yTo(1f, springOpen); shine()
         shapeTo(W, H, 44f, springOpen)
         scope.launch { delay(40); panelA.animateTo(1f, tween(280, easing = soft)) }
     }
@@ -193,14 +205,12 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
         scope.launch { panelA.animateTo(0f, tween(120)); showPanel = false }
         scope.launch { pillA.animateTo(0f, tween(160, easing = soft)); showPill = false }
         scope.launch { scrimA.animateTo(0f, tween(260, easing = soft)); showScrim = false }
-        // l'anneau revient pendant que la forme se rétracte, pas après
-        showRing = true
-        scope.launch { delay(140); ringA.animateTo(1f, tween(280, easing = soft)) }
-        scope.launch { delay(170); showHalo = true; halo.snapTo(0f); halo.animateTo(1f, tween(900, easing = soft)); showHalo = false }
+        // la forme rentre dans l'objectif et s'efface en y arrivant
+        yTo(0f, shrink)
         scope.launch {
             launch { sw.animateTo(rs, shrink) }; launch { sr.animateTo(rs / 2, shrink) }
             sh.animateTo(rs, shrink)
-            if (ph == Ph.Closing) ph = Ph.Idle
+            if (ph == Ph.Closing) { body.animateTo(0f, tween(90)); if (ph == Ph.Closing) ph = Ph.Idle }
         }
     }
 
@@ -223,7 +233,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
             launch { panelA.animateTo(0f, tween(130)); showPanel = false }
             launch { scrimA.animateTo(0f, tween(340, easing = soft)); showScrim = false }
             Isl.isOpen = false
-            shapeTo(pillW, pillH, pillH / 2, springPill)
+            yTo(0f, springPill); shapeTo(pillW, pillH, pillH / 2, springPill); launch { delay(260); shine() }
             launch { fly.animateTo(1f, spring(dampingRatio = .88f, stiffness = 260f)) }
             launch { delay(230); pillA.animateTo(1f, tween(240, easing = soft)) }
             delay(280); ph = Ph.Done
@@ -239,10 +249,10 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
         pillJob?.cancel()
         pillCat = CATS[p.type]?.getOrNull(p.cat) ?: CATS.getValue('d')[4]
         flyGain = p.type == 'g'; flyText = p.text; soldeTxt = if (p.priv) "••••" else euro0(p.old)
-        ph = Ph.Done; showPill = true
+        ph = Ph.Done; showPill = true; tick(c)
+        scope.launch { body.snapTo(1f) }; yTo(0f, springPill); scope.launch { delay(180); shine() }
         shapeTo(pillW, pillH, pillH / 2, springPill)
         pillJob = scope.launch {
-            launch { ringA.animateTo(0f, tween(140, easing = soft)); if (ph == Ph.Done) showRing = false }
             launch { delay(130); pillA.animateTo(1f, tween(240, easing = soft)) }
             if (!p.priv) { count.snapTo(p.old); delay(620); count.animateTo(p.new, tween(700, easing = soft)) { soldeTxt = euro0(value) } } else delay(1300)
             delay(1700)
@@ -285,7 +295,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
 
         Box(
             Modifier
-                .offset { IntOffset((camX.dp.toPx() - sw.value.dp.toPx() / 2).roundToInt(), top.dp.roundToPx()) }
+                .offset { IntOffset((camX.dp.toPx() - sw.value.dp.toPx() / 2).roundToInt(), ((camY - sh.value / 2) * (1f - oy.value) + openTop * oy.value).dp.roundToPx()) }
                 .layout { m, _ ->
                     val w = sw.value.dp.roundToPx().coerceAtLeast(1); val h = sh.value.dp.roundToPx().coerceAtLeast(1)
                     val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
@@ -293,59 +303,73 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
                 }
                 .graphicsLayer {
                     val r = sr.value.coerceIn(0f, minOf(sw.value, sh.value) / 2)
+                    alpha = body.value
                     shape = RoundedCornerShape(r.dp); clip = true
                     scaleX = bump.value; scaleY = bump.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, .5f)
                 }
                 .background(Color.Black)
-        ) {
-            if (showRing) {
-                val press = remember { MutableInteractionSource() }
-                val pressed by press.collectIsPressedAsState()
-                val sc by animateFloatAsState(if (pressed) .86f else 1f, spring(.6f, 600f), label = "p")
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = ringA.value; val g = .72f + .28f * ringA.value; scaleX = sc * g; scaleY = sc * g }
-                    .pointerInput(Unit) {
-                        detectTapGestures(onPress = {
-                            val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
-                            val ok = tryAwaitRelease()
-                            if (ph == Ph.Idle && ok) { job.cancel(); open() } else job.cancel()
-                        })
-                    }) {
-                    Canvas(Modifier.fillMaxSize().padding(1.dp)) {
-                        val stroke = 2.6.dp.toPx(); val rad = size.minDimension / 2 - stroke / 2
-                        drawCircle(Color(0xFF1B2A3A), rad, style = Stroke(stroke))
-                        drawArc(Color(0xFF91CCF5), -90f, 360f * ringP, false,
-                            topLeft = Offset(size.width / 2 - rad, size.height / 2 - rad), size = androidx.compose.ui.geometry.Size(rad * 2, rad * 2), style = Stroke(stroke, cap = StrokeCap.Round))
+                .drawWithContent {
+                    // noir pur autour de l'objectif, nuit bleutée vers le bas quand le panneau est ouvert
+                    val p = panelA.value.coerceIn(0f, 1f)
+                    if (p > 0f) drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, .35f to Color(0x6607121F), 1f to Color(0xFF0C2136)), alpha = p)
+                    drawContent()
+                    val big = ((sw.value - rs) / 60f).coerceIn(0f, 1f)
+                    if (big > 0f) {
+                        val r = sr.value.coerceIn(0f, minOf(sw.value, sh.value) / 2).dp.toPx(); val line = 1.dp.toPx()
+                        val o = Offset(line / 2, line / 2); val z = androidx.compose.ui.geometry.Size(size.width - line, size.height - line); val cr = androidx.compose.ui.geometry.CornerRadius(r, r)
+                        drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x14C8E2F6), Color(0x4DC8E2F6))), o, z, cr, alpha = big, style = Stroke(line))
+                        val g = glow.value
+                        if (g > 0f && g < 1f) {
+                            val at = Offset(size.width * (g * 1.7f - .35f), size.height * (g * 1.7f - .35f))
+                            drawRoundRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF2F9FF), Color(0xCC91CCF5), Color.Transparent), at, size.width * .34f), o, z, cr, alpha = kotlin.math.sin(g * Math.PI).toFloat().coerceIn(0f, 1f), style = Stroke(line * 1.8f))
+                        }
                     }
                 }
-            }
+        ) {
             if (showPanel) Box(
                 Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(W.dp, H.dp)
                     .graphicsLayer { alpha = panelA.value; translationY = (1f - panelA.value) * -10.dp.toPx() }
             ) {
-                Panel(rs, f400, f600, f700, sym, type, cat, pro, day, note, amt, saved, shake.value, pop, onType, onCat, onPro, onDay, onNote, onKey, onSaveClick)
+                Panel(camY + rs / 2 - openTop, fBod, f400, f600, f700, sym, type, cat, pro, day, note, amt, saved, shake.value, pop, onType, onCat, onPro, onDay, onNote, onKey, onSaveClick)
             }
             if (showPill) Row(
-                Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).requiredSize(pillW.dp, pillH.dp)
-                    .graphicsLayer { alpha = pillA.value; translationY = (1f - pillA.value) * 4.dp.toPx() }
-                    .clickable(remember { MutableInteractionSource() }, null) { if (ph == Ph.Done) toIdle() }
-                    .padding(horizontal = 9.dp),
+                Modifier.wrapContentSize(Alignment.Center, unbounded = true).requiredSize(pillW.dp, pillH.dp)
+                    .clickable(remember { MutableInteractionSource() }, null) { if (ph == Ph.Done) toIdle() },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(pillCat.color), contentAlignment = Alignment.Center) {
-                    Text(pillCat.icon, fontFamily = sym, fontSize = 16.sp, color = Color(0xFF06101C))
+                // montant à gauche de l'objectif, solde à droite : les deux sortent du centre
+                Row(Modifier.weight(1f).fillMaxHeight().padding(start = 7.dp).graphicsLayer { alpha = pillA.value; translationX = (1f - pillA.value) * 46.dp.toPx(); val k = .7f + .3f * pillA.value; scaleX = k; scaleY = k },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    val ic = pillH - 13f
+                    Box(Modifier.size(ic.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFD6ECFC), Color(0xFF6FA9DC)))), contentAlignment = Alignment.Center) {
+                        Text(pillCat.icon, fontFamily = sym, fontSize = (ic * .62f).sp, color = Color(0xFF06101C))
+                    }
+                    Spacer(Modifier.width(7.dp))
+                    Text(flyText, fontFamily = f600, fontSize = 13.5.sp, letterSpacing = (-.2).sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1, softWrap = false)
                 }
-                Spacer(Modifier.width(9.dp))
-                Text(flyText, fontFamily = f700, fontSize = 15.sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1)
-                Spacer(Modifier.weight(1f))
-                Text("Solde ", fontFamily = f400, fontSize = 12.sp, color = GRAY)
-                Text(soldeTxt, fontFamily = f600, fontSize = 13.sp, color = Color(0xFF91CCF5), maxLines = 1)
+                Spacer(Modifier.width(gap.dp))
+                Row(Modifier.weight(1f).fillMaxHeight().padding(end = 14.dp).graphicsLayer { alpha = pillA.value; translationX = (pillA.value - 1f) * 46.dp.toPx(); val k = .7f + .3f * pillA.value; scaleX = k; scaleY = k },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                    Text(soldeTxt, fontFamily = fBod, fontSize = 18.sp, color = Color(0xFFF5F9FC), maxLines = 1, softWrap = false)
+                }
             }
         }
+        // zone à toucher, plus large que l'objectif et sans rien dessiner
+        if (ph == Ph.Idle) Box(
+            Modifier.offset { IntOffset((camX - 26f).dp.roundToPx(), maxOf(0f, camY - 26f).dp.roundToPx()) }.size(52.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(onPress = {
+                        val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
+                        val ok = tryAwaitRelease()
+                        job.cancel(); if (ph == Ph.Idle && ok) open()
+                    })
+                }
+        )
         // le montant qui vole du clavier vers la pilule
         if (showFly) {
-            val startY = top + rs + 113f; val endY = top + pillH / 2
-            val startX = camX; val endX = camX - pillW / 2 + 44f + flyText.length * 4.3f
-            Text(flyText, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-1.5).sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1, softWrap = false,
+            val startY = camY + rs / 2 + 113f; val endY = camY
+            val startX = camX; val endX = camX - pillW / 2 + pillH + 3f + flyText.length * 3.7f
+            Text(flyText, fontFamily = fBod, fontSize = 50.sp, letterSpacing = (-1).sp, color = if (flyGain) Color(0xFFBFE1FA) else Color.White, maxLines = 1, softWrap = false,
                 modifier = Modifier.wrapContentSize(unbounded = true)
                     .layout { m, cons -> val p = m.measure(cons.copy(minWidth = 0, minHeight = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)); layout(0, 0) {
                         val t = fly.value
@@ -353,17 +377,12 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
                         p.placeWithLayer(x - p.width / 2, y - p.height / 2) { val s = 1f - t * (1f - 15f / 50f); scaleX = s; scaleY = s; alpha = flyA.value }
                     } })
         }
-        if (showHalo) Box(
-            Modifier.offset { IntOffset(((camX - rs / 2).dp.toPx()).roundToInt(), top.dp.roundToPx()) }.size(rs.dp)
-                .graphicsLayer { val s = 1f + halo.value * .9f; scaleX = s; scaleY = s; alpha = (1f - halo.value) * .5f }
-                .background(Color(0xFF91CCF5), CircleShape)
-        )
     }
 }
 
 @Composable
 private fun Panel(
-    rs: Float, f400: FontFamily, f600: FontFamily, f700: FontFamily, sym: FontFamily,
+    rs: Float, fBod: FontFamily, f400: FontFamily, f600: FontFamily, f700: FontFamily, sym: FontFamily,
     type: Char, cat: Int, pro: Boolean, day: Int, note: String, amt: String, saved: Boolean, shake: Float, pop: Int,
     onType: (Char) -> Unit, onCat: (Int) -> Unit, onPro: (Boolean) -> Unit, onDay: () -> Unit, onNote: (String) -> Unit, onKey: (String) -> Unit, onSave: () -> Unit
 ) {
@@ -399,7 +418,7 @@ private fun Panel(
         val sx = if (shake > 0f) kotlin.math.sin(shake * Math.PI * 6).toFloat() * (1f - shake) * 10f else 0f
         Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(58.dp).graphicsLayer { translationX = sx.dp.toPx(); scaleX = popA.value; scaleY = popA.value },
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = f700, fontSize = 50.sp, letterSpacing = (-2).sp, color = if (amt.isEmpty()) Color(0xFF2A4059) else Color.White, maxLines = 1)
+            Text((if (type == 'g' && amt.isNotEmpty()) "+" else "") + amt.ifEmpty { "0" }, fontFamily = fBod, fontSize = 50.sp, letterSpacing = (-1).sp, color = if (amt.isEmpty()) Color(0xFF2A4059) else Color.White, maxLines = 1)
             Text(" €", fontFamily = f600, fontSize = 22.sp, color = Color(0xFF8095A9))
         }
         Text(cats[cat].label, fontFamily = f600, fontSize = 12.sp, color = cats[cat].color, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().height(16.dp))

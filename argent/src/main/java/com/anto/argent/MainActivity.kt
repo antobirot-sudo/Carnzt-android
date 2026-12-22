@@ -146,12 +146,19 @@ class MainActivity : ComponentActivity() {
             var cx = w / 2f
             var cy = sb / 2f
             var cd = 0f
-            ins.displayCutout?.boundingRects
-                ?.firstOrNull { it.top <= sb + 4 && it.width() < w / 2 }
-                ?.let {
-                    cx = it.exactCenterX(); cy = it.exactCenterY()
-                    cd = minOf(it.width(), it.height()).toFloat()
-                }
+            // le tracé exact de l'objectif quand Android le donne (12+), sinon sa boîte englobante
+            fun ok(b: android.graphics.RectF?) = b != null && b.width() > 4 && b.width() < w / 2 && b.top <= sb + 4
+            var box: android.graphics.RectF? = null
+            if (Build.VERSION.SDK_INT >= 31) runCatching {
+                ins.toWindowInsets()?.displayCutout?.cutoutPath?.let { p -> box = android.graphics.RectF().also { b -> p.computeBounds(b, true) } }
+            }
+            if (!ok(box)) box = ins.displayCutout?.boundingRects?.firstOrNull { it.top <= sb + 4 && it.width() < w / 2 }?.let { android.graphics.RectF(it) }
+            val hole = box
+            if (hole != null && ok(hole)) {
+                cx = hole.centerX(); cd = minOf(hole.width(), hole.height())
+                // certains téléphones comptent la bande au-dessus de l'objectif : le cercle est alors collé en bas de la boîte
+                cy = if (hole.top <= 1f && hole.height() > hole.width() * 1.08f) hole.bottom - hole.width() / 2 else hole.centerY()
+            }
             Isl.camX = cx / d; Isl.camY = cy / d; Isl.camD = cd / d
             val js = "window.setInsets&&setInsets(${sb / d},${nb / d},${cx / d},${cy / d},${cd / d})"
             // on ne repousse les marges à la page que si elles changent : pas de recalcul pendant une animation
