@@ -185,7 +185,7 @@ class MediumWidget : GlanceAppWidget() {
     @Composable private fun V(evs: List<Ev>) {
         val c = LocalContext.current; val day = Store.day(); val d = LocalDate.now(); val ev = evs.firstOrNull { it.start.toLocalDate() == d }
         Row(GlanceModifier.fillMaxSize().cornerRadius(28.dp).background(paper).padding(horizontal = 16.dp, vertical = 12.dp).clickable(go(c, "today")), verticalAlignment = Alignment.CenterVertically) {
-            Column(GlanceModifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(GlanceModifier.width(74.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(cap1(weekday(d)), style = st(17, ink, FontWeight.Medium, serif = true, italic = true), maxLines = 1)
                 Spacer(GlanceModifier.height(6.dp))
                 Box(GlanceModifier.size(62.dp), contentAlignment = Alignment.Center) {
@@ -193,7 +193,7 @@ class MediumWidget : GlanceAppWidget() {
                     Text("${day.done}/${day.list.size}", style = st(16, ink, FontWeight.Medium, serif = true))
                 }
             }
-            Spacer(GlanceModifier.width(12.dp))
+            Spacer(GlanceModifier.width(6.dp))
             Column(GlanceModifier.defaultWeight()) {
                 val l = day.open.take(if (ev == null) 3 else 2)
                 if (l.isEmpty()) Text(if (day.list.isEmpty()) "Rien de prévu aujourd’hui" else "Journée terminée", style = st(17, ink, FontWeight.Medium, serif = true), maxLines = 2)
@@ -205,7 +205,7 @@ class MediumWidget : GlanceAppWidget() {
                 if (ev != null) Text("Agenda · ${ev.title}", style = st(12, terra, FontWeight.Medium), maxLines = 1, modifier = GlanceModifier.padding(start = 8.dp, top = 4.dp))
             }
             Spacer(GlanceModifier.width(8.dp))
-            RoundB("plus", 44, one(ACC), one(Color.White), go(c, "task"))
+            RoundB("plus", 38, one(ACC), one(Color.White), go(c, "task"), 15)
         }
     }
 }

@@ -1,6 +1,6 @@
 """Exécute le parcours bloc par bloc : un bloc raté n'empêche pas les suivants."""
 import re, traceback
-src=open('essais/parcours.py').read(); g={}
+src=open('essais/court.py').read(); g={}
 for b in re.split(r'\n(?=# )',src):
     try: exec(compile(b,b[:40],'exec'),g)
     except Exception as e:
