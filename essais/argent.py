@@ -77,47 +77,15 @@ def nouvelle():
     sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); shot('n0'); alive('ouverture'); say('solde après mise à jour :',solde(),js("JSON.stringify([...document.fonts].map(f=>f.family+f.status))"),js("JSON.stringify(NOX._dbg.stats())"))
     js("NOX.quality('eco')")
 @bloc
-def tuiles():
-    global ws
-    def tour(n):
-        js("NOX.theme('horizon')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(4); shot(n+'_h1'); time.sleep(8); shot(n+'_h2')
-        js("NOX.theme('minuit')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(3); at('.tab[data-t=postes]',4); at('.tab[data-t=home]',4); shot(n+'_r1'); time.sleep(6); shot(n+'_r2')
-    pass
-@bloc
-def ajout():
-    say('allègement',js('JSON.stringify(NOX._dbg.stats())'))
-    for k in range(4):
-        at('#plus',4)
-        if js("document.querySelector('#form').classList.contains('on')"): break
-    shot('n1'); at('#form [data-v=g]',3); at('#form .fkeys button:nth-child(5)',2); at('#form .fkeys button:nth-child(11)',3); shot('n2')
-    film('save',7,lambda:at('#form .fok',.1),'fps=6,scale=200:-1,tile=9x4'); say('après +50 :',solde()); shot('n3'); alive('ajout')
-@bloc
-def camera():
-    tap(540,38,2.2); shot('cam'); sh('shell input keyevent 4'); time.sleep(1.5); alive('ile')
-@bloc
-def themes():
-    geo="(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return s+':-';const r=e.getBoundingClientRect();return s+':'+[r.left,r.top,r.width,r.height].map(Math.round)};return [q('#bal'),q('.panel'),q('.goals'),'st='+document.querySelector('#view').scrollTop,document.querySelectorAll('.panel').length+' panneaux'].join(' ')})()"
-    for t in ('horizon','aurore','minuit'):
-        js(f"NOX.theme('{t}')"); time.sleep(3); shot('th_'+t+'_1'); js("NOX._dbg.settle&&NOX._dbg.settle()"); time.sleep(2); js("NOX.pause(true)"); time.sleep(4); shot('th_'+t+'_2'); say(t,js(geo)); js("NOX.pause(false)")
-    alive('themes')
-@bloc
-def onglets():
-    js("NOX.pause(true)")
-    for t in ('mois','mouv','postes'): at(f'.tab[data-t={t}]',4); shot('t_'+t)
-    at('.tab[data-t=home]',4); shot('t_home'); at('#brand',4); shot('reglages'); sh('shell input keyevent 4'); time.sleep(2); js("NOX.pause(false)")
-@bloc
-def widgets():
-    for w in 'soa':
-        js(f"Native.pin('{w}')"); time.sleep(3); shot('pin_'+w); go('Add to home screen',2) or go('Add automatically',2)
-        sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5)
-    sh('shell input keyevent 3'); time.sleep(3); shot('accueil'); say('accueil:',txt()[:500])
-    p=find('Masquer ou montrer')
-    if p: tap(*p,3); shot('accueil2'); sh(f'shell am start -n {P}/.MainActivity'); time.sleep(2); say('masqué dans l’appli :',solde()); at('#eye'); sh('shell input keyevent 3'); time.sleep(2)
-    p=find('Nouvel investissement')
-    if p: tap(*p,4); shot('w_inv'); say('formulaire :',js("document.querySelector('#form').className+' '+(document.querySelector('#form [data-v=i]')||{}).className"))
-    sh('shell input keyevent 3'); time.sleep(1.5); p=find('Nouvelle dépense')
-    if p: sh(f'shell am kill {P}'); sh(f'shell am force-stop {P}') if False else None; tap(*p,8); shot('w_dep'); global ws; ws=None; say('dépense :',js("document.querySelector('#form').className"))
-    alive('widgets')
+def ile():
+    js("NOX.pause(true)"); say(sh('shell dumpsys window displays | grep -m2 -i -E "cutout"')[:400]); shot('i_repos')
+    def cap(): js("Native.pill(JSON.stringify({type:'d',cat:4,text:'−12,50 €',old:468.45,new:455.95,priv:false}))")
+    film('capsule',7,cap,'fps=12,crop=720:160:0:0,scale=360:-1,tile=5x14')
+    cap(); time.sleep(2.2); sh('shell screencap -p /sdcard/c.png'); sh(f'pull /sdcard/c.png {O}/capsule.png'); time.sleep(5)
+    film('panneau',6,lambda:tap(540,40,.1),'fps=8,scale=220:-1,tile=8x5'); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(4); shot('i_ferme')
+    tap(540,40,4)
+    for t in ('1','2'): go(t)
+    shot('i_12'); film('envoi',7,lambda:go('Enregistrer',.1),'fps=8,scale=220:-1,tile=8x6'); time.sleep(3); say('solde',solde()); shot('i_fin'); alive('ile')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
