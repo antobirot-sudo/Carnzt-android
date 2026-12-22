@@ -146,13 +146,16 @@ fun CarnetApp() {
             return Offset.Zero
         }
     } }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    LaunchedEffect(tab, stage.id, fab, Isle.panel) { focus.clearFocus(true) }
     LaunchedEffect(tab) { slim = false }
 
     val todayS = rememberLazyListState(); val notesS = rememberLazyStaggeredGridState(); val tasksS = rememberLazyListState()
-    val past = with(LocalDensity.current) { 84.dp.toPx() }
-    val stuck by remember { derivedStateOf { when (tab) { 0 -> todayS.firstVisibleItemIndex > 1 || todayS.firstVisibleItemIndex == 1 && todayS.firstVisibleItemScrollOffset > past * 0.6f
-        1 -> notesS.firstVisibleItemIndex > 0 || notesS.firstVisibleItemScrollOffset > past * 1.1f
-        else -> tasksS.firstVisibleItemIndex > 1 || tasksS.firstVisibleItemIndex == 1 && tasksS.firstVisibleItemScrollOffset > past * 0.3f } } }
+    val near = with(LocalDensity.current) { 22.dp.toPx() }
+    // le titre compact prend le relais juste avant que le grand n'atteigne l'île
+    val stuck by remember { derivedStateOf { when (tab) { 0 -> todayS.firstVisibleItemIndex > 1 || todayS.firstVisibleItemIndex == 1 && todayS.firstVisibleItemScrollOffset > near
+        1 -> notesS.firstVisibleItemIndex > 0 || notesS.firstVisibleItemScrollOffset > near
+        else -> tasksS.firstVisibleItemIndex > 0 || tasksS.firstVisibleItemScrollOffset > near } } }
 
     BackHandler(tab != 0) { tab = 0 }
     BackHandler(fab) { fab = false }

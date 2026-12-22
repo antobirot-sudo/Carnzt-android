@@ -139,7 +139,7 @@ for k in ('+ Minuteur','+ Aujourd','+ Prochaine'):
 swipe(1000,(find('+ Prochaine') or (0,1200))[1],100,(find('+ Prochaine') or (0,1200))[1],300,.6)
 for k in ('+ Chrono','+ Notes','+ Focus'):
     if go(k,2): go('Add',1.5) or go('Ajouter',1.5)
-shot('27a_reglages_widgets'); sh('shell input keyevent 3'); time.sleep(3); shot('27b_widgets'); swipe(900,1200,100,1200,200,1.5); shot('27c_widgets'); swipe(900,1200,100,1200,200,1.5); shot('27d_widgets')
+shot('27a_reglages_widgets'); sh('shell input keyevent 3'); time.sleep(3); shot('27b_widgets'); swipe(100,1500,900,1500,200,1.5); shot('27c_widgets'); swipe(100,1500,900,1500,200,1.5); shot('27d_widgets')
 sh('shell cmd uimode night yes'); time.sleep(3); shot('27e_widgets_nuit'); sh('shell cmd uimode night no')
 sh(f'shell am start -n {P}/.MainActivity'); time.sleep(1.5); sh('shell input keyevent 4'); time.sleep(1)
 # horizontal
