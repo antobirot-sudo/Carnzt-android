@@ -188,6 +188,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     val soft = FastOutSlowInEasing
 
     fun open() {
+        android.util.Log.i("NOXI", "open ph=$ph")
         if (ph == Ph.Open || ph == Ph.Saving) return
         pillJob?.cancel()
         type = 'd'; cat = 4; pro = false; day = 0; note = ""; amt = ""; saved = false
@@ -201,6 +202,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     }
 
     fun toIdle() {
+        android.util.Log.i("NOXI", "toIdle ph=$ph")
         ph = Ph.Closing; Isl.isOpen = false; focus.clearFocus()
         scope.launch { panelA.animateTo(0f, tween(120)); showPanel = false }
         scope.launch { pillA.animateTo(0f, tween(160, easing = soft)); showPill = false }
@@ -266,6 +268,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
     LaunchedEffect(Unit) { delay(500); if (ph == Ph.Idle) { panelA.snapTo(0f); showPanel = true; delay(120); if (ph == Ph.Idle) showPanel = false } }
     LaunchedEffect(Isl.openReq) { if (Isl.openReq > 0) open() }
     LaunchedEffect(Isl.closeReq) { if (Isl.closeReq > 0 && ph == Ph.Open) toIdle() }
+    LaunchedEffect(rs, camX, camY) { android.util.Log.i("NOXI", "camera x=$camX y=$camY d=$rs") }
     LaunchedEffect(rs) { if (ph == Ph.Idle) { sw.snapTo(rs); sh.snapTo(rs); sr.snapTo(rs / 2) } }
 
     val onType: (Char) -> Unit = remember { { t: Char -> if (t != type) { type = t; cat = 0; pro = t != 'd'; tick(c) } } }
@@ -359,6 +362,7 @@ private fun IslandBody(screenW: Dp, onBusy: (Boolean) -> Unit, onSave: (Entry, (
             Modifier.offset { IntOffset((camX - 26f).dp.roundToPx(), maxOf(0f, camY - 26f).dp.roundToPx()) }.size(52.dp)
                 .pointerInput(Unit) {
                     detectTapGestures(onPress = {
+                        android.util.Log.i("NOXI", "appui ph=$ph")
                         val job = scope.launch { delay(260); if (ph == Ph.Idle) open() }
                         val ok = tryAwaitRelease()
                         job.cancel(); if (ph == Ph.Idle && ok) open()

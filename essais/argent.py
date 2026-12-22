@@ -89,20 +89,13 @@ def nouvelle():
     sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); shot('n0'); alive('ouverture'); say('solde après mise à jour :',solde(),js("JSON.stringify([...document.fonts].map(f=>f.family+f.status))"),js("JSON.stringify(NOX._dbg.stats())"))
     js("NOX.quality('eco')")
 @bloc
-def ile():
-    js("NOX.pause(true)"); say(sh("shell 'dumpsys window displays | grep -i cutout | head -3'")[:600]); shot('i_repos')
-    def cap(): js("Native.pill(JSON.stringify({type:'d',cat:4,text:'−12,50 €',old:468.45,new:455.95,priv:false}))")
-    def ouvre():
-        for k in range(4):
-            p=find('Wait')
-            if p: tap(*p,2)
-            tap(540,50,5)
-            if find('Nouveau mouvement'): say('panneau ouvert, essai',k+1); return True
-        say('KO panneau')
-    ouvre(); shot('i_ouvert'); sh('shell input keyevent 4'); time.sleep(6); shot('i_ferme'); say('refermé :',not find('Nouveau mouvement'))
-    ouvre()
-    for t in ('1','2'): go(t,1.5)
-    shot('i_12'); go('Enregistrer',2.5); shot('i_vol'); time.sleep(9); say('solde',solde()); shot('i_fin'); alive('ile')
+def traces():
+    L=lambda k:say(k,sh("shell 'logcat -d -s NOXI:I | tail -12'"))
+    tap(540,36,6); shot('d1'); L('A 540,36')
+    tap(540,90,6); shot('d2'); L('B 540,90')
+    js("NOX.pause(true)"); tap(540,36,6); shot('d3'); L('C pause')
+    js("Native.openIsland()"); time.sleep(5); shot('d4'); L('D direct')
+    sh('shell input keyevent 4'); time.sleep(5); shot('d5'); L('E retour')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')
