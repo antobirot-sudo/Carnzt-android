@@ -1,6 +1,11 @@
 package com.anto.carnet.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -17,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.anto.carnet.*
 
 @Composable
-fun NotesScreen(filter: String, onFilter: (String) -> Unit, onOpenNote: (String) -> Unit, onSettings: () -> Unit) {
+fun NotesScreen(grid: LazyStaggeredGridState, filter: String, onFilter: (String) -> Unit, onOpenNote: (String) -> Unit, onMenu: (String) -> Unit) {
     val s = Store.state
     var q by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf("recent") }
@@ -28,17 +33,29 @@ fun NotesScreen(filter: String, onFilter: (String) -> Unit, onOpenNote: (String)
         .let { l -> when (sort) { "az" -> l.sortedBy { norm(it.t) }; "folder" -> l.sortedWith(compareBy<Note> { it.f }.thenByDescending { it.u }); else -> l.sortedWith(compareByDescending<Note> { it.pin }.thenByDescending { it.u }) } }
 
     LazyVerticalStaggeredGrid(
+        state = grid,
         columns = StaggeredGridCells.Fixed(2),
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 130.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = bottomRoom()),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalItemSpacing = 12.dp,
     ) {
-        item(span = StaggeredGridItemSpan.FullLine) {
+        item(key = "head", span = StaggeredGridItemSpan.FullLine) {
             Column {
-                Header("${s.notes.size} notes", onSettings)
+                Header("${s.notes.size} notes")
                 BigTitle("Mes ", "notes", dot = false)
-                PillField(q, { q = it }, "Chercher une idée", onDone = {}) { Icon(Icons.Default.Search, null, tint = C.muted, modifier = Modifier.size(18.dp)) }
+                // la recherche prend toute la largeur quand on écrit, et rend sa place à « Ranger » ensuite
+                var typing by remember { mutableStateOf(false) }
+                val fm = LocalFocusManager.current
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).onFocusChanged { typing = it.hasFocus }) { PillField(q, { q = it }, "Chercher une idée", onDone = { fm.clearFocus() }) { Icon(Icons.Default.Search, null, tint = if (typing) C.acc else C.muted, modifier = Modifier.size(18.dp)) } }
+                    AnimatedVisibility(!typing && q.isBlank(), enter = fadeIn(tween(200, 80)) + expandHorizontally(Motion.springSpec()), exit = fadeOut(tween(90)) + shrinkHorizontally(Motion.springSpec())) {
+                        Btn("✦ Ranger", C.ink, C.cream, Modifier.padding(start = 8.dp).height(50.dp)) { organize = true }
+                    }
+                    AnimatedVisibility(typing || q.isNotBlank(), enter = fadeIn(tween(200, 80)) + expandHorizontally(Motion.springSpec()), exit = fadeOut(tween(90)) + shrinkHorizontally(Motion.springSpec())) {
+                        Box(Modifier.padding(start = 8.dp).size(50.dp).press { q = ""; fm.clearFocus() }, contentAlignment = Alignment.Center) { CloseGlyph(C.ink, 14.dp) }
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     item { Chip("Toutes", filter.isBlank()) { onFilter("") } }
@@ -49,13 +66,11 @@ fun NotesScreen(filter: String, onFilter: (String) -> Unit, onOpenNote: (String)
                     Chip("Récentes", sort == "recent") { sort = "recent" }
                     Chip("Dossier", sort == "folder") { sort = "folder" }
                     Chip("A–Z", sort == "az") { sort = "az" }
-                    Spacer(Modifier.weight(1f))
-                    Btn("✦ Ranger", C.ink, C.cream) { organize = true }
                 }
                 Spacer(Modifier.height(8.dp))
             }
         }
-        if (list.isEmpty()) item(span = StaggeredGridItemSpan.FullLine) { T("Aucune note ici. Touche + pour en créer une.", 15.sp, C.muted, modifier = Modifier.padding(24.dp)) }
-        items(list.size, key = { list[it].id }) { i -> NoteCard(list[i], { onOpenNote(list[i].id) }) }
+        if (list.isEmpty()) item(key = "none", span = StaggeredGridItemSpan.FullLine) { T("Aucune note ici. Touche + pour en créer une.", 15.sp, C.muted, modifier = Modifier.padding(24.dp)) }
+        items(list.size, key = { list[it].id }) { i -> val n = list[i]; NoteCard(n, { onOpenNote(n.id) }, Modifier.animateItem(tween(200), Motion.expandSpec(), tween(140)), "n:${n.id}", { onMenu(n.id) }) }
     }
 }

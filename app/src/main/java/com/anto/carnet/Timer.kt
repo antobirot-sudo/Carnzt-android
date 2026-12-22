@@ -38,7 +38,7 @@ object Timer {
     fun progress(now: Long = System.currentTimeMillis()) = if (total <= 0) 0f else (remaining(now).toFloat() / total).coerceIn(0f, 1f)
 
     private fun prefs(c: Context) = c.getSharedPreferences("timer", Context.MODE_PRIVATE)
-    private fun save(c: Context) = prefs(c).edit().putLong("total", total).putLong("end", endAt).putLong("left", left).putBoolean("run", running).apply()
+    private fun save(c: Context) = prefs(c).edit().putLong("total", total).putLong("end", endAt).putLong("left", left).putBoolean("run", running).apply().also { Live.changed(c) }
 
     fun load(c: Context) {
         val p = prefs(c); total = p.getLong("total", 0); endAt = p.getLong("end", 0); left = p.getLong("left", 0); running = p.getBoolean("run", false)
@@ -99,6 +99,7 @@ class TimerReceiver : BroadcastReceiver() {
         if (Timer.fg) { Timer.running = true; Timer.finish(context); return }
         context.getSharedPreferences("timer", Context.MODE_PRIVATE).edit().putBoolean("run", false).putLong("left", 0).apply()
         Timer.running = false; Timer.left = 0
+        Live.changed(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("timer2", "Minuteur", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
@@ -113,6 +114,28 @@ class TimerReceiver : BroadcastReceiver() {
     }
 }
 
+/** Un compteur a changé d'état : les widgets et la capsule flottante suivent. */
+object Live {
+    fun changed(c: Context) {
+        Store.ensure(c); Store.refreshWidgets(); Overlay.changed()
+        minute(c)
+    }
+    private fun pi(c: Context) = PendingIntent.getBroadcast(c, 11, Intent(c, LiveReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    /** L'anneau des widgets se redessine chaque minute, sans jamais réveiller le téléphone. Les chiffres, eux, sont comptés par Android. */
+    fun minute(c: Context) {
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val f = Store.state.focus
+        if (Timer.running || (f != null && f.end > System.currentTimeMillis())) runCatching { am.set(AlarmManager.RTC, System.currentTimeMillis() + 60_000, pi(c)) } else am.cancel(pi(c))
+    }
+}
+
+class LiveReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Store.ensure(context); if (!Timer.active) Timer.load(context); if (!Chrono.active) Chrono.load(context)
+        Store.refreshWidgets(); Live.minute(context)
+    }
+}
+
 /** Chronomètre : compte vers le haut, avec des tours. Gardé même si l'appli est fermée. */
 object Chrono {
     var running by mutableStateOf(false)
@@ -124,7 +147,7 @@ object Chrono {
     fun elapsed(now: Long = System.currentTimeMillis()) = acc + if (running) now - startAt else 0L
 
     private fun prefs(c: Context) = c.getSharedPreferences("chrono", Context.MODE_PRIVATE)
-    private fun save(c: Context) = prefs(c).edit().putBoolean("run", running).putLong("start", startAt).putLong("acc", acc).putString("laps", laps.joinToString(",")).apply()
+    private fun save(c: Context) = prefs(c).edit().putBoolean("run", running).putLong("start", startAt).putLong("acc", acc).putString("laps", laps.joinToString(",")).apply().also { Live.changed(c) }
     fun load(c: Context) {
         val p = prefs(c); running = p.getBoolean("run", false); startAt = p.getLong("start", 0); acc = p.getLong("acc", 0)
         laps = p.getString("laps", "")!!.split(",").mapNotNull { it.toLongOrNull() }

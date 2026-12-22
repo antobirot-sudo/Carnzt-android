@@ -45,12 +45,25 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             if (!Ui.calendarGranted) calendar.launch(Manifest.permission.READ_CALENDAR) else askNotifications()
         }
+        intentGo(intent)
         setContent {
             val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             LaunchedEffect(land) { standbyWindow(land) }
             if (land) Standby() else CarnetApp()
         }
     }
+
+    /** Raccourcis des widgets : « nouvelle tâche », « nouvelle note », note précise… */
+    private fun intentGo(i: android.content.Intent?) {
+        val w = i?.getStringExtra("go") ?: return
+        i.removeExtra("go"); com.anto.carnet.ui.Go.to(w, i.getStringExtra("id") ?: "")
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); intentGo(intent) }
+
+    override fun onStart() { super.onStart(); Overlay.stop(this) }
+
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) Overlay.leave(this) }
 
     override fun onResume() {
         MacLink.start(this)

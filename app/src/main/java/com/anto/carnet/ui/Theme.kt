@@ -13,7 +13,7 @@ import com.anto.carnet.R
 object C {
     val bg = Color(0xFFF4EFE7)
     val ink = Color(0xFF1C1A17)
-    val muted = Color(0xFF8A8378)
+    val muted = Color(0xFF736B60)
     val line = Color(0xFFE4DCCF)
     val soft = Color(0xFFEBE4D8)
     val sheet = Color(0xFFFAF7F1)
@@ -27,7 +27,7 @@ object C {
 }
 
 fun hex(s: String): Color = try { Color(android.graphics.Color.parseColor(s)) } catch (e: Exception) { Color(0xFF9CA3AF) }
-fun softC(s: String): Color = lerp(hex(s), C.muted, 0.25f)
+fun softC(s: String): Color = lerp(hex(s), Color(0xFF8A8378), 0.25f)
 
 @OptIn(ExperimentalTextApi::class)
 private fun fr(id: Int, w: Int, italic: Boolean, opsz: Float) = Font(

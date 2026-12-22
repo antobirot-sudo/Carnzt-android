@@ -385,7 +385,14 @@ fun SuccessContent(title: String) {
 object TaskAlerts {
     private val fired = HashSet<String>()
     private val snoozed = HashMap<String, Long>()
-    fun snooze(id: String) { snoozed[id] = System.currentTimeMillis() + 10 * 60_000L }
+    private var prefs: android.content.SharedPreferences? = null
+    /** Garde en mémoire les échéances déjà signalées, même si l'appli est relancée dans la foulée. */
+    fun load(c: android.content.Context) {
+        if (prefs != null) return
+        prefs = c.applicationContext.getSharedPreferences("alerts", 0).also { fired.addAll(it.getStringSet("fired", emptySet())!!) }
+    }
+    private fun mark(k: String) { fired.add(k); prefs?.edit()?.putStringSet("fired", fired.filter { today() in it }.toSet())?.apply() }
+    fun snooze(id: String, minutes: Int = 10) { snoozed[id] = System.currentTimeMillis() + minutes * 60_000L }
     /** Tâche non faite dont l'heure vient d'arriver (à la minute près, rattrapée sur 2 min), ou dont le report de 10 min est écoulé. */
     fun due(): Task? {
         val now = System.currentTimeMillis()
@@ -399,7 +406,7 @@ object TaskAlerts {
             val m = (t.time.substring(0, 2).toIntOrNull() ?: continue) * 60 + (t.time.substring(3, 5).toIntOrNull() ?: continue)
             val key = t.id + t.due + t.time
             if (key in fired) continue
-            if (nm - m in 0..2) { fired.add(key); return t } else if (nm > m) fired.add(key)
+            if (nm - m in 0..2) { mark(key); return t } else if (nm > m) mark(key)
         }
         return null
     }

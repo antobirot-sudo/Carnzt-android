@@ -3,4 +3,8 @@
     <string name="app_name">Carnet</string>
     <string name="widget_medium_desc">Ta prochaine tâche, ton agenda et ta journée</string>
     <string name="widget_small_desc">Ta prochaine tâche</string>
+    <string name="widget_timer_desc">Temps restant, pause et +1 minute</string>
+    <string name="widget_chrono_desc">Chronomètre avec pause</string>
+    <string name="widget_notes_desc">Tes dernières notes et une nouvelle en un geste</string>
+    <string name="widget_focus_desc">Ta tâche actuelle et sa session Focus</string>
 </resources>

@@ -4,9 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.glance.appwidget.updateAll
-import com.anto.carnet.widget.MediumWidget
-import com.anto.carnet.widget.SmallWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,7 +48,7 @@ object Store {
         widgetJob?.cancel()
         widgetJob = scope.launch {
             delay(300)
-            try { MediumWidget().updateAll(app); SmallWidget().updateAll(app) } catch (_: Exception) {}
+            com.anto.carnet.widget.updateEveryWidget(app)
         }
     }
 
@@ -74,6 +71,7 @@ object Store {
         val dur = minutes * 60_000L
         update { it.copy(focus = Focus(id, System.currentTimeMillis() + dur, dur)) }
         FocusAlarm.schedule(c, System.currentTimeMillis() + dur)
+        Live.minute(c)
     }
     fun stopFocus(c: Context) { update { it.copy(focus = null) }; FocusAlarm.cancel(c) }
 
