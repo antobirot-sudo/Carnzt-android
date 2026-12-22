@@ -202,7 +202,7 @@ body{background:var(--bg)}.num{font-family:'Bodoni','Didot',serif;font-weight:50
 .bal{position:absolute;left:4px;top:calc(23.4vw - 73px);display:flex;flex-direction:column;align-items:flex-start;color:#F5F9FC;pointer-events:none;text-shadow:0 1px 18px rgba(2,12,24,.35);transition:color .3s}
 .app.center .bal{left:0;right:0;top:calc(57.5vw - 73px);align-items:center}
 .ballb{font-size:19px;font-weight:450;letter-spacing:-.01em;max-width:54vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.app.center .ballb{max-width:86vw}
-.solde{font-variation-settings:'opsz' 30;font-size:16.2vw;line-height:1;white-space:nowrap;font-weight:450;letter-spacing:-.025em;margin-top:0}.solde .sm{font-size:.62em;letter-spacing:-.02em}
+.solde{font-variation-settings:'opsz' 18;font-size:16.2vw;line-height:1;white-space:nowrap;font-weight:450;letter-spacing:-.025em;margin-top:0}.solde .sm{font-size:.62em;letter-spacing:-.02em}
 .var{pointer-events:auto;display:flex;align-items:center;gap:2px;font-size:16px;color:#B7CADC;margin-top:-3px;height:34px;margin-bottom:-8px}.var .ms{font-size:17px;opacity:.7}
 .od{position:relative;display:inline-block;overflow:clip}.od b{display:inline-block;font-weight:inherit}.od .ou{position:absolute;left:0;top:0}.od.nw{animation:vin .34s cubic-bezier(.22,1,.36,1)}.gp0{display:inline-block;width:.2em}
 .panel{position:relative;border-radius:30px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 color-mix(in srgb,var(--rim) 70%,transparent),0 24px 60px rgba(1,8,16,.16);margin:0 -7px;padding:6px 18px 4px}
@@ -264,7 +264,7 @@ body{background:var(--bg)}.num{font-family:'Bodoni','Didot',serif;font-weight:50
 /* menu de verre : mêmes formes, mêmes mouvements ; seules les teintes suivent l'heure */
 .tab{color:#C3D3E2}.tab.on,.bar.drag .tab.hov{color:#fff}.bar.drag .tab.on:not(.hov){color:#C3D3E2}
 .plus{background:radial-gradient(circle at 32% 24%,#CBE6FB,var(--plusa) 46%,var(--plusb))!important}
-html.lg .plus{background:radial-gradient(circle at 30% 22%,rgba(214,236,253,.86),color-mix(in srgb,var(--plusa) 82%,transparent) 46%,color-mix(in srgb,var(--plusb) 92%,transparent))!important;box-shadow:0 14px 30px color-mix(in srgb,var(--plusa) 36%,transparent),0 2px 6px rgba(0,0,0,.14),inset 0 1.5px 1px rgba(255,255,255,.8),inset 0 -2px 6px rgba(2,24,56,.4),inset 0 0 14px rgba(255,255,255,.16)}
+html.lg .plus{background:radial-gradient(circle at 30% 22%,rgba(214,236,253,.86),color-mix(in srgb,var(--plusa) 82%,transparent) 46%,color-mix(in srgb,var(--plusb) 92%,transparent))!important;box-shadow:0 14px 30px color-mix(in srgb,var(--plusb) 34%,transparent),0 2px 6px rgba(0,0,0,.14),inset 0 1.5px 1px rgba(255,255,255,.8),inset 0 -2px 6px rgba(2,24,56,.4),inset 0 0 14px rgba(255,255,255,.16)}
 .app.fopen .plus svg{transform:rotate(45deg)}.dock{z-index:20}
 /* ouverture */
 #boot{position:absolute;inset:0;z-index:50;pointer-events:none;animation:bout .34s .46s ease-in forwards;background:#02060C}#boot svg{position:absolute;left:22vw;top:50vw;width:56vw;height:56vw;overflow:visible}#boot .mf{animation:bm .3s ease-out both}#boot .m2{animation-delay:.05s}#boot .dt{transform-origin:557px 529px;animation:bd .26s .14s cubic-bezier(.22,1.4,.36,1) both}@keyframes bm{from{opacity:0;transform:translate3d(0,46px,0)}}@keyframes bd{from{opacity:0;transform:scale(0)}}@keyframes bout{to{opacity:0}}

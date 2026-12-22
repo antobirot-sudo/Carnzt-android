@@ -48,11 +48,6 @@ def txt(): return ' | '.join(a or b for a,b,_ in nodes(dump()))[:1500]
 def prepare():
     say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('shell settings put global hide_error_dialogs 1'); sh('shell settings put secure immersive_mode_confirmations confirmed'); time.sleep(12); sh('logcat -c'); sh('logcat -b crash -c')
     say(sh('shell dumpsys package com.google.android.webview | grep -m1 versionName'),sh('shell dumpsys webviewupdate | grep -m2 -i current'))
-@bloc
-def ancienne():
-    say('ancienne',sh('install -r ancien.apk',180)); sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(8); shot('a0')
-    tap(*PLUS,1.5); go('1'); go('2'); shot('a1'); go('Enregistrer',5); shot('a2'); say('ancien:',txt()[:400]); sh('shell input keyevent 3'); time.sleep(1); sh(f'shell am force-stop {P}')
-
 import websocket, urllib.request
 ws=None
 def js(e):
@@ -90,13 +85,15 @@ def camera():
     tap(540,38,2.2); shot('cam'); sh('shell input keyevent 4'); time.sleep(1.5); alive('ile')
 @bloc
 def themes():
-    for t in ('horizon','aurore'): js(f"NOX.theme('{t}')"); time.sleep(4); shot('th_'+t)
-    js("NOX.theme('minuit')"); at('.tab[data-t=mois]',2); shot('t_mois'); at('.tab[data-t=home]',1.5)
-    at('#brand',2); shot('reglages'); sh('shell input keyevent 4'); time.sleep(1); alive('themes')
+    geo="(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return s+':-';const r=e.getBoundingClientRect();return s+':'+[r.left,r.top,r.width,r.height].map(Math.round)};return [q('#bal'),q('.panel'),q('.goals'),'st='+document.querySelector('#view').scrollTop,document.querySelectorAll('.panel').length+' panneaux'].join(' ')})()"
+    for t in ('horizon','aurore','minuit'):
+        js(f"NOX.theme('{t}')"); time.sleep(3); shot('th_'+t+'_1'); js("NOX._dbg.settle&&NOX._dbg.settle()"); time.sleep(2); js("NOX.pause(true)"); time.sleep(4); shot('th_'+t+'_2'); say(t,js(geo)); js("NOX.pause(false)")
+    alive('themes')
 @bloc
-def rappel():
-    js("Native.remind(JSON.stringify([{at:Date.now()+4000,t:'Claude demain',s:'−21,78 € le 13 janv.'}]))"); time.sleep(20)
-    say(sh('shell dumpsys alarm | grep -c nox.remind'),sh('shell dumpsys notification --noredact | grep -m3 -E "android.title|android.text"'))
+def onglets():
+    js("NOX.pause(true)")
+    for t in ('mois','mouv','postes'): at(f'.tab[data-t={t}]',4); shot('t_'+t)
+    at('.tab[data-t=home]',4); shot('t_home'); at('#brand',4); shot('reglages'); sh('shell input keyevent 4'); time.sleep(2); js("NOX.pause(false)")
 @bloc
 def widgets():
     for w in 'soa':
