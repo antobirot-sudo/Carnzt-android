@@ -34,7 +34,7 @@ def crash():
 def alive(k):
     ok=bool(sh(f'shell pidof {P}').strip()); say(('ok  ' if ok and not crash() else 'KO  ')+k); return ok
 
-say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('logcat -c'); sh('logcat -b crash -c')
+say(sh('shell wm size 1080x2340'),sh('shell wm size')); sh('shell wm density 450'); time.sleep(3); sh('shell settings put global hide_error_dialogs 1'); time.sleep(15); sh('logcat -c'); sh('logcat -b crash -c')
 now=datetime.datetime.now(); 
 sh('shell settings put system time_12_24 24')
 say(sh('install -r app/build/outputs/apk/debug/app-debug.apk',180))
