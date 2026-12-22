@@ -403,7 +403,7 @@ private fun PanelContent(onSettings: () -> Unit, onNewTask: () -> Unit, onOpenTa
                         RBtn(soft, "Arrêter le minuteur", { Timer.stop(ctx) }) { CloseGlyph(C.cream, 12.dp) }
                     } else {
                         T("Minuteur", 15.sp, C.cream.copy(alpha = 0.75f), FontWeight(500), maxLines = 1, modifier = Modifier.weight(1f))
-                        listOf(5, 10, 25).forEach { m -> Spacer(Modifier.width(6.dp)); Box(Modifier.height(38.dp).clip(CircleShape).background(soft).press { Timer.start(ctx, m * 60_000L) }.padding(horizontal = 13.dp), contentAlignment = Alignment.Center) { T("$m min", 13.sp, Amber, FontWeight(600), maxLines = 1) } }
+                        listOf(5, 10, 25).forEach { m -> Spacer(Modifier.width(6.dp)); Box(Modifier.height(38.dp).clip(CircleShape).background(soft).press { Timer.start(ctx, m * 60_000L) }.padding(horizontal = if (m == 25) 12.dp else 14.dp), contentAlignment = Alignment.Center) { T(if (m == 25) "25 min" else "$m", 13.sp, Amber, FontWeight(600), maxLines = 1) } }
                     }
                 }
             }

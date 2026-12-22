@@ -49,7 +49,8 @@ fun TaskSheet(open: Boolean, task: Task?, defaultFolder: String, onDismiss: () -
     var due by remember { mutableStateOf(task?.due ?: today()) }
     var time by remember { mutableStateOf(task?.time ?: "") }
     var prio by remember { mutableIntStateOf(task?.p ?: 2) }
-    val parsed = remember(title) { parseTask(title, s.folders) }
+    // une heure seule ne change pas le jour choisi dans la bande : seul un jour écrit (« demain »…) l'emporte
+    val parsed = remember(title) { parseTask(title, s.folders).let { p -> if (p.time != null && p.due == today() && "Aujourd’hui" !in p.hits) p.copy(due = null) else p } }
     var full by remember { mutableStateOf(!quick) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { if (quick) { kotlinx.coroutines.delay(250); runCatching { focus.requestFocus() } } }
