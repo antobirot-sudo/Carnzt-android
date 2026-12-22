@@ -1,0 +1,29 @@
+ Physical size: 1080x2400
+Override size: 1080x2340
+
+ Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 113.0.5672.136)
+
+nouvelle Performing Streamed Install
+Success
+
+ok  ouverture
+solde après mise à jour : 468,45 € ["Bodoniloaded","Interloaded","Material Symbols Roundedloaded"] {"qDrop":3,"N":1500,"dpr":1,"ready":1}
+solde 456,45 €
+ok  panneau
+           TOTAL PSS:   101045            TOTAL RSS:   272716      TOTAL SWAP (KB):        0
+
+12-22 22:21:57.177  2800  2800 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 22:21:58.502  2800  2800 D AndroidRuntime: Shutting down VM
+12-22 22:22:00.955  2829  2829 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 22:22:00.958  2829  2829 I AndroidRuntime: Using default boot image
+12-22 22:22:00.958  2829  2829 I AndroidRuntime: Leaving lock profiling enabled
+12-22 22:22:01.036  2829  2829 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 22:22:02.102  2829  2829 D AndroidRuntime: Shutting down VM
+12-22 22:22:04.912  2860  2860 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 22:22:04.915  2860  2860 I AndroidRuntime: Using default boot image
+12-22 22:22:04.915  2860  2860 I AndroidRuntime: Leaving lock profiling enabled
+12-22 22:22:04.994  2860  2860 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 22:22:06.058  2860  2860 D AndroidRuntime: Shutting down VM
+
+ok  fin
