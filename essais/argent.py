@@ -78,15 +78,12 @@ def nouvelle():
     js("NOX.quality('eco')")
 @bloc
 def tuiles():
-    def tour(n):
-        for t in ('horizon','minuit'):
-            js(f"NOX.theme('{t}')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(4); shot(f'{n}_{t}')
-        at('.tab[data-t=postes]',4); shot(n+'_cat'); at('.tab[data-t=home]',4); shot(n+'_home')
-    tour('A_gl'); 
-    js("(()=>{const s=document.createElement('style');s.textContent='#view{-webkit-mask-image:none!important;mask-image:none!important}';document.head.append(s)})()"); tour('B_sansmasque')
-    js("NOX.pause(true)"); js("document.querySelector('#sky').style.display='none'"); tour('C_sansciel')
     global ws
-    js("document.dispatchEvent(new Event('x'));localStorage['nox-gl']=2;document.addEventListener('visibilitychange',e=>{localStorage['nox-gl']=2})"); sh(f'shell am force-stop {P}'); ws=None; time.sleep(1); sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(9); say(js("document.documentElement.className")); tour('D_nogl')
+    def tour(n):
+        js("NOX.theme('horizon')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(4); shot(n+'_h1'); time.sleep(8); shot(n+'_h2')
+        js("NOX.theme('minuit')"); time.sleep(2); js("NOX._dbg.settle()"); time.sleep(3); at('.tab[data-t=postes]',4); at('.tab[data-t=home]',4); shot(n+'_r1'); time.sleep(6); shot(n+'_r2')
+    tour('A')
+    js("localStorage['nox-gl']=2"); time.sleep(8); sh(f'shell am force-stop {P}'); ws=None; time.sleep(1); sh(f'shell am start -W -n {P}/.MainActivity'); time.sleep(8); say(js("document.documentElement.className")); tour('D')
 @bloc
 def fin():
     say(sh(f'shell dumpsys meminfo {P} | grep -E "TOTAL PSS"')); say(sh(f'logcat -d -t 3000 | grep -i -E "chromium.*console|AndroidRuntime" | tail -12')); alive('fin')

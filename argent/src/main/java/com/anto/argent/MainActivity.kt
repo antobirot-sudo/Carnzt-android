@@ -71,7 +71,6 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = true
             textZoom = 100
             mediaPlaybackRequiresUserGesture = false
-            offscreenPreRaster = true
         }
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         // écran Samsung : on demande la fréquence la plus haute disponible (120 Hz si le téléphone l'a)
