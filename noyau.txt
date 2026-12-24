@@ -1,0 +1,27 @@
+[   12.662933] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k 
+[   48.915398] hv_balloon: Max. dynamic memory size: 16384 MB
+[   54.198036] hv_netvsc 7c1e5200-5e66-7c1e-5200-5e667c1e5200 eth0: VF slot 1 added
+[   54.199487] hv_pci 4607ee65-cc03-4951-90fd-4c8d4a309ba1: PCI VMBus probing: Using version 0x10004
+[   54.201118] hv_pci 4607ee65-cc03-4951-90fd-4c8d4a309ba1: PCI host bridge to bus cc03:00
+[   54.201125] pci_bus cc03:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   54.201130] pci_bus cc03:00: No busn resource found for root bus, will use [bus 00-ff]
+[   54.203987] pci cc03:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   54.209000] pci cc03:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   54.209854] pci cc03:00:02.0: enabling Extended Tags
+[   54.219073] pci cc03:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at cc03:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   54.226304] pci_bus cc03:00: busn_res: [bus 00-ff] end is updated to 00
+[   54.226314] pci cc03:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   54.456768] mlx5_core cc03:00:02.0: enabling device (0000 -> 0002)
+[   54.463133] mlx5_core cc03:00:02.0: firmware version: 14.30.5032
+[   54.600677] mlx5_core cc03:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   54.679544] hv_netvsc 7c1e5200-5e66-7c1e-5200-5e667c1e5200 eth0: VF registering: eth1
+[   54.679596] mlx5_core cc03:00:02.0 eth1: joined to eth0
+[   54.680202] mlx5_core cc03:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   54.699181] mlx5_core cc03:00:02.0 enP52227s1: renamed from eth1
+[   54.726602] MACsec IEEE 802.1AE
+[   54.839952] mlx5_core cc03:00:02.0 enP52227s1: Link up
+[   54.866969] hv_netvsc 7c1e5200-5e66-7c1e-5200-5e667c1e5200 eth0: Data path switched to VF: enP52227s1
+[   54.867243] mlx5_core cc03:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[  193.549490] kvm: kvm [2879]: vcpu0, guest rIP: 0xffffffff9ce09cbd Unhandled WRMSR(0xc0010007) = 0xffff
+runner      2879  369 31.3 6544252 5134568 ?     Sl   23:09  24:00 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window -gpu swangle_indire
+runner      4070  0.0  0.0   7152  2444 ?        S    23:15   0:00 grep -i qemu
