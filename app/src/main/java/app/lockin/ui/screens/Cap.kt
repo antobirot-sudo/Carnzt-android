@@ -129,7 +129,7 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit) {
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        Box(Modifier.padding(horizontal = 24.dp)) { AnimatedVisibility(step != null) { step?.let { StepCard(goal, it, current, ui) } } }
+                        Box(Modifier.padding(horizontal = 24.dp)) { this@Column.AnimatedVisibility(step != null) { step?.let { StepCard(goal, it, current, ui) } } }
                     }
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         HoldButton("Enregistrer", Modifier.padding(horizontal = 12.dp), holdMs = 1000, gold = true, icon = Ic.PLUS, height = 58.dp) { sheet = CapSheet.PROGRESS }
