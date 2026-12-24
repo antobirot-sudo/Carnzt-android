@@ -1,0 +1,27 @@
+[   22.826328] hv_netvsc 000d3a31-f984-000d-3a31-f984000d3a31 eth0: VF slot 1 added
+[   22.829037] hv_pci f88e5b43-8efa-4836-8b95-e1cb1775b237: PCI VMBus probing: Using version 0x10004
+[   22.830305] hv_pci f88e5b43-8efa-4836-8b95-e1cb1775b237: PCI host bridge to bus 8efa:00
+[   22.830311] pci_bus 8efa:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   22.830315] pci_bus 8efa:00: No busn resource found for root bus, will use [bus 00-ff]
+[   22.833060] pci 8efa:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   22.837425] pci 8efa:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   22.840916] pci 8efa:00:02.0: enabling Extended Tags
+[   22.849609] pci 8efa:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 8efa:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   22.857397] pci_bus 8efa:00: busn_res: [bus 00-ff] end is updated to 00
+[   22.857407] pci 8efa:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   23.084597] mlx5_core 8efa:00:02.0: enabling device (0000 -> 0002)
+[   23.087602] mlx5_core 8efa:00:02.0: firmware version: 14.30.5026
+[   23.221751] mlx5_core 8efa:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   23.296707] hv_netvsc 000d3a31-f984-000d-3a31-f984000d3a31 eth0: VF registering: eth1
+[   23.296748] mlx5_core 8efa:00:02.0 eth1: joined to eth0
+[   23.297466] mlx5_core 8efa:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   23.311752] mlx5_core 8efa:00:02.0 enP36602s1: renamed from eth1
+[   23.343731] MACsec IEEE 802.1AE
+[   23.452641] mlx5_core 8efa:00:02.0 enP36602s1: Link up
+[   23.476166] hv_netvsc 000d3a31-f984-000d-3a31-f984000d3a31 eth0: Data path switched to VF: enP36602s1
+[   23.476369] mlx5_core 8efa:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   48.865069] hv_balloon: Max. dynamic memory size: 16384 MB
+[   92.622672] kvm: kvm [2877]: vcpu0, guest rIP: 0xffffffffb8409cbd Unhandled WRMSR(0xc0010007) = 0xffff
+[  270.736288] hrtimer: interrupt took 11691 ns
+runner      2877  365 31.1 6575220 5099516 ?     Sl   23:09  20:37 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window -gpu swangle_indire
+runner      4019  0.0  0.0   7152  2360 ?        S    23:15   0:00 grep -i qemu
