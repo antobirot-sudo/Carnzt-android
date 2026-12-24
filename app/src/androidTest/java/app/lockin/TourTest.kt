@@ -12,6 +12,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import app.lockin.data.Memory
+import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
 import kotlinx.coroutines.flow.first
@@ -206,7 +207,7 @@ class TourTest {
         runBlocking {
             val names = listOf("cafe" to "Le café sous la pluie", "bike" to "Premier lever de soleil", "friends" to "Madrid d'en haut", "runners" to "Courir à deux", "journal" to "", "desk" to "Une soirée calme", "welcome" to "")
             names.forEachIndexed { i, (n, c) ->
-                val src = Uri.parse("android.resource://app.lockin/" + app.lockin.data.Photos.assets.getValue(n))
+                val src = Uri.parse("android.resource://app.lockin/" + Photos.assets.getValue(n))
                 val s = app.repo.photos.import(src)!!
                 app.repo.memories.put(Memory(photo = s.ref, caption = c, day = today.minusDays(i * 4L).toEpochDay(), ratio = s.ratio, createdAt = i.toLong()))
             }

@@ -26,7 +26,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest 2>&1 | tee build.log
+          ./gradlew --no-daemon --continue testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:
