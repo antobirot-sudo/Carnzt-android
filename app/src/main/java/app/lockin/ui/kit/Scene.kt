@@ -226,7 +226,7 @@ fun Backdrop(
         if (mist > 0f) {
             Mist(drift, Modifier.fillMaxSize().graphicsLayer { translationY = scroll() * 0.26f }, density = mist, speed = 1f)
         }
-        Spacer(Modifier.fillMaxSize().melt(meltFrom))
+        Spacer(Modifier.fillMaxSize().melt(meltFrom, 0.95f))
     }
 }
 

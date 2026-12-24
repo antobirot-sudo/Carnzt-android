@@ -215,6 +215,9 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
     }
 }
 
+/** Interrupteurs de diagnostic, utilisés par les tests seulement. */
+object Lab { var shadow = true; var perspective = true; var clip = true; var sheen = true }
+
 /** Un paquet de photos en profondeur. La carte de devant contourne la suivante au lieu de la traverser. */
 @Composable
 private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int, height: Dp, modifier: Modifier, face: @Composable (Challenge, Boolean) -> Unit) {
@@ -273,12 +276,12 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         rotationZ = rel.coerceIn(-2f, 2f) * 2.2f
                         cameraDistance = 11f * density
                         val on = (1f - a).coerceIn(0f, 1f)
-                        rotationY = tilt.value.x * 9f * on - side * a.coerceAtMost(1f) * 15f
-                        rotationX = -tilt.value.y * 7f * on
+                        rotationY = if (!Lab.perspective) 0f else tilt.value.x * 9f * on - side * a.coerceAtMost(1f) * 15f
+                        rotationX = if (!Lab.perspective) 0f else -tilt.value.y * 7f * on
                         alpha = (1f - (a - 1f).coerceAtLeast(0f) * 2f).coerceIn(0f, 1f)
-                        shadowElevation = (26f - 9f * a).coerceAtLeast(0f) * density
+                        shadowElevation = if (Lab.shadow) (26f - 9f * a).coerceAtLeast(0f) * density else 0f
                         shape = RoundedCornerShape(38.dp)
-                        clip = true
+                        clip = Lab.clip
                         ambientShadowColor = Color.Black; spotShadowColor = Color.Black
                     },
                 ) {
@@ -290,7 +293,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         translationY = -tilt.value.y * 9.dp.toPx() * on
                     }) { Photo(cards[i].photo, Modifier.fillMaxSize()) }
                     face(cards[i], i == front)
-                    Spacer(Modifier.fillMaxSize().drawWithCache {
+                    if (Lab.sheen) Spacer(Modifier.fillMaxSize().drawWithCache {
                         val shader = RuntimeShader(Shaders.SHEEN)
                         val brush = ShaderBrush(shader)
                         shader.setFloatUniform("size", size.width, size.height)

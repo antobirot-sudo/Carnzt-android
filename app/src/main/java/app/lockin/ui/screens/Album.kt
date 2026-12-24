@@ -139,7 +139,7 @@ fun AlbumScreen(vm: AppVm, ui: Ui) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight
-        Backdrop("asset:journal", full * 0.44f, drift = { drift.floatValue }, scroll = { if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -4000f }, mist = 0.3f, meltFrom = 0.22f, dim = 0.12f)
+        Backdrop("asset:journal", full * 0.44f, Modifier.graphicsLayer { alpha = if (list.firstVisibleItemIndex > 0) 0.18f else 1f - (list.firstVisibleItemScrollOffset / 900f).coerceAtMost(0.82f) }, drift = { drift.floatValue }, scroll = { if (list.firstVisibleItemIndex == 0) -list.firstVisibleItemScrollOffset.toFloat() else -list.layoutInfo.viewportSize.height.toFloat() * 0.3f }, mist = 0.3f, meltFrom = 0.22f, dim = 0.12f)
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 150.dp)) {
             item(key = "tête") {
                 Column(Modifier.statusBarsPadding().padding(horizontal = 24.dp)) {
@@ -219,7 +219,7 @@ private fun Spread(items: List<Memory>, turn: Int, places: MutableMap<Long, Rect
                         .onGloballyPositioned { places[m.id] = Rect(it.positionInRoot(), it.size.toSize()) },
                 ) {
                     Photo(m.photo, Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)))
-                    if (m.caption.isNotBlank() && s.w > 0.5f) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).drawBehind { drawRect(Brush.verticalGradient(0.62f to Color.Transparent, 1f to C.Night.copy(alpha = 0.75f))) }) {
+                    if (m.caption.isNotBlank() && s.w >= 0.5f && s.z == slots.maxOf { it.z }) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).drawBehind { drawRect(Brush.verticalGradient(0.62f to Color.Transparent, 1f to C.Night.copy(alpha = 0.75f))) }) {
                         Txt(m.caption, T.Value.copy(fontSize = T.Value.fontSize * 0.9f), Modifier.align(Alignment.BottomStart).padding(horizontal = 13.dp, vertical = 10.dp), maxLines = 1)
                     }
                 }

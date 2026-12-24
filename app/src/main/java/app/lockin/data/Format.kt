@@ -17,7 +17,7 @@ fun Double.fr(): String = number.format(this)
 
 fun String.capFirst() = replaceFirstChar { it.titlecase(fr) }
 
-fun LocalDate.long() = format(dayLong).capFirst()
+fun LocalDate.long() = format(dayLong).capFirst().replace(" 1 ", " 1er ")
 fun LocalDate.short() = if (dayOfMonth == 1) "1er " + month.fr() else format(dayShort)
 fun LocalDate.full() = if (dayOfMonth == 1) "1er " + month.fr() + " " + year else format(dayYear)
 fun java.time.Month.fr(): String = getDisplayName(TextStyle.FULL, fr)

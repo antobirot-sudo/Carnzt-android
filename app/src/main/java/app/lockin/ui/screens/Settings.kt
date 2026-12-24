@@ -109,7 +109,7 @@ fun SettingsScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 40.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) { RoundButton(Ic.CLOSE, "Fermer", onClick = onClose) }
             Column(Modifier.padding(horizontal = 24.dp)) {
-                Txt(if (s.firstName.isBlank()) "Mon espace" else "L'espace de ${s.firstName}", T.Title, Modifier.padding(top = 26.dp, bottom = 10.dp).arrive(0))
+                Txt(if (s.firstName.isBlank()) "Mon espace" else "L'espace ${if (s.firstName.first().lowercaseChar() in "aeiouyhéèêàâîïôûAEIOUYH") "d'" else "de "}${s.firstName}", T.Title, Modifier.padding(top = 26.dp, bottom = 10.dp).arrive(0))
                 Field("Prénom", name) { name = it }
 
                 Head("Mes arcs")

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -90,12 +93,13 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit, onWeek: 
             val history = ui.history(goal)
             val width = maxWidth
             val land = landOf(goal.cat)
+            val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             // La montagne remplit la largeur ; son sommet reste sous les chiffres.
             val mountain = (width * land.aspect).coerceAtLeast(maxHeight * 0.78f)
             Box(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 Mountain(
                     goal, current, { drift.floatValue }, { scroll.value.toFloat() }, step, { step = it?.takeIf { i -> i >= 0 } },
-                    Modifier.fillMaxWidth().height(mountain).offset(y = 92.dp),
+                    Modifier.fillMaxWidth().height(mountain).offset(y = 60.dp + top),
                 )
                 Column(Modifier.fillMaxWidth().statusBarsPadding().navigationBarsPadding().padding(bottom = 108.dp)) {
                     GoalBar(ui.goals, goal, Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) { onGoal(it) }
@@ -125,7 +129,7 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit, onWeek: 
                         Spacer(Modifier.width(8.dp))
                         RoundButton(Ic.PLUS, "Nouvel objectif") { sheet = CapSheet.NEW }
                     }
-                    Spacer(Modifier.height((mountain - 284.dp).coerceAtLeast(300.dp)))
+                    Spacer(Modifier.height((mountain - 218.dp).coerceAtLeast(300.dp)))
 
                     Column(Modifier.padding(horizontal = 24.dp)) {
                         AnimatedVisibility(step != null) { step?.let { StepCard(goal, it, current, ui) } }

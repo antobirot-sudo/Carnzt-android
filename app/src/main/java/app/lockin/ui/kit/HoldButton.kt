@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -101,10 +102,13 @@ fun HoldButton(text: String, modifier: Modifier = Modifier, celebrate: Boolean =
                         launch { press.animateTo(1f, spring(0.75f, 900f)) }
                         launch { delay(HOLD_MS / 2L); haptics.half() }
                         fill.animateTo(1f, tween(((1f - fill.value) * HOLD_MS).toInt().coerceAtLeast(1), easing = LinearEasing))
+                        // Une image de plus : si le doigt s'est levé pendant un ralentissement, c'est lui qui a raison.
+                        withFrameNanos { }
+                        finished = true
                         scope.launch { finish() }
                     }
                     waitForUpOrCancellation()
-                    if (!finished && fill.value < 1f) {
+                    if (!finished) {
                         job.cancel()
                         scope.launch { fill.animateTo(0f, tween(BACK_MS, easing = LinearOutSlowInEasing)) }
                         scope.launch { press.animateTo(0f, spring(0.45f, 700f)) }

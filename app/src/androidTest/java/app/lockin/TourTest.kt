@@ -18,6 +18,7 @@ import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
+import app.lockin.ui.screens.Lab
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -70,6 +71,9 @@ class TourTest {
         inst.targetContext.startActivity(i)
         d.wait(Until.hasObject(By.pkg("app.lockin").depth(0)), 20_000)
         pause(3000)
+        // Le lanceur de l'émulateur se fige parfois : son message n'a rien à voir avec l'app.
+        d.findObject(By.text("Wait"))?.click()
+        pause(300)
     }
 
     private fun hideKeyboard() {
@@ -217,7 +221,7 @@ class TourTest {
         click(540, 1330); pause(1000); shot("42-activite"); d.pressBack(); pause(700)
         tap("Ajouter une activité"); await("Détail"); shot("43-nouvelle-activite")
         d.findObject(By.clazz("android.widget.EditText")).text = "Lecture"; pause(400); hideKeyboard()
-        up(3); tap("Enregistrer"); pause(1200)
+        repeat(8) { if (!d.hasObject(By.text("Enregistrer"))) up() }; up(); tap("Enregistrer"); pause(2000)
         runBlocking {
             assertTrue("sur la date seulement", app.repo.resolved(today).any { it.title == "Lecture" })
             assertTrue(app.repo.resolved(today.plusDays(7)).none { it.title == "Lecture" })
@@ -236,6 +240,15 @@ class TourTest {
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().doneAt) }
         d.pressBack(); pause(1200); shot("57-defi-vecu")
     }
+
+    private fun essaiDefis(nom: String) {
+        launch(true); await("Mes objectifs"); tap("Défis"); await("Défi de la semaine"); pause(6000); shot("lab-$nom")
+        drag(820, 1000, 260, 1000, 12); pause(4000); shot("lab-$nom-2")
+    }
+    @Test fun t20_sans_reflet() { Lab.sheen = false; essaiDefis("sans-reflet") }
+    @Test fun t21_sans_ombre() { Lab.shadow = false; essaiDefis("sans-ombre") }
+    @Test fun t22_sans_perspective() { Lab.perspective = false; essaiDefis("sans-perspective") }
+    @Test fun t23_nu() { Lab.sheen = false; Lab.shadow = false; Lab.perspective = false; Lab.clip = false; essaiDefis("nu") }
 
     @Test fun t09_album() {
         launch(true); tap("Album"); pause(1500); shot("60-album-vide")
@@ -257,7 +270,7 @@ class TourTest {
     }
 
     @Test fun t10_reglages_et_sauvegarde() {
-        launch(true); tap("Réglages"); await("Mes arcs"); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
+        launch(true); tap("Réglages"); await("Prénom"); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
         d.pressBack(); pause(700)
         val file = File(inst.targetContext.cacheDir, "essai.zip")
         runBlocking {

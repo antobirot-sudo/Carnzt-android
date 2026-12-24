@@ -218,7 +218,7 @@ fun TimerScreen(vm: AppVm, ui: Ui, s: TimerState, onHistory: () -> Unit, onMinim
         }
         if (stop) Sheet("Arrêter la séance ?", { stop = false }) { close ->
             val done = (elapsed / 60_000).toInt()
-            Txt(if (done > 0) "Les ${done.minutes()} déjà faites restent dans ton historique." else "Rien n'est perdu, tu peux revenir quand tu veux.", T.Body, color = C.Soft)
+            Txt(if (done > 0) "Le temps déjà fait (${done.minutes()}) reste dans ton historique." else "Rien n'est perdu, tu peux revenir quand tu veux.", T.Body, color = C.Soft)
             Spacer(Modifier.height(20.dp))
             GoldButton("Reprendre", icon = Ic.PLAY) { vm.timer.resume(); close() }
             Quiet("Arrêter maintenant", Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp)) {
