@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.lockin.DropTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:06:53.339Z" hostname="runnervmee2he" time="0.01">
+  <properties/>
+  <testcase name="changer d'avis en plein mouvement ne provoque aucun saut" classname="app.lockin.DropTest" time="0.003"/>
+  <testcase name="le transfert tient entre 280 et 400 ms et finit exactement en place" classname="app.lockin.DropTest" time="0.005"/>
+  <testcase name="la goutte suit le doigt" classname="app.lockin.DropTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.lockin.PlannerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:06:53.353Z" hostname="runnervmee2he" time="0.068">
+  <properties/>
+  <testcase name="les journees d'exemple ne se chevauchent pas" classname="app.lockin.PlannerTest" time="0.035"/>
+  <testcase name="le widget avance de cinq en cinq" classname="app.lockin.PlannerTest" time="0.006"/>
+  <testcase name="la projection suit la pente mesurée et se tait sinon" classname="app.lockin.PlannerTest" time="0.002"/>
+  <testcase name="le point revient tous les trois jours" classname="app.lockin.PlannerTest" time="0.0"/>
+  <testcase name="semaines A et B alternent, y compris avant la reference" classname="app.lockin.PlannerTest" time="0.003"/>
+  <testcase name="reporter ne bouge pas les activites fixes" classname="app.lockin.PlannerTest" time="0.001"/>
+  <testcase name="pas de reprise si une seance a deja eu lieu ou pendant les cours" classname="app.lockin.PlannerTest" time="0.001"/>
+  <testcase name="la progression ne s'invente pas" classname="app.lockin.PlannerTest" time="0.012"/>
+  <testcase name="ce qui ne tient pas avant le coucher passe a demain" classname="app.lockin.PlannerTest" time="0.002"/>
+  <testcase name="la reorganisation commence maintenant et ne chevauche rien" classname="app.lockin.PlannerTest" time="0.002"/>
+  <testcase name="une date ajustee remplace la journee type" classname="app.lockin.PlannerTest" time="0.001"/>
+  <testcase name="un objectif qui descend a des etapes qui descendent" classname="app.lockin.PlannerTest" time="0.0"/>
+  <testcase name="19h50 sans avoir commence les devoirs de 18h propose une reprise" classname="app.lockin.PlannerTest" time="0.001"/>
+  <testcase name="une activite faite ou passee n'est plus proposee" classname="app.lockin.PlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.lockin.TimerStateTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T23:06:53.423Z" hostname="runnervmee2he" time="0.002">
+  <properties/>
+  <testcase name="le chronometre n'a pas de fin" classname="app.lockin.TimerStateTest" time="0.001"/>
+  <testcase name="cinq minutes de plus et prolongation" classname="app.lockin.TimerStateTest" time="0.0"/>
+  <testcase name="changer l'heure du telephone ne fausse pas la seance" classname="app.lockin.TimerStateTest" time="0.0"/>
+  <testcase name="le temps passe meme sans l'application" classname="app.lockin.TimerStateTest" time="0.0"/>
+  <testcase name="un redemarrage s'appuie sur l'heure" classname="app.lockin.TimerStateTest" time="0.001"/>
+  <testcase name="la pause gele le temps" classname="app.lockin.TimerStateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
