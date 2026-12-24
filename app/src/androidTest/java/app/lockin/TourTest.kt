@@ -166,12 +166,13 @@ class TourTest {
         tap("5 min"); assertEquals(before + 300_000, app.timer.state.value!!.totalMs)
         tap("Plein écran"); pause(900); shot("22-plein-ecran"); click(540, 1500); pause(900)
         // Arrière-plan : le temps doit continuer et la notification rester visible.
-        val a = app.timer.state.value!!.remainingMs(app.timer.now())
+        val a = app.timer.state.value!!.remainingMs(app.timer.now()); val clock = SystemClock.elapsedRealtime()
         d.pressHome(); pause(5000); d.openNotification(); pause(1500); shot("23-notification")
         assertTrue("notification", d.hasObject(By.textContains("5 min")) || d.hasObject(By.text("Pause")))
         d.pressBack(); launch()
         val b = app.timer.state.value!!.remainingMs(app.timer.now())
-        assertTrue("écart ${a - b}", a - b in 5000..20_000)
+        val real = SystemClock.elapsedRealtime() - clock
+        assertTrue("minuteur ${a - b} ms, horloge $real ms", kotlin.math.abs((a - b) - real) < 400)
         tap("Réduire"); pause(900); shot("24-reduit"); tap("Ouvrir le minuteur"); pause(900)
         tap("Arrêter"); pause(800); shot("25-arret"); tap("Reprendre"); pause(700)
         assertEquals(Phase.RUNNING, app.timer.state.value?.phase)

@@ -186,7 +186,7 @@ class PhotoSource(val pick: () -> Unit, val take: () -> Unit)
 
 /** Choix d'une ambiance : photos intégrées, ou la tienne. */
 @Composable
-fun PhotoRow(selected: String?, modifier: Modifier = Modifier, height: Dp = 92.dp, onSelect: (String) -> Unit) {
+fun PhotoRow(selected: String?, modifier: Modifier = Modifier, height: Dp = 92.dp, small: Boolean = false, onSelect: (String) -> Unit) {
     val source = rememberPhotoSource { onSelect(it.ref) }
     var own by remember { mutableStateOf(selected?.takeIf { it.startsWith("file:") }) }
     LaunchedEffect(selected) { if (selected?.startsWith("file:") == true) own = selected }
@@ -197,7 +197,7 @@ fun PhotoRow(selected: String?, modifier: Modifier = Modifier, height: Dp = 92.d
                 Icon(Ic.PLUS, 24.dp, C.Glow)
             }
         }
-        items(listOfNotNull(own) + Seeds.ambiances.map { "asset:$it" }, key = { it }) { ref ->
+        items(listOfNotNull(own) + ((if (small) Seeds.vignettes else emptyList()) + Seeds.ambiances).map { "asset:$it" }, key = { it }) { ref ->
             val press = rememberPress()
             val on = ref == selected
             Box(Modifier.squash(press).size(height * 0.78f, height).clip(RoundedCornerShape(18.dp)).touch(press) { onSelect(ref) }.selectedState(on).describe("Photo d'ambiance")) {

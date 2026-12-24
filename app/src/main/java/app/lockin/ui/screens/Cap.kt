@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -93,6 +94,8 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit, onWeek: 
             val history = ui.history(goal)
             val width = maxWidth
             val land = landOf(goal.cat)
+            val screen = maxHeight
+            val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             // La montagne remplit la largeur ; son sommet reste sous les chiffres.
             val mountain = (width * land.aspect).coerceAtLeast(maxHeight * 0.78f)
@@ -129,7 +132,8 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit, onWeek: 
                         Spacer(Modifier.width(8.dp))
                         RoundButton(Ic.PLUS, "Nouvel objectif") { sheet = CapSheet.NEW }
                     }
-                    Spacer(Modifier.height((mountain - 218.dp).coerceAtLeast(300.dp)))
+                    // Le bouton se pose toujours juste au-dessus de la barre, quelle que soit la hauteur de l'écran.
+                    Spacer(Modifier.height((screen - bottom - 178.dp - top - 206.dp).coerceAtLeast(300.dp)))
 
                     Column(Modifier.padding(horizontal = 24.dp)) {
                         AnimatedVisibility(step != null) { step?.let { StepCard(goal, it, current, ui) } }

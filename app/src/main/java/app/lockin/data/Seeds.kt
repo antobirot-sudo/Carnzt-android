@@ -106,7 +106,7 @@ object Seeds {
         c("Un bureau inconnu", "Réviser une heure dans un endroit où tu n'es jamais allé.", "Travail", "window"),
         c("Rassembler", "Organiser une sortie avec au moins trois amis.", "Amis", "friends"),
         c("Matin sans réseaux", "Aucun réseau social avant midi.", "Esprit", "journal"),
-        c("Le grand pas", "L'action que tu repousses pour ta boutique, aujourd'hui.", "Boutique", "th_boutique"),
+        c("Le grand pas", "L'action que tu repousses pour ta boutique, aujourd'hui.", "Boutique", "desk"),
         c("Plus loin que d'habitude", "Un défi sportif que tu n'as jamais tenté.", "Sport", "runner"),
         c("Nuit productive", "Une soirée lampe allumée, téléphone dans une autre pièce.", "Travail", "desk"),
         c("Café sous la pluie", "Une heure de lecture à une table près de la vitre.", "Esprit", "cafe_nuit"),
@@ -114,18 +114,21 @@ object Seeds {
         c("Route inconnue", "Rentrer par un chemin que tu n'as jamais pris.", "Ville", "welcome"),
         c("Trois pages", "Écrire trois pages à la main sur ton année.", "Esprit", "journal"),
         c("Quartier neuf", "Explorer un quartier de Madrid sans carte pendant une heure.", "Ville", "cafe"),
-        c("Table d'amis", "Cuisiner un vrai repas pour quelqu'un.", "Amis", "th_diner"),
+        c("Table d'amis", "Cuisiner un vrai repas pour quelqu'un.", "Amis", "cafe_nuit"),
         c("Avant tout le monde", "Te lever 45 min plus tôt et savourer le calme.", "Esprit", "ridge"),
         c("Dehors quoi qu'il arrive", "Une séance dehors, même s'il pleut.", "Sport", "welcome"),
         c("Appel de fond", "Appeler quelqu'un que tu n'as pas entendu depuis des mois.", "Amis", "friends"),
         c("Crête", "Voir un lever de soleil depuis une hauteur.", "Nature", "dusk_wide"),
-        c("Un client, une question", "Demander un avis honnête à une vraie personne sur ton offre.", "Boutique", "th_boutique"),
+        c("Un client, une question", "Demander un avis honnête à une vraie personne sur ton offre.", "Boutique", "cafe"),
         c("Musée d'une heure", "Entrer, choisir une seule œuvre, y rester dix minutes.", "Ville", "cafe_nuit"),
         c("Grand froid", "Une sortie en montagne ou en forêt en hiver.", "Nature", "peaks"),
-        c("Rendre service", "Aider quelqu'un sans qu'il l'ait demandé.", "Amis", "th_maison"),
+        c("Rendre service", "Aider quelqu'un sans qu'il l'ait demandé.", "Amis", "window"),
     )
 
     /** Photos intégrées proposées comme ambiance. */
     val ambiances = listOf("hero", "dusk_wide", "land_ecole", "peaks", "ridge", "land_sport", "welcome", "journal", "desk", "window",
-        "cafe", "cafe_nuit", "runners", "runner", "bike", "friends", "th_trajet", "th_maison", "th_carnet", "th_boutique", "th_diner")
+        "cafe", "cafe_nuit", "runners", "runner", "bike", "friends")
+
+    /** Petites images, assez nettes pour une activité mais pas pour un plein écran. */
+    val vignettes = listOf("th_carnet", "th_boutique", "th_trajet", "th_maison", "th_diner")
 }

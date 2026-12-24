@@ -358,7 +358,7 @@ fun BlockEditor(ui: Ui, block: Block?, day: LocalDate?, onDismiss: () -> Unit, o
         Spacer(Modifier.height(10.dp))
         Line("Horaire fixe", icon = Ic.CLOCK) { Toggle(b.fixed, "Horaire fixe") { b = b.copy(fixed = it) } }
         Txt("Une activité fixe n'est jamais déplacée quand tu réorganises ta journée.", T.Small, Modifier.padding(top = 6.dp, bottom = 14.dp), C.Mute)
-        PhotoRow(b.photo) { b = b.copy(photo = it) }
+        PhotoRow(b.photo, small = true) { b = b.copy(photo = it) }
         Spacer(Modifier.height(22.dp))
         GoldButton("Enregistrer", enabled = b.title.isNotBlank()) { onSave(on, b.copy(title = b.title.trim())); close() }
         if (onDelete != null) Quiet("Retirer cette activité", Modifier.padding(top = 6.dp), Ic.TRASH) { onDelete(); close() }

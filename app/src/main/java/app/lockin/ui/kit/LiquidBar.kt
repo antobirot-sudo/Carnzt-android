@@ -94,17 +94,19 @@ class Drop(start: Float) {
         val dt = seconds.coerceIn(0f, 0.034f)
         val n = (dt / 0.002f).toInt().coerceAtLeast(1)
         val s = dt / n
-        val stiff = if (held) 1500f else 1150f
+        val stiff = if (held) 1500f else 1500f
         repeat(n) {
             speed += (stiff * (target - head) - 2f * 0.80f * sqrt(stiff) * speed) * s
             head += speed * s
-            tailSpeed += (TAIL * (head - tail) - 2f * 0.94f * sqrt(TAIL) * tailSpeed) * s
+            // La traîne s'attarde tant qu'elle porte la matière, puis rattrape la tête.
+            val pullBack = if (held) 700f else TAIL * (0.30f + 1.15f * mass)
+            tailSpeed += (pullBack * (head - tail) - 2f * 0.94f * sqrt(pullBack) * tailSpeed) * s
             tail += tailSpeed * s
 
             // La masse reste derrière tant que la tête a du chemin, puis la rejoint.
             val left = if ((target - head) * speed > 0f) abs(target - head) else 0f
             val goal = 1f - left / (left + 0.30f * separation + 0.02f)
-            mass += (goal - mass) * (1f - exp(-s / if (goal < mass) 0.012f else 0.060f))
+            mass += (goal - mass) * (1f - exp(-s / if (goal < mass) 0.010f else 0.075f))
 
             val stretch = min(abs(speed) * 0.018f, 0.16f)
             wobbleSpeed += (WOBBLE * (stretch - wobble) - 2f * 0.26f * sqrt(WOBBLE) * wobbleSpeed) * s
@@ -119,7 +121,7 @@ class Drop(start: Float) {
     val tailSize get() = sqrt((1f - mass).coerceIn(0f, 1f)) * 0.97f + 0.10f * (separation * 3f).coerceIn(0f, 1f)
 
     private companion object {
-        const val TAIL = 290f
+        const val TAIL = 430f
         const val WOBBLE = 1050f
     }
 }
@@ -188,9 +190,13 @@ fun LiquidBar(
                     val w = drop.wobble
                     val cy = area.height / 2
                     val apart = (drop.separation * slot / (rx * 0.9f)).coerceIn(0f, 1f)
-                    shader.setFloatUniform("head", x(drop.head), cy, rx * h * (1 + w), ry * h * (1 - 0.6f * w))
-                    shader.setFloatUniform("tail", x(drop.tail), cy, rx * t * 0.94f, ry * t * 0.94f)
-                    shader.setFloatUniform("neck", 32.dp.toPx() * apart * apart * (3 - 2 * apart))
+                    val gap = drop.separation
+                    // Entre voisins la place manque : les deux masses se resserrent pour laisser voir le pont.
+                    val slim = 1f - (0.36f - 0.23f * (gap - 0.6f).coerceIn(0f, 1f)) * apart
+                    shader.setFloatUniform("head", x(drop.head), cy, rx * h * (1 + w) * slim, ry * h * (1 - 0.6f * w))
+                    shader.setFloatUniform("tail", x(drop.tail), cy, rx * t * 0.94f * slim, ry * t * 0.94f)
+                    shader.setFloatUniform("neck", (17f + 15f * (gap - 0.6f).coerceIn(0f, 1f)).dp.toPx() * apart * apart * (3 - 2 * apart))
+                    shader.setFloatUniform("bridge", ry * 0.40f * apart * t.coerceAtMost(1f) / (1f + 0.75f * gap * gap))
                     shader.setFloatUniform("wave", x(drop.waveAt), drop.wave.coerceAtLeast(0f))
                     shader.setFloatUniform("flow", drop.speed * 0.12f)
                     translate(-pad, -pad) { drawRect(brush, Offset.Zero, area) }

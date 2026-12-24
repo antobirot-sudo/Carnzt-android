@@ -95,6 +95,7 @@ internal object Shaders {
         uniform float4 head;
         uniform float4 tail;
         uniform float neck;
+        uniform float bridge;
         uniform float2 wave;
         uniform float flow;
         uniform float px;
@@ -112,7 +113,14 @@ internal object Shaders {
             float b = drop(p, tail);
             if (neck < 0.5) return min(a, b);
             float h = max(neck - abs(a - b), 0.0) / neck;
-            return min(a, b) - h * h * neck * 0.25;
+            float m = min(a, b) - h * h * neck * 0.25;
+            if (bridge < 0.5) return m;
+            // Le filet de matière qui relie encore les deux masses quand elles sont loin.
+            float x = clamp(p.x, min(head.x, tail.x), max(head.x, tail.x));
+            float f = length(p - float2(x, head.y)) - bridge;
+            float k = max(abs(m - f), 0.0);
+            float j = max(neck - k, 0.0) / neck;
+            return min(m, f) - j * j * neck * 0.25;
         }
 
         half4 main(float2 p) {
