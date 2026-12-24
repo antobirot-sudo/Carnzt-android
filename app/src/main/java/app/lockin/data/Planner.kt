@@ -165,4 +165,27 @@ object Planner {
         if (span == 0.0) return 1f
         return ((now - start) / span).toFloat().coerceIn(0f, 1f)
     }
+
+    /** Faut-il demander où on en est aujourd'hui ? */
+    fun checkDue(today: Long, last: Long, every: Int) = every > 0 && today - last >= every
+
+    /**
+     * Jour où la cible serait atteinte en gardant le rythme mesuré (droite des moindres carrés). Null si moins de trois
+     * mesures étalées sur une semaine, ou si la tendance ne va pas vers la cible.
+     */
+    fun projection(points: List<Pair<Long, Double>>, target: Double): Long? {
+        if (points.size < 3) return null
+        val x0 = points.minOf { it.first }
+        if (points.maxOf { it.first } - x0 < 7) return null
+        val xs = points.map { (it.first - x0).toDouble() }
+        val ys = points.map { it.second }
+        val mx = xs.average(); val my = ys.average()
+        val den = xs.sumOf { (it - mx) * (it - mx) }
+        val slope = xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / den
+        val last = points.maxBy { it.first }
+        val left = target - last.second
+        if (slope == 0.0 || left == 0.0 || (left > 0) != (slope > 0)) return null
+        val days = left / slope
+        return if (days > 3650) null else last.first + Math.ceil(days).toLong()
+    }
 }

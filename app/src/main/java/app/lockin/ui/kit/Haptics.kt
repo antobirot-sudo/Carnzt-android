@@ -7,6 +7,7 @@ import android.os.VibrationEffect
 import android.os.VibrationEffect.Composition.PRIMITIVE_CLICK
 import android.os.VibrationEffect.Composition.PRIMITIVE_LOW_TICK
 import android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE
+import android.os.VibrationEffect.Composition.PRIMITIVE_THUD
 import android.os.VibrationEffect.Composition.PRIMITIVE_TICK
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -85,5 +86,21 @@ class Haptics(context: Context) {
             Triple(PRIMITIVE_LOW_TICK, 0.25f, 0), Triple(PRIMITIVE_LOW_TICK, 0.4f, 150), Triple(PRIMITIVE_LOW_TICK, 0.6f, 140),
             Triple(PRIMITIVE_TICK, 0.8f, 130), Triple(PRIMITIVE_CLICK, 1f, 120),
         ) else wave(longArrayOf(0, 8, 150, 10, 140, 12, 130, 14, 120, 26), intArrayOf(0, 40, 0, 70, 0, 110, 0, 160, 0, 230), VibrationEffect.EFFECT_CLICK),
+    )
+
+    /** Montée d'un lancement : [f] va de 0 à 1. */
+    fun charge(f: Float) {
+        val s = 0.12f + 0.88f * f * f
+        play(if (rich) compose(Triple(if (f < 0.55f) PRIMITIVE_LOW_TICK else PRIMITIVE_TICK, s, 0)) else wave(longArrayOf(0, 10 + (14 * f).toLong()), intArrayOf(0, (40 + 190 * f).toInt()), VibrationEffect.EFFECT_TICK))
+    }
+
+    /** BAM : le coup le plus fort de l'application, réservé au départ d'une activité. */
+    fun bam() = play(
+        if (rich && v.areAllPrimitivesSupported(PRIMITIVE_THUD)) {
+            val c = VibrationEffect.startComposition()
+            val g = if (level == HapticLevel.CRISP) 1f else 0.8f
+            c.addPrimitive(PRIMITIVE_CLICK, g); c.addPrimitive(PRIMITIVE_THUD, g, 10); c.addPrimitive(PRIMITIVE_THUD, g * 0.45f, 90); c.compose()
+        } else if (amplitude) VibrationEffect.createWaveform(longArrayOf(0, 75, 45, 130), intArrayOf(0, if (level == HapticLevel.CRISP) 255 else 215, 0, if (level == HapticLevel.CRISP) 130 else 90), -1)
+        else VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK),
     )
 }

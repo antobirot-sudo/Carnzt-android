@@ -126,7 +126,7 @@ object Seeds {
     )
 
     /** Photos intégrées proposées comme ambiance. */
-    val ambiances = listOf("hero", "dusk_wide", "land_ecole", "peaks", "ridge", "land_sport", "welcome", "journal", "desk", "window",
+    val ambiances = listOf("hero", "dusk_wide", "land_ecole", "land_boutique", "land_scout", "land_perso", "land_amis", "peaks", "ridge", "land_sport", "welcome", "journal", "desk", "window",
         "cafe", "cafe_nuit", "runners", "runner", "bike", "friends")
 
     /** Petites images, assez nettes pour une activité mais pas pour un plein écran. */

@@ -70,8 +70,26 @@ class Photos(private val context: Context) {
             "land_sport" to R.drawable.ph_land_sport, "land_perso" to R.drawable.ph_land_perso,
             "th_trajet" to R.drawable.ph_th_trajet, "th_maison" to R.drawable.ph_th_maison,
             "th_carnet" to R.drawable.ph_th_carnet, "th_boutique" to R.drawable.ph_th_boutique,
-            "th_diner" to R.drawable.ph_th_diner,
+            "th_diner" to R.drawable.ph_th_diner, "vg_ecole" to R.drawable.ph_vg_ecole, "vg_boutique" to R.drawable.ph_vg_boutique,
+            "vg_sport" to R.drawable.ph_vg_sport, "active" to R.drawable.ph_active,
+            "land_amis" to R.drawable.ph_land_amis, "land_scout" to R.drawable.ph_land_scout,
         )
+
+        /** Cartes de profondeur calculées à la préparation des images. */
+        val depths = mapOf(
+            "hero" to R.drawable.dp_hero, "active" to R.drawable.dp_active, "peaks" to R.drawable.dp_peaks, "journal" to R.drawable.dp_journal,
+            "ridge" to R.drawable.dp_ridge, "welcome" to R.drawable.dp_welcome, "land_ecole" to R.drawable.dp_land_ecole,
+            "land_boutique" to R.drawable.dp_land_boutique, "land_sport" to R.drawable.dp_land_sport, "land_perso" to R.drawable.dp_land_perso,
+            "land_amis" to R.drawable.dp_land_amis, "land_scout" to R.drawable.dp_land_scout,
+        )
+
+        /** L'image motivante d'un objectif, tant que l'utilisateur n'a pas choisi la sienne. */
+        fun vignette(c: Category): String = when (c) {
+            Category.ECOLE -> "asset:vg_ecole"
+            Category.BOUTIQUE -> "asset:vg_boutique"
+            Category.SPORT -> "asset:vg_sport"
+            else -> fallback(c)
+        }
 
         /** Photo par défaut d'une activité sans image. */
         fun fallback(c: Category): String = "asset:" + when (c) {
@@ -80,7 +98,7 @@ class Photos(private val context: Context) {
             Category.SPORT -> "runner"
             Category.PERSO -> "journal"
             Category.AMIS -> "friends"
-            Category.SCOUT -> "peaks"
+            Category.SCOUT -> "land_scout"
             Category.REPOS -> "th_maison"
             Category.COURS -> "th_trajet"
         }

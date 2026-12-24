@@ -1,6 +1,5 @@
 package app.lockin.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -21,13 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import app.lockin.data.Category
 import app.lockin.data.Goal
@@ -152,7 +144,6 @@ fun ProgressSheet(vm: AppVm, goal: Goal, current: Double?, onDismiss: () -> Unit
 @Composable
 fun GoalHistorySheet(vm: AppVm, goal: Goal, history: List<Progress>, onDismiss: () -> Unit) = Sheet("Historique", onDismiss) { _ ->
     if (history.isEmpty()) Txt("Rien pour l'instant. Chaque mesure ajoutée apparaîtra ici.", T.Body, color = C.Soft)
-    if (history.size >= 2) { Curve(history.reversed().map { it.value }); Spacer(Modifier.height(16.dp)) }
     var asked by remember { mutableStateOf<Long?>(null) }
     history.forEach { p ->
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -168,21 +159,3 @@ fun GoalHistorySheet(vm: AppVm, goal: Goal, history: List<Progress>, onDismiss: 
         Hairline(strength = 0.2f)
     }
 }
-
-/** Courbe des mesures, sans quadrillage : la forme suffit. */
-@Composable
-private fun Curve(values: List<Double>) = Canvas(Modifier.fillMaxWidth().height(96.dp).padding(vertical = 8.dp)) {
-    val lo = values.min()
-    val span = (values.max() - lo).takeIf { it > 0 } ?: 1.0
-    val pts = values.mapIndexed { i, v -> Offset(size.width * i / values.lastIndex.toFloat(), (size.height * (1 - (v - lo) / span)).toFloat()) }
-    val p = Path().apply {
-        moveTo(pts[0].x, pts[0].y)
-        for (i in 1..pts.lastIndex) { val a = pts[i - 1]; val b = pts[i]; val m = (a.x + b.x) / 2; cubicTo(m, a.y, m, b.y, b.x, b.y) }
-    }
-    val area = Path().apply { addPath(p); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
-    drawPath(area, Brush.verticalGradient(listOf(C.Gold.copy(alpha = 0.22f), Color.Transparent)))
-    drawPath(p, Brush.horizontalGradient(listOf(C.Copper, C.Glow)), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawCircle(C.Glacier.copy(alpha = 0.25f), 9.dp.toPx(), pts.last())
-    drawCircle(C.Glacier, 3.5.dp.toPx(), pts.last())
-}
-

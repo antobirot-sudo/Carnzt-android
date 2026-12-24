@@ -1,10 +1,13 @@
 package app.lockin.ui
 
+import android.graphics.RuntimeShader
 import android.provider.Settings.Global
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -36,7 +39,12 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
@@ -49,12 +57,16 @@ import app.lockin.ui.kit.Haptics
 import app.lockin.ui.kit.Ic
 import app.lockin.ui.kit.LiquidBar
 import app.lockin.ui.kit.LocalChrome
+import app.lockin.ui.kit.LocalTilt
+import app.lockin.ui.kit.Shaders
+import app.lockin.ui.kit.rememberTilt
 import app.lockin.ui.kit.OverlayHost
 import app.lockin.ui.kit.Tab
 import app.lockin.ui.kit.grain
 import app.lockin.ui.screens.AlbumScreen
 import app.lockin.ui.screens.CapScreen
 import app.lockin.ui.screens.ChallengeScreen
+import app.lockin.ui.screens.CheckIn
 import app.lockin.ui.screens.DayScreen
 import app.lockin.ui.screens.HistoryScreen
 import app.lockin.ui.screens.MiniTimer
@@ -86,7 +98,7 @@ fun Root(vm: AppVm, target: String?, consumed: () -> Unit) {
         LocalPhotos provides vm.repo.photos,
         LocalReduce provides (systemCalm || state?.settings?.reduceMotion == true),
         LocalChrome provides remember { Chrome() },
-    ) {
+    ) { CompositionLocalProvider(LocalTilt provides rememberTilt()) {
         Box(Modifier.fillMaxSize().background(C.Night).semantics { testTagsAsResourceId = true }) {
             if (state != null) Crossfade(state.onboarded, animationSpec = tween(700), label = "entrée") { inside ->
                 if (inside) Shell(vm, state, target, consumed) else Onboarding(vm)
@@ -95,7 +107,7 @@ fun Root(vm: AppVm, target: String?, consumed: () -> Unit) {
             // Un seul grain pour toute l'image : photos, verre et nuit appartiennent à la même pellicule.
             Spacer(Modifier.fillMaxSize().grain())
         }
-    }
+    } }
 }
 
 @Composable
@@ -132,8 +144,8 @@ private fun Shell(vm: AppVm, ui: Ui, target: String?, consumed: () -> Unit) {
                 holder.SaveableStateProvider(page) {
                     when (page) {
                         0 -> DayScreen(vm, ui, onGoal = { goalId = it; tab = 1 }, onWeek = { over = Over.WEEK }, onRestart = { over = Over.RESTART },
-                            onSettings = { over = Over.SETTINGS }, onTimer = { timerOpen = true }, onHistory = { over = Over.HISTORY })
-                        1 -> CapScreen(vm, ui, goalId, onGoal = { goalId = it }, onWeek = { over = Over.WEEK })
+                            onSettings = { over = Over.SETTINGS }, onTimer = { timerOpen = true }, onHistory = { over = Over.HISTORY }, onChallenge = { tab = 2 })
+                        1 -> CapScreen(vm, ui, goalId) { goalId = it }
                         2 -> ChallengeScreen(vm, ui)
                         else -> AlbumScreen(vm, ui)
                     }
@@ -162,17 +174,39 @@ private fun Shell(vm: AppVm, ui: Ui, target: String?, consumed: () -> Unit) {
         Layer(over == Over.RESTART) { RestartScreen(vm, ui) { over = Over.NONE } }
         Layer(over == Over.SETTINGS) { SettingsScreen(vm, ui) { over = Over.NONE } }
         Layer(over == Over.HISTORY) { HistoryScreen(vm, ui) { over = Over.NONE } }
-        Layer(timerOpen && timer != null) { timer?.let { TimerScreen(vm, ui, it, onHistory = { timerOpen = false; over = Over.HISTORY }) { timerOpen = false } } }
+        // Lancement : l'onde part du bouton et découvre l'écran de l'activité sur son passage.
+        val spark = chrome.spark
+        val burn = remember { Animatable(1f) }
+        LaunchedEffect(spark) { if (spark != null) { burn.snapTo(0f); burn.animateTo(1f, tween(1000, easing = LinearEasing)); chrome.spark = null } }
+        Layer(timerOpen && timer != null, instant = spark != null) {
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                if (spark != null) {
+                    val t = burn.value
+                    val r = (1f - (1f - t) * (1f - t)) * kotlin.math.hypot(size.width, size.height) * 1.08f
+                    clip = true
+                    shape = GenericShape { _, _ -> addOval(Rect(spark, r)) }
+                }
+            }) { timer?.let { TimerScreen(vm, ui, it, onHistory = { timerOpen = false; over = Over.HISTORY }) { timerOpen = false } } }
+        }
+        if (spark != null) Spacer(Modifier.fillMaxSize().drawWithCache {
+            val shader = RuntimeShader(Shaders.IGNITE)
+            val brush = ShaderBrush(shader)
+            shader.setFloatUniform("size", size.width, size.height)
+            shader.setFloatUniform("at", spark.x, spark.y)
+            shader.setFloatUniform("px", density)
+            onDrawBehind { val t = burn.value; if (t < 1f) { shader.setFloatUniform("t", t); drawRect(brush, blendMode = BlendMode.Plus) } }
+        })
+        CheckIn(vm, ui, covered = timerOpen || over != Over.NONE)
     }
 }
 
 /** Un plan qui vient de devant : il monte et prend sa taille, celui du dessous recule. */
 @Composable
-private fun Layer(visible: Boolean, content: @Composable () -> Unit) {
+private fun Layer(visible: Boolean, instant: Boolean = false, content: @Composable () -> Unit) {
     val calm = LocalReduce.current
     AnimatedVisibility(
         visible,
-        enter = if (calm) fadeIn(tween(160)) else fadeIn(tween(260)) + scaleIn(spring(0.86f, 260f), 1.08f) + slideInVertically(spring(0.9f, 260f)) { it / 14 },
+        enter = if (instant) EnterTransition.None else if (calm) fadeIn(tween(160)) else fadeIn(tween(260)) + scaleIn(spring(0.86f, 260f), 1.08f) + slideInVertically(spring(0.9f, 260f)) { it / 14 },
         exit = if (calm) fadeOut(tween(160)) else fadeOut(tween(240)) + scaleOut(spring(1f, 380f), 1.05f) + slideOutVertically(spring(1f, 380f)) { it / 18 },
     ) { content() }
 }

@@ -83,6 +83,7 @@ import app.lockin.ui.kit.Photo
 import app.lockin.ui.kit.PhotoRow
 import app.lockin.ui.kit.Quiet
 import app.lockin.ui.kit.RoundButton
+import app.lockin.ui.kit.Seal
 import app.lockin.ui.kit.Shaders
 import app.lockin.ui.kit.Sheet
 import app.lockin.ui.kit.TimeWheels
@@ -178,7 +179,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
                             Quiet("Revenir à mon défi", icon = Ic.BACK) { pick = week?.challengeId }
                         }
                         "mien" -> {
-                            HoldButton("Maintenir pour valider", celebrate = true) { week?.let { w -> vm.go { vm.repo.completeChallenge(w, System.currentTimeMillis()) } }; sheet = DefiSheet.MEMORY }
+                            HoldButton("Maintenir pour valider", seal = Seal.VICTORY) { week?.let { w -> vm.go { vm.repo.completeChallenge(w, System.currentTimeMillis()) } }; sheet = DefiSheet.MEMORY }
                             Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.SpaceBetween) {
                                 Quiet("Planifier", icon = Ic.CALENDAR) { sheet = DefiSheet.PLAN }
                                 Quiet("Remplacer", icon = Ic.SWAP) { pick = deck.getOrNull(1)?.id }
@@ -328,7 +329,7 @@ private fun CardFace(c: Challenge, week: WeekChallenge?, front: Boolean) {
             }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (week?.doneAt != null) Seal()
+            if (week?.doneAt != null) DoneSeal()
             Txt(c.title, T.Heading, align = TextAlign.Center, maxLines = 2)
             Txt(c.detail, T.Body, Modifier.padding(top = 6.dp).graphicsLayer { alpha = if (front) 1f else 0.6f }, C.Soft, TextAlign.Center, 3)
         }
@@ -337,7 +338,7 @@ private fun CardFace(c: Challenge, week: WeekChallenge?, front: Boolean) {
 
 /** Sceau de validation : la coche se trace pendant que deux anneaux s'éloignent. */
 @Composable
-private fun Seal() {
+private fun DoneSeal() {
     val p = remember { Animatable(0f) }
     val calm = LocalReduce.current
     LaunchedEffect(Unit) { if (calm) p.snapTo(1f) else p.animateTo(1f, tween(1100)) }

@@ -106,4 +106,15 @@ class PlannerTest {
         }
         assertNotNull(DayTemplate(name = "x")); assertFalse(Seeds.challenges.isEmpty())
     }
+
+    @Test fun `le point revient tous les trois jours`() {
+        assertTrue(Planner.checkDue(103, 100, 3)); assertTrue(!Planner.checkDue(102, 100, 3)); assertTrue(!Planner.checkDue(200, 100, 0))
+    }
+
+    @Test fun `la projection suit la pente mesurée et se tait sinon`() {
+        assertEquals(30L, Planner.projection(listOf(0L to 10.0, 10L to 11.0, 20L to 12.0), 13.0))
+        assertEquals(null, Planner.projection(listOf(0L to 10.0, 10L to 11.0), 13.0))
+        assertEquals(null, Planner.projection(listOf(0L to 12.0, 10L to 11.0, 20L to 10.0), 13.0))
+        assertEquals(null, Planner.projection(listOf(0L to 10.0, 1L to 11.0, 2L to 12.0), 13.0))
+    }
 }

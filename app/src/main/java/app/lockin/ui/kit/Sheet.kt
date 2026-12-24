@@ -79,6 +79,12 @@ class Chrome {
     var panels by mutableIntStateOf(0)
     var immersive by mutableStateOf(false)
     val layers = mutableStateListOf<Overlay>()
+
+    /** Point de départ de l'onde quand une activité est lancée. */
+    var spark by mutableStateOf<Offset?>(null)
+
+    /** Demande de faire le point tout de suite, sans attendre l'échéance. */
+    var review by mutableStateOf(false)
 }
 
 /** Un contenu dessiné au-dessus de toute l'application, quel que soit l'écran qui le demande. */

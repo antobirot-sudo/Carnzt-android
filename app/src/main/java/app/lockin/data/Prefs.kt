@@ -34,6 +34,9 @@ data class Settings(
     val abWeeks: Boolean = false,
     /** Un lundi de semaine A. */
     val weekARef: Long = 0,
+    /** Tous les combien de jours l'app demande où on en est. 0 : jamais. */
+    val checkEvery: Int = 3,
+    val lastCheck: Long = 0,
 )
 
 private val Context.store by preferencesDataStore("lockin")

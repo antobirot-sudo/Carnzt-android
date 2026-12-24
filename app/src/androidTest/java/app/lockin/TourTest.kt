@@ -96,10 +96,13 @@ class TourTest {
     }
 
     private fun find(text: String, wait: Long = 15_000): UiObject2 {
-        inst.uiAutomation.clearCache()
-        d.wait(Until.hasObject(By.text(text)), wait)?.let { d.findObject(By.text(text))?.let { o -> return o } }
-        d.findObject(By.descContains(text))?.let { return it }
-        d.findObject(By.textContains(text))?.let { return it }
+        val end = SystemClock.elapsedRealtime() + wait
+        while (true) {
+            inst.uiAutomation.clearCache()
+            (d.findObject(By.text(text)) ?: d.findObject(By.descContains(text)) ?: d.findObject(By.textContains(text)))?.let { return it }
+            if (SystemClock.elapsedRealtime() > end) break
+            pause(250)
+        }
         shot("echec-" + text.filter { it.isLetterOrDigit() }); d.dumpWindowHierarchy(File(dir, "arbre-" + text.filter { it.isLetterOrDigit() } + ".xml"))
         throw AssertionError("Introuvable : $text")
     }
@@ -137,7 +140,7 @@ class TourTest {
         fill("Rembourser", "Cible", "1000"); pause(500); shot("05b-objectifs-prets")
         tap("Continuer"); await("Ton rythme"); shot("06-rythme")
         tap("Fin des cours"); pause(800); shot("07-heure"); d.pressBack(); pause(800)
-        tap("Entrer dans Lock-in"); await("Mes objectifs"); await("Ensuite"); pause(3000); shot("10-jour")
+        tap("Entrer dans Lock-in"); await("Bonsoir Alex"); pause(1200); shot("09-capsule"); pause(5000); shot("10-jour")
         runBlocking {
             assertEquals("Alex", app.repo.prefs.current().firstName)
             assertEquals(3, app.repo.goals.list().size)
@@ -145,16 +148,46 @@ class TourTest {
         }
     }
 
-    @Test fun t02_reprise() {
-        launch(); await("La soirée reste à toi.")
-        tap("Reprendre"); await("Combien de temps"); pause(1000); shot("11-reprise")
-        assertTrue(d.hasObject(By.text("10 min")))
-        drag(700, 1450, 420, 1450, 40); pause(3500); shot("12-reprise-molette")
-        inst.uiAutomation.clearCache(); assertTrue("la molette doit tourner", d.findObject(By.text("10 min")) == null)
-        tap("Réorganiser"); pause(1300); shot("13-reorganiser"); d.pressBack(); pause(700)
-        tap("Décaler"); pause(900); shot("14-decaler"); d.pressBack(); pause(700)
-        tap("Commencer"); await("Arrêter"); pause(2500); shot("20-minuteur")
-        assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
+    @Test fun t02_lancement() {
+        launch(true); await("Lancer l'activité"); pause(6000)
+        val dial = find("Durée").visibleBounds
+        d.swipe(dial.centerX() + (200 * k).toInt(), dial.centerY(), dial.centerX() - (200 * k).toInt(), dial.centerY(), 40); pause(2500); shot("11-horloge")
+        // Relâcher trop tôt ne lance rien ; tenir jusqu'au bout lance.
+        hold("Lancer l'activité", 500); pause(900); assertNull("lancé trop tôt", app.timer.state.value)
+        val c = find("Lancer l'activité").visibleCenter; val t = SystemClock.uptimeMillis()
+        fun send(action: Int) = MotionEvent.obtain(t, SystemClock.uptimeMillis(), action, c.x.toFloat(), c.y.toFloat(), 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }.let { inst.uiAutomation.injectInputEvent(it, false) }
+        send(MotionEvent.ACTION_DOWN); pause(800); shot("12-charge"); pause(2600); send(MotionEvent.ACTION_UP); shot("13-onde")
+        pause(1500); assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
+        assertTrue("l'horloge doit avoir tourné", app.timer.state.value!!.totalMs > runBlocking { app.repo.prefs.current().sessionMin } * 60_000L); shot("14-lancee"); pause(5000); shot("20-minuteur")
+        tap("Réduire"); pause(1500); shot("15-jour-en-cours")
+        app.timer.close(false); pause(1500)
+        up(); shot("16-ma-journee"); tap("Réorganiser"); await("Combien de temps"); pause(1500); shot("17-reprise")
+        tap("Réorganiser"); pause(1500); shot("18-reorganiser"); d.pressBack(); pause(700)
+        tap("Commencer"); await("Arrêter"); assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
+    }
+
+    @Test fun t13_capsule() {
+        launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
+        tap("Mon espace"); pause(2000); shot("83-capsule-panneau")
+        tap("Choisir mon défi"); await("Choisir ce défi"); tap("Choisir ce défi"); pause(1500)
+        tap("Jour"); pause(1500); tap("Mon espace"); pause(1800); shot("84-capsule-defi")
+        tap("Réglages"); await("Prénom"); d.pressBack(); pause(900)
+    }
+
+    @Test fun t14_point() {
+        // Trois jours ont passé depuis le dernier point : l'app le demande d'elle-même.
+        runBlocking { app.repo.prefs.update { it.copy(lastCheck = today.minusDays(3).toEpochDay()) } }
+        launch(true); await("Où en es-tu ?"); pause(1500); shot("85-point")
+        tap("Plus tard"); pause(1500)
+        runBlocking { assertEquals(today.minusDays(2).toEpochDay(), app.repo.prefs.current().lastCheck); assertTrue(app.repo.goals.progressList().isEmpty()) }
+        runBlocking { app.repo.prefs.update { it.copy(lastCheck = today.minusDays(3).toEpochDay()) } }
+        await("Où en es-tu ?")
+        d.findObjects(By.clazz("android.widget.EditText"))[0].text = "13"; pause(500); hideKeyboard(); shot("86-point-rempli")
+        hold("Enregistrer", 3000); pause(3000); shot("87-point-fait")
+        runBlocking {
+            assertEquals(today.toEpochDay(), app.repo.prefs.current().lastCheck)
+            assertTrue(app.repo.goals.progressList().any { it.value == 13.0 })
+        }
     }
 
     @Test fun t03_minuteur() {
@@ -206,22 +239,40 @@ class TourTest {
     }
 
     @Test fun t06_cap() {
-        launch(true); await("Mes objectifs"); tap("Cap"); await("Ajouter une progression"); pause(4000); shot("30-cap-ecole")
-        tap("Boutique"); pause(420); shot("31-cap-transition"); pause(3000); shot("32-cap-boutique")
-        tap("Sport"); pause(3500); shot("33-cap-sport")
-        tap("École"); pause(3000)
-        tap("Ajouter une progression"); await("Une note")
+        // Un vrai passé de mesures, pour juger la courbe et la projection.
+        runBlocking {
+            app.repo.prefs.update { it.copy(lastCheck = today.toEpochDay()) }
+            val g = app.repo.goals.list().first { it.category == "ECOLE" }
+            listOf(24 to 12.0, 18 to 12.4, 12 to 12.2, 6 to 12.9).forEach { (ago, v) -> app.repo.addProgress(g, v, "", null, System.currentTimeMillis() - ago * 86_400_000L) }
+        }
+        launch(true); await("Bonsoir"); tap("Cap"); pause(900); shot("30-cap-arrivee"); await("Historique"); pause(5000); shot("31-cap-ecole")
+        tap("Boutique"); pause(700); shot("32-cap-transition"); pause(5500); shot("33-cap-boutique")
+        tap("Sport"); pause(6000); shot("34-cap-sport")
+        tap("École"); pause(5500)
+        hold("Enregistrer", 300); pause(700); assertTrue("appui court", !has("Une note"))
+        hold("Enregistrer", 2500); await("Une note")
         val f = d.findObjects(By.clazz("android.widget.EditText")); f[0].text = "13"; pause(400); f[1].text = "Commentaire réussi"; pause(400)
-        hideKeyboard(); shot("34-progression")
-        d.waitForIdle(); if (!has("Enregistrer")) up(); tap("Enregistrer"); pause(3500); shot("35-cap-apres")
-        runBlocking { assertEquals(13.0, app.repo.goals.progressList().single().value, 0.0) }
-        up(); pause(800); shot("36-cap-detail")
-        tap("Historique"); pause(900); shot("37-cap-historique"); d.pressBack(); pause(600)
+        hideKeyboard(); shot("35-progression")
+        while (!d.hasObject(By.text("Enregistrer"))) up(); d.findObject(By.text("Enregistrer")).click(); pause(4500); shot("36-cap-apres")
+        runBlocking { assertEquals(13.0, app.repo.goals.progressList().maxBy { it.createdAt }.value, 0.0) }
+        tap("Ouvrir le suivi"); await("Cible"); shot("37-suivi"); d.pressBack(); pause(900)
+        tap("Ouvrir l'historique"); pause(1500); shot("38-historique"); d.pressBack(); pause(900)
+        tap("Lancer la prochaine action"); await("Prochaine action"); pause(1000); shot("39-prochaine-action"); d.pressBack(); pause(900)
+        up(); pause(800); shot("39b-cap-suite")
+    }
+
+    @Test fun t15_paysages() {
+        runBlocking {
+            app.repo.prefs.update { it.copy(lastCheck = today.toEpochDay()) }
+            val l = app.repo.goals.list()
+            listOf("PERSO", "AMIS", "SCOUT").forEachIndexed { i, c -> app.repo.saveGoal(l[i].copy(category = c, startValue = 0.0, target = 10.0, steps = "")); app.repo.addProgress(l[i], 4.0, "", null, System.currentTimeMillis()) }
+        }
+        launch(true); tap("Cap"); pause(6500); shot("88-cap-projets"); tap("Amis"); pause(6500); shot("88-cap-amis"); tap("Scouts"); pause(6500); shot("88-cap-scouts")
     }
 
     @Test fun t07_semaine() {
         launch(true)
-        up(); tap("Ensuite"); await("Ma semaine"); pause(2000); shot("40-semaine")
+        up(); if (has("Réorganiser")) { runBlocking { app.repo.editDay(today) { l -> l.map { if (it.open && it.startMin < 19 * 60 + 50) it.copy(status = Status.DONE) else it } } }; pause(1500) }; tap("Ma semaine"); await("Ajouter une activité"); pause(2000); shot("40-semaine")
         drag(540, 1500, 540, 1000, 30); pause(1500); shot("41-semaine-plus-tard")
         assertTrue(has("Revenir à maintenant")); tap("Revenir à maintenant"); pause(1800)
         val rows = d.findObject(By.textContains("Dîner")); assertNotNull(rows)
@@ -269,7 +320,7 @@ class TourTest {
     }
 
     @Test fun t10_reglages_et_sauvegarde() {
-        launch(true); tap("Réglages"); await("Prénom"); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
+        launch(true); tap("Mon espace"); pause(1800); tap("Réglages"); await("Prénom"); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
         d.pressBack(); pause(700)
         val file = File(inst.targetContext.cacheDir, "essai.zip")
         runBlocking {

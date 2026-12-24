@@ -301,7 +301,7 @@ private fun MomentRow(m: Moment, index: Int, list: LazyListState, isNow: Boolean
 }
 
 @Composable
-private fun BlockSheet(vm: AppVm, ui: Ui, day: LocalDate, b: Block, minute: Int, isToday: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit) = Sheet(b.title, onDismiss) { close ->
+internal fun BlockSheet(vm: AppVm, ui: Ui, day: LocalDate, b: Block, minute: Int, isToday: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit) = Sheet(b.title, onDismiss) { close ->
     var later by remember { mutableStateOf(false) }
     val t = ui.task(b)
     Txt("${day.long()} · ${b.startMin.clock()} à ${b.endMin.clock()}", T.Small, color = C.Gold)

@@ -1,6 +1,18 @@
 package app.lockin.ui.kit
 
 import android.graphics.RuntimeShader
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.Dp
+import app.lockin.ui.theme.LocalReduce
+import kotlinx.coroutines.cancelChildren
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -10,7 +22,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,47 +63,84 @@ import kotlinx.coroutines.launch
 private const val HOLD_MS = 800
 private const val BACK_MS = 160
 
-/** Validation par appui prolongé : 800 ms pour remplir, 160 ms pour refluer. */
+/** Ce que dit la main quand la vague arrive au bout. */
+enum class Seal { CONFIRM, VICTORY, LAUNCH }
+
+/**
+ * Validation par appui prolongé : la vague remplit le bouton en [holdMs], reflue en 160 ms si on relâche. En mode
+ * [Seal.LAUNCH] la vibration monte avec la vague, le bouton tremble, et le choc final part de l'endroit touché.
+ */
 @Composable
-fun HoldButton(text: String, modifier: Modifier = Modifier, celebrate: Boolean = false, onDone: () -> Unit) {
+fun HoldButton(
+    text: String, modifier: Modifier = Modifier, seal: Seal = Seal.CONFIRM, holdMs: Int = HOLD_MS, gold: Boolean = false, icon: Ic? = null,
+    height: Dp = 60.dp, onDoneAt: (Offset) -> Unit = {}, onDone: () -> Unit = {},
+) {
     val haptics = LocalHaptics.current
+    val calm = LocalReduce.current
+    val tilt = LocalTilt.current
     val scope = rememberCoroutineScope()
     val done by rememberUpdatedState(onDone)
+    val doneAt by rememberUpdatedState(onDoneAt)
     val fill = remember { Animatable(0f) }
     val press = remember { Animatable(0f) }
     val flash = remember { Animatable(0f) }
     val check = remember { Animatable(0f) }
     var touch by remember { mutableStateOf(Offset.Zero) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
     var finished by remember { mutableStateOf(false) }
+    val launching = seal == Seal.LAUNCH
 
     suspend fun finish() {
         finished = true
-        if (celebrate) haptics.victory() else haptics.confirm()
+        when (seal) { Seal.CONFIRM -> haptics.confirm(); Seal.VICTORY -> haptics.victory(); Seal.LAUNCH -> haptics.bam() }
         scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(520, easing = LinearOutSlowInEasing)) }
         scope.launch { press.animateTo(0f, spring(0.35f, 480f)) }
-        check.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
-        delay(420)
-        done()
+        if (launching) {
+            // Rien ne retarde le départ : l'onde quitte le bouton avec la vibration.
+            doneAt(origin + touch); done()
+            delay(700)
+        } else {
+            check.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
+            delay(420)
+            doneAt(origin + touch); done()
+        }
         fill.snapTo(0f); check.snapTo(0f); finished = false
     }
 
     Box(
-        modifier.fillMaxWidth().height(60.dp)
-            .graphicsLayer { scaleX = 1f - 0.022f * press.value; scaleY = 1f - 0.05f * press.value }
+        modifier.fillMaxWidth().height(height).onGloballyPositioned { origin = it.positionInRoot() }
+            .graphicsLayer {
+                val f = fill.value
+                scaleX = 1f - 0.022f * press.value + 0.03f * flash.value; scaleY = 1f - 0.05f * press.value + 0.08f * flash.value
+                if (launching && !calm && f in 0.25f..0.999f) {
+                    val k = (f - 0.25f) / 0.75f
+                    translationX = kotlin.math.sin(f * 190f) * 1.9f * k * density
+                    translationY = kotlin.math.cos(f * 233f) * 1.0f * k * density
+                }
+            }
             .drawWithCache {
                 val shader = RuntimeShader(Shaders.HOLD)
                 val brush = ShaderBrush(shader)
                 shader.setFloatUniform("size", size.width, size.height)
                 shader.setFloatUniform("px", density)
+                shader.setFloatUniform("gold", if (gold) 1f else 0f)
+                val halo = if (gold) Brush.radialGradient(listOf(C.Gold.copy(alpha = 0.55f), Color.Transparent), Offset(size.width / 2, size.height * 0.75f), size.width * 0.52f) else null
                 onDrawBehind {
+                    val f = fill.value
+                    if (halo != null) {
+                        // Lueur posée sous le bouton : il chauffe à mesure qu'on tient.
+                        val a = 0.34f + 0.66f * f
+                        drawOval(halo, Offset(-size.width * 0.04f, size.height * 0.05f), Size(size.width * 1.08f, size.height * (1.35f + 0.5f * f)), alpha = a * 0.7f, blendMode = BlendMode.Plus)
+                    }
                     shader.setFloatUniform("touch", touch.x, touch.y)
-                    shader.setFloatUniform("fill", fill.value)
-                    shader.setFloatUniform("time", fill.value * 0.8f)
+                    shader.setFloatUniform("fill", f)
+                    shader.setFloatUniform("time", f * 0.8f * holdMs / HOLD_MS)
                     shader.setFloatUniform("flash", flash.value)
+                    shader.setFloatUniform("shine", 0.30f + tilt.value.x * 0.45f)
                     drawRect(brush)
                 }
             }
-            .pointerInput(Unit) {
+            .pointerInput(holdMs) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     if (finished) return@awaitEachGesture
@@ -100,14 +148,25 @@ fun HoldButton(text: String, modifier: Modifier = Modifier, celebrate: Boolean =
                     touch = down.position
                     val job: Job = scope.launch {
                         launch { press.animateTo(1f, spring(0.75f, 900f)) }
-                        launch { delay(HOLD_MS / 2L); haptics.half() }
-                        fill.animateTo(1f, tween(((1f - fill.value) * HOLD_MS).toInt().coerceAtLeast(1), easing = LinearEasing))
+                        if (launching) launch {
+                            // Grondement : de plus en plus serré, de plus en plus fort.
+                            while (true) { val f = fill.value; haptics.charge(f); delay((120 - 78 * f).toLong()) }
+                        } else launch { delay(holdMs / 2L); haptics.half() }
+                        fill.animateTo(1f, tween(((1f - fill.value) * holdMs).toInt().coerceAtLeast(1), easing = LinearEasing))
                         // Une image de plus : si le doigt s'est levé pendant un ralentissement, c'est lui qui a raison.
                         withFrameNanos { }
                         finished = true
                         scope.launch { finish() }
+                        coroutineContext.cancelChildren()
                     }
-                    waitForUpOrCancellation()
+                    // Le doigt peut trembler ou glisser un peu : la page ne lui vole pas l'appui.
+                    val margin = 36.dp.toPx()
+                    while (true) {
+                        val e = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        e.consume()
+                        val inside = e.position.x > -margin && e.position.y > -margin && e.position.x < size.width + margin && e.position.y < size.height + margin
+                        if (!e.pressed || !inside) break
+                    }
                     if (!finished) {
                         job.cancel()
                         scope.launch { fill.animateTo(0f, tween(BACK_MS, easing = LinearOutSlowInEasing)) }
@@ -122,11 +181,11 @@ fun HoldButton(text: String, modifier: Modifier = Modifier, celebrate: Boolean =
             },
         contentAlignment = Alignment.Center,
     ) {
-        Txt(
-            text, T.Button,
-            Modifier.graphicsLayer { alpha = 1f - check.value }.silent(),
-            color = if (fill.value > 0.5f) lerp(C.Ivory, C.Ink, ((fill.value - 0.5f) * 5f).coerceIn(0f, 1f)) else C.Ivory,
-        )
+        val ink = if (gold) C.Ink else if (fill.value > 0.5f) lerp(C.Ivory, C.Ink, ((fill.value - 0.5f) * 5f).coerceIn(0f, 1f)) else C.Ivory
+        Row(Modifier.graphicsLayer { alpha = 1f - check.value }.silent(), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { Icon(icon, 20.dp, ink); Spacer(Modifier.width(11.dp)) }
+            Txt(text, T.Button, color = ink, maxLines = 1)
+        }
         CheckMark(check.value)
     }
 }

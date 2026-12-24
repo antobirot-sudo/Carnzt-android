@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -78,6 +79,10 @@ import app.lockin.ui.AppVm
 import app.lockin.ui.Task
 import app.lockin.ui.Ui
 import app.lockin.ui.kit.Backdrop
+import app.lockin.ui.kit.Relief
+import app.lockin.ui.kit.View
+import app.lockin.ui.kit.Weather
+import app.lockin.ui.kit.rememberLife
 import app.lockin.ui.kit.Buttons
 import app.lockin.ui.kit.GlassButton
 import app.lockin.ui.kit.GoldButton
@@ -96,7 +101,6 @@ import app.lockin.ui.kit.arrive
 import app.lockin.ui.kit.describe
 import app.lockin.ui.kit.glass
 import app.lockin.ui.kit.icon
-import app.lockin.ui.kit.rememberDrift
 import app.lockin.ui.kit.rememberPress
 import app.lockin.ui.kit.squash
 import app.lockin.ui.kit.touch
@@ -143,7 +147,6 @@ fun TimerScreen(vm: AppVm, ui: Ui, s: TimerState, onHistory: () -> Unit, onMinim
     val context = LocalContext.current
     var full by rememberSaveable { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
-    val drift = rememberDrift(s.phase)
     val calm = LocalReduce.current
 
     // L'autorisation n'est demandée qu'au premier lancement d'une séance, quand elle a un sens.
@@ -174,7 +177,12 @@ fun TimerScreen(vm: AppVm, ui: Ui, s: TimerState, onHistory: () -> Unit, onMinim
     ) {
         val height = maxHeight
         val ring = min(maxWidth * 0.76f, height * 0.40f)
-        Backdrop("asset:desk", height, drift = { drift.floatValue }, mist = 0.10f, meltFrom = 0.74f, dim = if (full) 0.38f else 0.14f)
+        // Le bureau de l'activité lancée : le faisceau, la poussière dans la lumière, le carnet qui attend.
+        val life = rememberLife(s.phase to full, 60f)
+        val cover = (height / (maxWidth * 1.5f)).coerceAtLeast(1.02f) * 1.04f
+        val rise = with(LocalDensity.current) { (height - maxWidth * 1.5f).toPx() / 2 }
+        Relief("asset:active", Modifier.fillMaxSize(), { life.value }, Weather(fog = 0f, dust = 1f), 13f, 1f) { View(Offset(0.42f, 0.5f), cover, rise) }
+        Spacer(Modifier.fillMaxSize().drawBehind { drawRect(C.Night.copy(alpha = 0.42f * (1f - quiet))) })
         AnimatedContent(
             s.phase == Phase.FINISHED, transitionSpec = {
                 if (calm) fadeIn(tween(160)) togetherWith fadeOut(tween(160))
@@ -187,7 +195,12 @@ fun TimerScreen(vm: AppVm, ui: Ui, s: TimerState, onHistory: () -> Unit, onMinim
                     RoundButton(Ic.DOWN, "Réduire", onClick = onMinimize)
                     RoundButton(Ic.EXPAND, "Plein écran") { full = true }
                 }
-                Spacer(Modifier.height(height * 0.13f))
+                Box(Modifier.fillMaxWidth().height(height * 0.13f), Alignment.Center) {
+                    val fresh = remember { s.phase == Phase.RUNNING && elapsed < 4000 }
+                    val glow = remember { Animatable(0f) }
+                    LaunchedEffect(Unit) { if (fresh) { glow.animateTo(1f, tween(500, 350)); delay(2600); glow.animateTo(0f, tween(900)) } }
+                    if (fresh) Txt("Activité lancée", T.Sub, Modifier.graphicsLayer { alpha = glow.value; translationY = (1f - glow.value) * 12.dp.toPx() }, C.Glow)
+                }
                 Ring(ring, s, elapsed) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         val shown = if (s.chrono) elapsed else (s.totalMs - elapsed + 999).coerceAtLeast(0) / 1000 * 1000

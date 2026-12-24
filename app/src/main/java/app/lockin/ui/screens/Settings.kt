@@ -53,6 +53,7 @@ import app.lockin.ui.kit.GlassButton
 import app.lockin.ui.kit.GoldButton
 import app.lockin.ui.kit.Ic
 import app.lockin.ui.kit.Line
+import app.lockin.ui.kit.LocalChrome
 import app.lockin.ui.kit.PhotoRow
 import app.lockin.ui.kit.Quiet
 import app.lockin.ui.kit.RoundButton
@@ -86,6 +87,7 @@ private sealed interface Panel {
 fun SettingsScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
     val s = ui.settings
     val haptics = LocalHaptics.current
+    val chrome = LocalChrome.current
     val context = LocalContext.current
     var panel by remember { mutableStateOf<Panel>(Panel.None) }
     var name by remember { mutableStateOf(s.firstName) }
@@ -155,6 +157,11 @@ fun SettingsScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
                     Quiet("Victoire", icon = Ic.VIBRATE) { haptics.victory() }
                 }
                 Line("Réduire les animations", icon = Ic.SPARK) { Toggle(s.reduceMotion, "Réduire les animations") { on -> vm.settings { it.copy(reduceMotion = on) } } }
+
+                Head("Le point")
+                Txt("À l'ouverture, Lock-in demande où en est chaque objectif.", T.Small, Modifier.padding(bottom = 10.dp), C.Mute)
+                Buttons { listOf(3 to "3 jours", 7 to "7 jours", 0 to "Jamais").forEach { (n, t) -> Choice(t, s.checkEvery == n, Modifier.weight(1f)) { vm.settings { it.copy(checkEvery = n) } } } }
+                Line("Faire le point maintenant", icon = Ic.COMPASS, onClick = { chrome.review = true })
 
                 Head("Rappels")
                 Line("Me prévenir au début d'une activité", icon = Ic.BELL) {

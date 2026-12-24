@@ -2,6 +2,7 @@ package app.lockin.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -9,51 +10,63 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lockin.data.Block
 import app.lockin.data.Category
 import app.lockin.data.Goal
-import app.lockin.data.Planner
 import app.lockin.data.Photos
+import app.lockin.data.Planner
 import app.lockin.data.Status
 import app.lockin.data.arcDay
 import app.lockin.data.capFirst
 import app.lockin.data.clock
-import app.lockin.data.fr
 import app.lockin.data.long
 import app.lockin.data.minutes
 import app.lockin.data.withUnit
@@ -61,25 +74,28 @@ import app.lockin.timer.Phase
 import app.lockin.ui.AppVm
 import app.lockin.ui.Task
 import app.lockin.ui.Ui
-import app.lockin.ui.kit.ArcDial
-import app.lockin.ui.kit.Backdrop
-import app.lockin.ui.kit.GlassButton
+import app.lockin.ui.kit.BandDial
+import app.lockin.ui.kit.Gauge
 import app.lockin.ui.kit.GoldButton
-import app.lockin.ui.kit.Hairline
+import app.lockin.ui.kit.HoldButton
 import app.lockin.ui.kit.Ic
 import app.lockin.ui.kit.Icon
 import app.lockin.ui.kit.Line
+import app.lockin.ui.kit.LocalChrome
+import app.lockin.ui.kit.LocalTilt
 import app.lockin.ui.kit.Photo
 import app.lockin.ui.kit.Quiet
-import app.lockin.ui.kit.RoundButton
+import app.lockin.ui.kit.Relief
+import app.lockin.ui.kit.Seal
 import app.lockin.ui.kit.Section
 import app.lockin.ui.kit.Sheet
 import app.lockin.ui.kit.Txt
-import app.lockin.ui.kit.Wheel
+import app.lockin.ui.kit.View
+import app.lockin.ui.kit.Weather
 import app.lockin.ui.kit.arrive
 import app.lockin.ui.kit.glass
 import app.lockin.ui.kit.icon
-import app.lockin.ui.kit.rememberDrift
+import app.lockin.ui.kit.rememberLife
 import app.lockin.ui.kit.rememberPress
 import app.lockin.ui.kit.squash
 import app.lockin.ui.kit.touch
@@ -87,138 +103,171 @@ import app.lockin.ui.minuteOfDay
 import app.lockin.ui.rememberNow
 import app.lockin.ui.task
 import app.lockin.ui.theme.C
+import app.lockin.ui.theme.LocalHaptics
 import app.lockin.ui.theme.LocalReduce
 import app.lockin.ui.theme.T
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.abs
 
-private enum class DaySheet { NONE, LENGTH, OTHER, LATER }
+private enum class DaySheet { NONE, OTHER, BLOCK }
 
-val DIAL = listOf(5, 10, 15, 20, 30)
+/** Ce que le bouton lancera : le choix du doigt, sinon le retard, le moment présent, la suite, puis l'objectif principal. */
+private fun Ui.suggest(blocks: List<Block>, state: Planner.Now, minute: Int): Task? {
+    fun ok(b: Block) = b.open && !b.fixed && b.cat != Category.COURS
+    val block = state.late ?: blocks.firstOrNull { ok(it) && minute in it.startMin until it.endMin } ?: blocks.firstOrNull { ok(it) && it.startMin > minute }
+    return block?.let { task(it) } ?: (goals.firstOrNull { it.cat.work } ?: goals.firstOrNull())?.let { task(it) }
+}
 
 @Composable
 fun DayScreen(
     vm: AppVm, ui: Ui, onGoal: (Long) -> Unit, onWeek: () -> Unit, onRestart: () -> Unit, onSettings: () -> Unit, onTimer: () -> Unit, onHistory: () -> Unit,
+    onChallenge: () -> Unit,
 ) {
     val now by rememberNow()
     val today = now.toLocalDate()
     val minute = now.minuteOfDay
+    val chrome = LocalChrome.current
     val timer by vm.timer.state.collectAsStateWithLifecycle()
     val blocks = remember(ui, today) { ui.day(today) }
     val dayStart = remember(today) { today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
     val worked = remember(ui.sessions, dayStart) { ui.sessions.filter { it.startedAt >= dayStart }.sumOf { it.actualMs } }
     val state = remember(blocks, minute, worked) { Planner.now(blocks, minute, workedToday = worked >= 60_000L) }
-
     var chosen by remember(today) { mutableStateOf<Task?>(null) }
-    val live = state.current?.takeIf { minute >= it.startMin && minute < it.endMin }
-    val lead = remember(ui.goals) { ui.goals.firstOrNull { it.cat.work } ?: ui.goals.firstOrNull() }
-    val focus: Task? = chosen ?: live?.let { ui.task(it) }
+    val focus = chosen ?: remember(ui, blocks, state, minute) { ui.suggest(blocks, state, minute) }
     var minutes by rememberSaveable(focus?.title) { mutableIntStateOf(focus?.let { lengthFor(it, ui.settings.sessionMin) } ?: ui.settings.sessionMin) }
     var sheet by remember { mutableStateOf(DaySheet.NONE) }
+    var tapped by remember { mutableStateOf<Block?>(null) }
     val scroll = rememberScrollState()
-    val drift = rememberDrift()
+    val life = rememberLife(scroll.isScrollInProgress)
     val arc = ui.arc
+    val week = ui.weeks.firstOrNull { it.monday == Planner.monday(today).toEpochDay() }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight
-        Backdrop(
-            arc?.photo ?: "asset:hero", full * 0.60f,
-            drift = { drift.floatValue + scroll.value * 0.004f }, scroll = { -scroll.value.toFloat() }, meltFrom = 0.40f, mist = 0.36f,
-        )
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).statusBarsPadding().navigationBarsPadding().padding(bottom = 104.dp)) {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 14.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).arrive(0)) {
-                    Txt(today.long(), T.Label)
-                    if (arc != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Txt(arc.name, T.Value, color = C.Gold)
-                        Txt("   ·   ", T.Small, color = C.Mute)
-                        Txt(arcDay(arc, today), T.Small, color = C.Soft)
-                    }
-                }
-                RoundButton(Ic.TUNE, "Réglages", onClick = onSettings)
+        Relief(
+            arc?.photo ?: "asset:hero", Modifier.fillMaxWidth().height(full * 0.50f).graphicsLayer { alpha = 1f - (scroll.value / 1400f).coerceAtMost(0.6f) },
+            { life.value }, Weather(fog = 0.75f, dust = 0.9f), minute / 60f, melt = 0.46f,
+        ) { View(zoom = 1.10f, top = -scroll.value * 0.35f) }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).statusBarsPadding().navigationBarsPadding().padding(bottom = 100.dp)) {
+            Column(Modifier.padding(start = 24.dp, end = 72.dp, top = 6.dp).height(70.dp).arrive(0)) {
+                val hello = if (minute < 18 * 60) "Bonjour" else "Bonsoir"
+                Txt(if (ui.settings.firstName.isBlank()) "$hello." else "$hello ${ui.settings.firstName}", T.Title, maxLines = 1)
+                Txt(today.long() + (arc?.let { "  ·  " + arcDay(it, today) } ?: ""), T.Small, Modifier.padding(top = 3.dp), C.Soft, maxLines = 1)
             }
             Spacer(Modifier.height((full * 0.012f).coerceAtLeast(6.dp)))
-            Txt("Mes objectifs", T.Title, Modifier.padding(horizontal = 24.dp).arrive(1))
-            Spacer(Modifier.height((full * 0.092f).coerceAtLeast(24.dp)))
             Column(Modifier.padding(horizontal = 24.dp)) {
-                ui.goals.take(3).forEachIndexed { i, g -> GoalRow(g, ui.current(g), Modifier.arrive(2 + i)) { onGoal(g.id) } }
-                if (ui.goals.isEmpty()) Txt("Ajoute un premier objectif dans Cap.", T.Body, Modifier.padding(vertical = 20.dp), C.Soft)
+                ui.goals.take(3).forEachIndexed { i, g -> GoalRow(g, ui.current(g), i, Modifier.arrive(1 + i)) { onGoal(g.id) } }
+                if (ui.goals.isEmpty()) Txt("Ajoute un premier objectif dans Cap.", T.Body, Modifier.padding(vertical = 40.dp), C.Soft)
             }
-            Spacer(Modifier.height(24.dp))
 
-            Column(Modifier.padding(horizontal = 24.dp).arrive(5)) {
-                val scene = when {
-                    timer != null && timer?.phase != Phase.FINISHED -> "timer"
-                    chosen != null -> "focus:" + chosen!!.title
-                    state.late != null && (live == null || !live.cat.work) -> "late"
-                    live != null -> "focus:" + live.id
-                    state.current != null -> "free"
-                    else -> "done"
-                }
-                AnimatedContent(
-                    scene, transitionSpec = {
-                        (fadeIn(tween(260, 90)) + slideInVertically(spring(0.85f, 260f)) { it / 7 }) togetherWith (fadeOut(tween(150)) + slideOutVertically(tween(180)) { -it / 12 })
-                    }, label = "maintenant",
-                ) { s ->
-                    Column {
-                        when {
-                            s == "timer" -> {
-                                Section("En cours")
-                                Headline(timer?.label.orEmpty(), if (timer?.phase == Phase.PAUSED) "En pause. Tout t'attend là où tu l'as laissé." else "La séance continue, même écran éteint.")
-                                GoldButton("Revenir à la séance", icon = Ic.CLOCK, onClick = onTimer)
+            Column(Modifier.fillMaxWidth().padding(top = 6.dp).arrive(4), horizontalAlignment = Alignment.CenterHorizontally) {
+                AnimatedContent(timer != null && timer?.phase != Phase.FINISHED, transitionSpec = { fadeIn(tween(260, 90)) togetherWith fadeOut(tween(150)) }, label = "départ") { running ->
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (running) {
+                            Txt("Activité lancée", T.Small, Modifier.padding(top = 26.dp), C.Gold)
+                            Txt(timer?.label.orEmpty(), T.Heading, Modifier.padding(top = 4.dp, start = 24.dp, end = 24.dp), maxLines = 1)
+                            Txt(if (timer?.phase == Phase.PAUSED) "En pause. Tout t'attend là où tu l'as laissé." else "Elle continue, même écran éteint.", T.Body, Modifier.padding(top = 4.dp, bottom = 34.dp), C.Soft)
+                            GoldButton("Revenir à l'activité", Modifier.padding(horizontal = 32.dp), Ic.CLOCK, onClick = onTimer)
+                        } else {
+                            val press = rememberPress()
+                            Column(Modifier.squash(press, 0.02f).touch(press, label = "Choisir autre chose") { sheet = DaySheet.OTHER }.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                AnimatedContent(focus?.title ?: "Une activité libre", transitionSpec = {
+                                    (fadeIn(tween(220, 60)) + slideInVertically(spring(0.8f, 300f)) { it / 3 }) togetherWith (fadeOut(tween(110)) + slideOutVertically(tween(160)) { -it / 4 })
+                                }, label = "activité") { Txt(it, T.Sub, maxLines = 1) }
+                                Txt(if (state.late != null && chosen == null) remainder(minute) + " Combien de temps ?" else "Combien de temps as-tu ?", T.Small, Modifier.padding(top = 1.dp), C.Soft, maxLines = 1)
                             }
-                            s == "late" -> state.late?.let { late ->
-                                Section("Reprendre")
-                                Headline(remainder(minute), "${ui.task(late).title}, en tout petit.")
-                                GoldButton("Reprendre", icon = Ic.PLAY, trailing = ui.settings.sessionMin.minutes(), onClick = onRestart)
-                                Row {
-                                    Quiet("Voir ma journée", icon = Ic.CALENDAR, onClick = onWeek)
-                                    Spacer(Modifier.weight(1f))
-                                    Quiet("Autre chose", icon = Ic.SWAP) { sheet = DaySheet.OTHER }
-                                }
-                            }
-                            s.startsWith("focus") -> focus?.let { f ->
-                                val b = f.block
-                                Section("Maintenant", trailing = { if (b != null) Txt("  " + b.startMin.clock(), T.Small, color = C.Soft) })
-                                val still = b?.fixed == true && chosen == null
-                                Headline(f.title, f.detail.ifBlank { if (b != null) "Jusqu'à ${b.endMin.clock()}." else "" })
-                                if (still) GlassButton("C'est fait", Modifier.fillMaxWidth(), Ic.CHECK) { vm.setStatus(today, b!!, Status.DONE) }
-                                else GoldButton("Commencer", icon = Ic.PLAY, trailing = minutes.minutes()) { vm.start(f, minutes); chosen = null }
-                                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                                    if (!still) Quiet("Durée", icon = Ic.CLOCK) { sheet = DaySheet.LENGTH }
-                                    Quiet("Autre", icon = Ic.SWAP) { sheet = DaySheet.OTHER }
-                                    if (b != null && !still) Quiet("Reporter", icon = Ic.LATER) { sheet = DaySheet.LATER }
-                                }
-                            }
-                            s == "free" -> state.current?.let { n ->
-                                Section("Maintenant")
-                                Headline("Temps libre", "${n.title} à ${n.startMin.clock()}. D'ici là, c'est à toi.")
-                                if (lead != null) GoldButton("Prendre de l'avance", icon = Ic.PLAY, trailing = ui.settings.sessionMin.minutes()) { vm.start(task(lead), ui.settings.sessionMin) }
-                                Quiet("Choisir autre chose", icon = Ic.SWAP) { sheet = DaySheet.OTHER }
-                            }
-                            else -> {
-                                Section("Maintenant")
-                                Headline("La journée est bouclée.", "Repose-toi. Demain est déjà prêt.")
-                                GlassButton("Choisir une activité", Modifier.fillMaxWidth(), Ic.SWAP) { sheet = DaySheet.OTHER }
+                            BandDial(minutes, Modifier.padding(top = 2.dp), 124.dp) { minutes = it }
+                            HoldButton(
+                                "Lancer l'activité", Modifier.padding(horizontal = 32.dp), Seal.LAUNCH, 1500, gold = true, icon = Ic.PLAY, height = 58.dp,
+                                onDoneAt = { chrome.spark = it },
+                            ) {
+                                val t = focus ?: Task("Activité libre", "", Category.PERSO, null, null, null)
+                                vm.start(t, minutes); chosen = null
                             }
                         }
                     }
                 }
+            }
 
-                val next = if (live == null && state.late == null) state.next ?: state.current?.takeIf { it.startMin > minute } else state.next
-                Spacer(Modifier.height(6.dp))
-                Hairline(strength = 0.25f)
-                NextRow(next, onWeek)
+            Column(Modifier.padding(horizontal = 24.dp).arrive(5)) {
+                Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Txt("MA JOURNÉE", T.Caps, color = C.Gold)
+                    Spacer(Modifier.weight(1f))
+                    if (state.late != null) Quiet("Réorganiser", icon = Ic.SWAP, onClick = onRestart) else Quiet("Ma semaine", icon = Ic.CALENDAR, onClick = onWeek)
+                }
+                if (blocks.isEmpty()) Txt("Journée libre.", T.Sub, Modifier.padding(vertical = 30.dp), C.Soft)
+                else Rail(blocks, minute, onCenter = { b -> if (b.open && !b.fixed && b.cat != Category.COURS) { chosen = ui.task(b); minutes = lengthFor(ui.task(b), ui.settings.sessionMin) } }) { tapped = it; sheet = DaySheet.BLOCK }
                 if (worked >= 60_000L) Quiet("${(worked / 60_000L).toInt().minutes()} de séance aujourd'hui", icon = Ic.HISTORY, onClick = onHistory)
             }
         }
+        Island(ui.settings, ui.challenge(week?.challengeId), week, onChallenge, onSettings, onHistory, Modifier.graphicsLayer { translationY = -scroll.value.toFloat() })
 
         when (sheet) {
-            DaySheet.LENGTH -> LengthSheet(minutes, { sheet = DaySheet.NONE }) { minutes = it }
             DaySheet.OTHER -> OtherSheet(ui, blocks, minute, { sheet = DaySheet.NONE }) { chosen = it; minutes = lengthFor(it, ui.settings.sessionMin) }
-            DaySheet.LATER -> focus?.block?.let { b -> LaterSheet(vm, blocks, b, today, minute) { sheet = DaySheet.NONE } }
+            DaySheet.BLOCK -> tapped?.let { b -> BlockSheet(vm, ui, today, blocks.firstOrNull { it.id == b.id } ?: b, minute, true, { sheet = DaySheet.NONE }, onWeek) }
             DaySheet.NONE -> {}
         }
+    }
+}
+
+/** La journée, trois moments à la fois : ce qui précède, maintenant, ce qui suit. La faire défiler choisit l'activité. */
+@Composable
+private fun Rail(blocks: List<Block>, minute: Int, onCenter: (Block) -> Unit, onOpen: (Block) -> Unit) {
+    val haptics = LocalHaptics.current
+    val scope = rememberCoroutineScope()
+    val row = 52.dp
+    val nowIndex = blocks.indexOfLast { it.startMin <= minute }.coerceAtLeast(0)
+    val list = rememberLazyListState(nowIndex)
+    val center by remember {
+        derivedStateOf {
+            val info = list.layoutInfo
+            val mid = (info.viewportStartOffset + info.viewportEndOffset) / 2
+            info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - mid) }?.index ?: list.firstVisibleItemIndex
+        }
+    }
+    val pick by rememberUpdatedState(onCenter)
+    val all by rememberUpdatedState(blocks)
+    LaunchedEffect(nowIndex) { if (!list.isScrollInProgress) list.scrollToItem(nowIndex) }
+    LaunchedEffect(list) { snapshotFlow { center }.distinctUntilChanged().drop(1).collect { if (list.isScrollInProgress) { haptics.notch(); all.getOrNull(it)?.let(pick) } } }
+
+    Box(Modifier.fillMaxWidth().height(row * 3)) {
+        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(row).padding(start = 26.dp).glass(24.dp, 0.25f, 0.42f, 0.8f))
+        LazyColumn(
+            Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.22f to Color.Black, 0.78f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }, list, contentPadding = PaddingValues(vertical = row), flingBehavior = rememberSnapFlingBehavior(list),
+        ) {
+            itemsIndexed(blocks, key = { _, b -> b.id }) { i, b ->
+                val press = rememberPress()
+                Row(
+                    Modifier.fillMaxWidth().height(row).graphicsLayer {
+                        val info = list.layoutInfo
+                        val it = info.visibleItemsInfo.firstOrNull { v -> v.index == i } ?: return@graphicsLayer
+                        val d = (abs(it.offset + it.size / 2f - (info.viewportStartOffset + info.viewportEndOffset) / 2f) / it.size).coerceIn(0f, 1.6f)
+                        val k = 1f - 0.12f * d
+                        scaleX = k; scaleY = k; alpha = 1f - 0.42f * d
+                        transformOrigin = TransformOrigin(0.1f, 0.5f)
+                    }.squash(press, 0.02f).touch(press, tick = false) { if (i == center) onOpen(b) else scope.launch { list.animateScrollToItem(i) } }.padding(start = 42.dp, end = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Photo(b.photo ?: Photos.fallback(b.cat), Modifier.size(48.dp, 34.dp).clip(RoundedCornerShape(12.dp)), dim = if (b.open) 0f else 0.5f)
+                    Txt(b.title, T.Value.copy(fontSize = T.Value.fontSize * 1.06f), Modifier.weight(1f).padding(horizontal = 14.dp), if (b.open) C.Ivory else C.Mute, maxLines = 1)
+                    if (b.status == Status.DONE) Icon(Ic.CHECK, 17.dp, C.Glacier) else Txt(b.startMin.clock(), T.Small, color = if (i == nowIndex) C.Glacier else C.Gold)
+                }
+            }
+        }
+        Spacer(Modifier.width(24.dp).fillMaxHeight().drawBehind {
+            val x = 8.dp.toPx()
+            drawLine(Brush.verticalGradient(listOf(Color.Transparent, C.Gold.copy(alpha = 0.5f), C.Glacier, C.Gold.copy(alpha = 0.5f), Color.Transparent)), Offset(x, 0f), Offset(x, size.height), 1.2.dp.toPx())
+            for (y in listOf(1f / 6f, 5f / 6f)) drawCircle(C.Gold.copy(alpha = 0.7f), 2.6.dp.toPx(), Offset(x, size.height * y))
+            drawCircle(C.Glacier.copy(alpha = 0.22f), 11.dp.toPx(), Offset(x, size.height / 2))
+            drawCircle(C.Glacier, 5.dp.toPx(), Offset(x, size.height / 2))
+        })
     }
 }
 
@@ -230,45 +279,33 @@ fun remainder(minute: Int) = when {
     else -> "La soirée reste à toi."
 }
 
+/** Un objectif : son titre, sa jauge, l'image qui donne envie. */
 @Composable
-private fun Headline(title: String, detail: String) {
-    Txt(title, T.Heading, Modifier.padding(top = 8.dp), maxLines = 2)
-    if (detail.isNotBlank()) Txt(detail, T.Body, Modifier.padding(top = 4.dp), C.Soft, maxLines = 2)
-    Spacer(Modifier.height(16.dp))
-}
-
-/** Un objectif : son nom, son cap, et la distance réellement parcourue. */
-@Composable
-private fun GoalRow(g: Goal, current: Double?, modifier: Modifier, onClick: () -> Unit) {
+private fun GoalRow(g: Goal, current: Double?, index: Int, modifier: Modifier, onClick: () -> Unit) {
     val press = rememberPress()
     val f = Planner.fraction(g, current)
-    val shown = remember(g.id) { Animatable(0f) }
+    val zoom = remember { Animatable(1.22f) }
     val calm = LocalReduce.current
-    LaunchedEffect(f) { if (calm) shown.snapTo(f ?: 0f) else shown.animateTo(f ?: 0f, spring(0.9f, 40f)) }
-    Column(modifier.squash(press, 0.02f).touch(press, label = "Ouvrir la progression", onClick = onClick)) {
-        Row(Modifier.fillMaxWidth().height(49.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(g.cat.icon(), 23.dp, C.Glow)
-            Spacer(Modifier.width(14.dp))
-            Txt(g.cat.label, T.Label, maxLines = 1)
-            Spacer(Modifier.width(12.dp))
-            val value = if (current != null) "${current.fr()} → ${g.target.withUnit(g.unit)}" else g.title
-            ArrowText(value, Modifier.weight(1f), if (current == null) T.Value.copy(fontSize = T.Value.fontSize * 0.86f) else T.Value)
-            Spacer(Modifier.width(10.dp))
-            Icon(Ic.RIGHT, 15.dp, C.Gold)
+    val tilt = LocalTilt.current
+    LaunchedEffect(Unit) { if (calm) zoom.snapTo(1.12f) else zoom.animateTo(1.10f, tween(6000, easing = LinearOutSlowInEasing)) }
+    Row(modifier.fillMaxWidth().height(68.dp).squash(press, 0.02f).touch(press, label = "Ouvrir la progression", onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Txt(g.title, T.Value, maxLines = 1)
+            Gauge(f, Modifier.padding(top = 5.dp), delayMs = 180L + index * 140L)
+            Row(Modifier.fillMaxWidth().padding(top = 3.dp)) {
+                Txt(current?.withUnit(if (g.unit.startsWith("/")) "" else g.unit) ?: "À mesurer", T.Tiny, color = if (current == null) C.Glacier else C.Soft)
+                Spacer(Modifier.weight(1f))
+                Txt(g.target.withUnit(g.unit), T.Tiny, color = C.Gold)
+            }
         }
-        Spacer(
-            Modifier.fillMaxWidth().height(3.dp).drawBehind {
-                val y = size.height / 2
-                drawLine(C.Gold.copy(alpha = 0.20f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-                if (f != null) {
-                    val x = size.width * shown.value.coerceIn(0f, 1f)
-                    if (x > 1f) drawLine(Brush.horizontalGradient(listOf(C.Copper, C.Glow), 0f, x), Offset(0f, y), Offset(x, y), 1.6.dp.toPx(), StrokeCap.Round)
-                    val c = Offset(x.coerceAtLeast(2.dp.toPx()), y)
-                    drawCircle(C.Glacier.copy(alpha = 0.25f), 5.dp.toPx(), c)
-                    drawCircle(C.Glacier, 2.dp.toPx(), c)
-                }
-            },
-        )
+        Spacer(Modifier.width(16.dp))
+        Box(Modifier.size(56.dp).clip(RoundedCornerShape(19.dp))) {
+            Photo(g.photo ?: Photos.vignette(g.cat), Modifier.fillMaxSize().graphicsLayer {
+                scaleX = zoom.value; scaleY = zoom.value
+                translationX = tilt.value.x * 5.dp.toPx(); translationY = tilt.value.y * 5.dp.toPx()
+            })
+            Spacer(Modifier.fillMaxSize().glass(19.dp, 0.3f, 0f, 1.3f))
+        }
     }
 }
 
@@ -288,28 +325,7 @@ fun ArrowText(text: String, modifier: Modifier = Modifier, style: androidx.compo
     )
 }
 
-@Composable
-private fun NextRow(next: Block?, onWeek: () -> Unit) {
-    val press = rememberPress()
-    Row(
-        Modifier.fillMaxWidth().height(52.dp).squash(press, 0.02f).touch(press, label = "Ouvrir ma semaine", onClick = onWeek),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Txt("Ensuite", T.Small, color = C.Mute)
-        Spacer(Modifier.weight(1f))
-        if (next != null) {
-            Photo(next.photo ?: Photos.fallback(next.cat), Modifier.size(38.dp, 28.dp).clip(RoundedCornerShape(9.dp)), dim = 0.1f)
-            Spacer(Modifier.width(12.dp))
-            Txt(next.title, T.Value, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
-            Txt(next.startMin.clock(), T.Small, color = C.Gold)
-        } else Txt("Ma semaine", T.Value)
-        Spacer(Modifier.width(8.dp))
-        Icon(Ic.RIGHT, 15.dp, C.Gold)
-    }
-}
-
-/** Durée : la molette courbe, puis un réglage à la minute si besoin. */
+/** Durée : la même horloge que sur l'accueil. */
 @Composable
 fun LengthSheet(minutes: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) = Sheet("Combien de temps ?", onDismiss) { close ->
     var value by remember { mutableIntStateOf(minutes) }
@@ -319,23 +335,7 @@ fun LengthSheet(minutes: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) = Sh
 }
 
 @Composable
-fun DurationDial(value: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
-    val labels = remember { DIAL.map { "$it" } + "Autre" }
-    var custom by rememberSaveable { mutableStateOf(value !in DIAL) }
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            app.lockin.ui.kit.Rolling("$value", T.Clock.copy(fontSize = T.Clock.fontSize * 0.86f, lineHeight = T.Clock.lineHeight * 0.86f))
-            Txt(" min", T.Sub, Modifier.padding(bottom = 12.dp), C.Gold)
-        }
-        ArcDial(labels, height = 152.dp, index = if (custom) DIAL.size else DIAL.indexOf(value).coerceAtLeast(0)) { i ->
-            custom = i == DIAL.size
-            if (!custom) onChange(DIAL[i])
-        }
-        androidx.compose.animation.AnimatedVisibility(custom) {
-            Wheel(180, (value - 1).coerceIn(0, 179), Modifier.width(120.dp).offset(y = (-14).dp), label = { "${it + 1}" }) { onChange(it + 1) }
-        }
-    }
-}
+fun DurationDial(value: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) = BandDial(value, modifier, 132.dp, onValue = onChange)
 
 @Composable
 private fun OtherSheet(ui: Ui, blocks: List<Block>, minute: Int, onDismiss: () -> Unit, onPick: (Task) -> Unit) = Sheet("Autre chose", onDismiss) { close ->
