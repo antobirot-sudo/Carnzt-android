@@ -1,0 +1,1 @@
+Séance de 60 000 ms, alarme reçue après 58570 ms (dont 800 ms avant mesure)

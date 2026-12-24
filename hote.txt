@@ -1,0 +1,673 @@
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:23:03 libre 9792 4726808 262 '
+23:23:03 libre 9792 4726808 262 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:08 libre 9778 4736536 275 '
+23:23:08 libre 9778 4736536 275 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:23:13 libre 9776 4738832 286 '
+23:23:13 libre 9776 4738832 286 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:18 libre 9770 4740904 294 '
+23:23:18 libre 9770 4740904 294 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:23 libre 9762 4742996 301 '
+23:23:23 libre 9762 4742996 301 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:28 libre 9733 4761636 307 '
+23:23:28 libre 9733 4761636 307 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:33 libre 9654 4858140 312 '
+23:23:33 libre 9654 4858140 312 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:23:38 libre 9633 4889324 317 '
+23:23:38 libre 9633 4889324 317 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:23:43 libre 9632 4890440 321 '
+23:23:43 libre 9632 4890440 321 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:23:48 libre 9636 4891608 325 '
+23:23:48 libre 9636 4891608 325 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:53 libre 9637 4892888 328 '
+23:23:53 libre 9637 4892888 328 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:23:58 libre 9568 4954228 331 '
+23:23:58 libre 9568 4954228 331 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:24:03 libre 9527 4985644 334 '
+23:24:03 libre 9527 4985644 334 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:08 libre 9534 4985752 334 '
+23:24:08 libre 9534 4985752 334 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:13 libre 9532 4987800 322 '
+23:24:13 libre 9532 4987800 322 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:18 libre 9521 4989872 318 '
+23:24:18 libre 9521 4989872 318 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:23 libre 9532 4989872 308 '
+23:24:23 libre 9532 4989872 308 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:28 libre 9536 4998064 298 '
+23:24:28 libre 9536 4998064 298 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:33 libre 9532 5000112 289 '
+23:24:33 libre 9532 5000112 289 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:38 libre 9534 5000112 278 '
+23:24:38 libre 9534 5000112 278 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:43 libre 9530 5000112 269 '
+23:24:43 libre 9530 5000112 269 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:48 libre 9528 5000112 260 '
+23:24:48 libre 9528 5000112 260 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:53 libre 9519 5010352 251 '
+23:24:53 libre 9519 5010352 251 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:24:58 libre 9514 5014388 249 '
+23:24:58 libre 9514 5014388 249 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:03 libre 9474 5049768 254 '
+23:25:03 libre 9474 5049768 254 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:08 libre 9476 5049824 258 '
+23:25:08 libre 9476 5049824 258 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:13 libre 9477 5049832 262 '
+23:25:13 libre 9477 5049832 262 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:18 libre 9483 5049832 266 '
+23:25:18 libre 9483 5049832 266 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:25:23 libre 9482 5049760 269 '
+23:25:23 libre 9482 5049760 269 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:28 libre 9484 5049764 273 '
+23:25:28 libre 9484 5049764 273 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:33 libre 9842 5049752 276 '
+23:25:33 libre 9842 5049752 276 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:39 libre 9841 5049752 279 '
+23:25:39 libre 9841 5049752 279 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:44 libre 9843 5049752 282 '
+23:25:44 libre 9843 5049752 282 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:25:49 libre 9842 5049752 285 '
+23:25:49 libre 9842 5049752 285 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:54 libre 9841 5049752 287 '
+23:25:54 libre 9841 5049752 287 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:25:59 libre 9841 5049776 290 '
+23:25:59 libre 9841 5049776 290 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:04 libre 9840 5049784 292 '
+23:26:04 libre 9840 5049784 292 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:09 libre 9838 5049788 294 '
+23:26:09 libre 9838 5049788 294 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:14 libre 9839 5049788 296 '
+23:26:14 libre 9839 5049788 296 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:19 libre 9838 5049788 299 '
+23:26:19 libre 9838 5049788 299 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:24 libre 9838 5049792 300 '
+23:26:24 libre 9838 5049792 300 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:29 libre 9836 5062324 302 '
+23:26:29 libre 9836 5062324 302 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:34 libre 9819 5079936 303 '
+23:26:34 libre 9819 5079936 303 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:39 libre 9824 5079936 305 '
+23:26:39 libre 9824 5079936 305 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:44 libre 9821 5079940 307 '
+23:26:44 libre 9821 5079940 307 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:26:49 libre 9820 5079908 308 '
+23:26:49 libre 9820 5079908 308 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:26:54 libre 9820 5079616 310 '
+23:26:54 libre 9820 5079616 310 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:26:59 libre 9778 5132816 311 '
+23:26:59 libre 9778 5132816 311 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:04 libre 9777 5132772 313 '
+23:27:04 libre 9777 5132772 313 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:09 libre 9776 5132844 314 '
+23:27:09 libre 9776 5132844 314 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:14 libre 9775 5132824 315 '
+23:27:14 libre 9775 5132824 315 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:27:19 libre 9774 5132828 316 '
+23:27:19 libre 9774 5132828 316 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:24 libre 9741 5161308 318 '
+23:27:24 libre 9741 5161308 318 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:29 libre 9741 5161036 319 '
+23:27:29 libre 9741 5161036 319 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:34 libre 9733 5173616 320 '
+23:27:34 libre 9733 5173616 320 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:39 libre 9733 5170936 321 '
+23:27:39 libre 9733 5170936 321 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:44 libre 9730 5173388 322 '
+23:27:44 libre 9730 5173388 322 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:27:49 libre 9730 5173392 323 '
+23:27:49 libre 9730 5173392 323 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:27:55 libre 9730 5173396 324 '
+23:27:55 libre 9730 5173396 324 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:00 libre 9728 5173400 325 '
+23:28:00 libre 9728 5173400 325 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:05 libre 9728 5173472 326 '
+23:28:05 libre 9728 5173472 326 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:28:10 libre 9729 5173100 327 '
+23:28:10 libre 9729 5173100 327 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:15 libre 9726 5172776 328 '
+23:28:15 libre 9726 5172776 328 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:20 libre 9724 5172792 329 '
+23:28:20 libre 9724 5172792 329 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:25 libre 9726 5173052 329 '
+23:28:25 libre 9726 5173052 329 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:28:30 libre 9724 5173016 330 '
+23:28:30 libre 9724 5173016 330 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:35 libre 9725 5172604 331 '
+23:28:35 libre 9725 5172604 331 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:40 libre 9725 5171912 332 '
+23:28:40 libre 9725 5171912 332 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:45 libre 9725 5171912 333 '
+23:28:45 libre 9725 5171912 333 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:50 libre 9727 5170784 333 '
+23:28:50 libre 9727 5170784 333 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:28:55 libre 9727 5170808 334 '
+23:28:55 libre 9727 5170808 334 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:29:00 libre 9726 5170828 335 '
+23:29:00 libre 9726 5170828 335 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:05 libre 9726 5171304 335 '
+23:29:05 libre 9726 5171304 335 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:10 libre 9726 5171464 336 '
+23:29:10 libre 9726 5171464 336 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:29:15 libre 9728 5172236 337 '
+23:29:15 libre 9728 5172236 337 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:29:20 libre 9729 5171936 337 '
+23:29:20 libre 9729 5171936 337 
++ sleep 5
+++ date +%T
+++ awk '/Mem/{print "libre " $7}'
+++ free -m
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:25 libre 9717 5177356 338 '
+23:29:25 libre 9717 5177356 338 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:30 libre 9720 5177620 338 '
+23:29:30 libre 9720 5177620 338 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:35 libre 9714 5182024 339 '
+23:29:35 libre 9714 5182024 339 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ tr '\n' ' '
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
++ echo '23:29:40 libre 9712 5182676 339 '
+23:29:40 libre 9712 5182676 339 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:45 libre 9713 5182896 340 '
+23:29:45 libre 9713 5182896 340 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:50 libre 9739 4969704 337 '
+23:29:50 libre 9739 4969704 337 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:29:55 libre 9771 4967124 334 '
+23:29:55 libre 9771 4967124 334 
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem/{print "libre " $7}'
+++ ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu=
+++ tr '\n' ' '
++ echo '23:30:00 libre 14732 '
+23:30:00 libre 14732 
++ sleep 5

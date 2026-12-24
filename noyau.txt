@@ -1,0 +1,27 @@
+[   12.105213] audit: type=1400 audit(1798154459.064:10): apparmor="STATUS" operation="profile_load" profile="unconfined" name="brave" pid=841 comm="apparmor_parser"
+[   12.105618] audit: type=1400 audit(1798154459.064:11): apparmor="STATUS" operation="profile_load" profile="unconfined" name="buildah" pid=842 comm="apparmor_parser"
+[   13.187339] 8021q: 802.1Q VLAN Support v1.8
+[   13.274117] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   13.274272] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   13.274396] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   13.274867] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   13.274871] cfg80211: failed to load regulatory.db
+[   14.958580] systemd-fstab-generator[1073]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.217305] EXT4-fs (dm-0): resizing filesystem from 19370235 to 39031035 blocks
+[   15.639307] EXT4-fs (dm-0): resized filesystem to 39031035
+[   15.646482] ephemeral0: Can't lookup blockdev
+[   15.684860] systemd-fstab-generator[1158]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.165811] ephemeral0: Can't lookup blockdev
+[   16.477743] loop2: detected capacity change from 0 to 8
+[   16.781806] nvme nvme0: using unchecked data buffer
+[   17.241715] NET: Registered PF_QIPCRTR protocol family
+[   20.942836] systemd-fstab-generator[1807]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   21.167824] zram: Added device: zram0
+[   21.178797] zram0: detected capacity change from 0 to 6291456
+[   21.182754] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   26.316258] kauditd_printk_skb: 180 callbacks suppressed
+[   26.316262] audit: type=1400 audit(1798154475.099:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1906 comm="apparmor_parser"
+[   26.551068] Initializing XFRM netlink socket
+[   26.600274] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+runner      2744  337 32.1 6532240 5175816 ?     Sl   23:22  23:29 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window -gpu swangle_indire
+runner      4479  0.0  0.0   7152  2360 ?        S    23:29   0:00 grep -i qemu
