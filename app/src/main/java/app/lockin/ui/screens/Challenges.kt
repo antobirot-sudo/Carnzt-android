@@ -134,7 +134,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight
-        if (Lab.backdrop) Backdrop(Lab.photo, full * 0.42f, drift = { drift.floatValue + page.value * 0.5f }, mist = Lab.mist, meltFrom = 0.18f, dim = Lab.dim)
+        Backdrop("asset:ridge", full * 0.42f, drift = { drift.floatValue + page.value * 0.5f }, mist = 0.35f, meltFrom = 0.18f, dim = 0.22f)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 100.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Ic.GRID, "Bibliothèque de défis") { sheet = DefiSheet.LIBRARY }
@@ -215,9 +215,6 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
     }
 }
 
-/** Interrupteurs de diagnostic, utilisés par les tests seulement. */
-object Lab { var shadow = true; var perspective = true; var clip = true; var sheen = true; var backdrop = true; var photo = "asset:ridge"; var mist = 0.35f; var dim = 0.22f }
-
 /** Un paquet de photos en profondeur. La carte de devant contourne la suivante au lieu de la traverser. */
 @Composable
 private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int, height: Dp, modifier: Modifier, face: @Composable (Challenge, Boolean) -> Unit) {
@@ -276,12 +273,12 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         rotationZ = rel.coerceIn(-2f, 2f) * 2.2f
                         cameraDistance = 11f * density
                         val on = (1f - a).coerceIn(0f, 1f)
-                        rotationY = if (!Lab.perspective) 0f else tilt.value.x * 9f * on - side * a.coerceAtMost(1f) * 15f
-                        rotationX = if (!Lab.perspective) 0f else -tilt.value.y * 7f * on
+                        rotationY = tilt.value.x * 9f * on - side * a.coerceAtMost(1f) * 15f
+                        rotationX = -tilt.value.y * 7f * on
                         alpha = (1f - (a - 1f).coerceAtLeast(0f) * 2f).coerceIn(0f, 1f)
-                        shadowElevation = if (Lab.shadow) (26f - 9f * a).coerceAtLeast(0f) * density else 0f
+                        shadowElevation = (26f - 9f * a).coerceAtLeast(0f) * density
                         shape = RoundedCornerShape(38.dp)
-                        clip = Lab.clip
+                        clip = true
                         ambientShadowColor = Color.Black; spotShadowColor = Color.Black
                     },
                 ) {
@@ -293,7 +290,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         translationY = -tilt.value.y * 9.dp.toPx() * on
                     }) { Photo(cards[i].photo, Modifier.fillMaxSize()) }
                     face(cards[i], i == front)
-                    if (Lab.sheen) Spacer(Modifier.fillMaxSize().drawWithCache {
+                    Spacer(Modifier.fillMaxSize().drawWithCache {
                         val shader = RuntimeShader(Shaders.SHEEN)
                         val brush = ShaderBrush(shader)
                         shader.setFloatUniform("size", size.width, size.height)
