@@ -43,6 +43,11 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -177,7 +182,17 @@ private fun Shell(vm: AppVm, ui: Ui, target: String?, consumed: () -> Unit) {
         // Lancement : l'onde part du bouton et découvre l'écran de l'activité sur son passage.
         val spark = chrome.spark
         val burn = remember { Animatable(1f) }
-        LaunchedEffect(spark) { if (spark != null) { burn.snapTo(0f); burn.animateTo(1f, tween(1000, easing = LinearEasing)); chrome.spark = null } }
+        val ready = rememberUpdatedState(timerOpen && timer != null)
+        LaunchedEffect(spark) { 
+            if (spark == null) return@LaunchedEffect
+            burn.snapTo(0f)
+            // L'éclat naît tout de suite sous le doigt ; l'onde s'ouvre dès que l'activité est réellement enregistrée.
+            val armed = async { withTimeoutOrNull(4000) { snapshotFlow { ready.value }.first { it } } }
+            burn.animateTo(0.05f, tween(110, easing = LinearEasing))
+            armed.await()
+            burn.animateTo(1f, tween(950, easing = LinearEasing))
+            chrome.spark = null
+        }
         Layer(timerOpen && timer != null, instant = spark != null) {
             Box(Modifier.fillMaxSize().graphicsLayer {
                 if (spark != null) {

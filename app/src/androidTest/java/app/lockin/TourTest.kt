@@ -114,6 +114,8 @@ class TourTest {
     /** Ouvre un objectif, remplit un champ, garde. */
     private fun fill(goal: String, field: String, value: String) {
         tap(goal); pause(900)
+        var tries = 0
+        while (d.findObjects(By.clazz("android.widget.EditText")).size < 3 && tries++ < 20) { pause(500); inst.uiAutomation.clearCache() }
         val o = d.findObject(By.clazz("android.widget.EditText").desc(field)) ?: d.findObjects(By.clazz("android.widget.EditText")).let { it[if (field == "Cible") 2 else 1] }
         o.text = value; pause(400); hideKeyboard()
         var n = 0
@@ -168,7 +170,7 @@ class TourTest {
     }
 
     @Test fun t13_capsule() {
-        lastNudge = 0L; launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
+        lastNudge = 0L; launch(true); repeat(4) { shot("81-capsule-rappel-$it"); pause(400) }; pause(6000); assertTrue("la capsule doit s'être déployée", lastNudge > 0L); shot("82-capsule-repos")
         tap("Mon espace"); pause(2000); shot("83-capsule-panneau")
         tap("Choisir mon défi"); await("Choisir ce défi"); tap("Choisir ce défi"); pause(1500)
         tap("Jour"); pause(1500); tap("Mon espace"); pause(1800); shot("84-capsule-defi")

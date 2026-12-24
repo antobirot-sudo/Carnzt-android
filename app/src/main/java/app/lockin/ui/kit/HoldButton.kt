@@ -98,12 +98,13 @@ fun HoldButton(
     suspend fun finish() {
         finished = true
         when (seal) { Seal.CONFIRM -> haptics.confirm(); Seal.VICTORY -> haptics.victory(); Seal.LAUNCH -> haptics.bam() }
-        scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(520, easing = LinearOutSlowInEasing)) }
+        scope.launch { flash.snapTo(1f); flash.animateTo(0f, tween(if (launching) 1100 else 520, easing = LinearOutSlowInEasing)) }
         scope.launch { press.animateTo(0f, spring(0.35f, 480f)) }
         if (launching) {
             // Rien ne retarde le départ : l'onde quitte le bouton avec la vibration.
             doneAt(origin + touch); done()
-            delay(700)
+            // Le bouton reste incandescent jusqu'à ce que l'onde ait recouvert la page.
+            delay(1600)
         } else {
             check.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
             delay(420)
