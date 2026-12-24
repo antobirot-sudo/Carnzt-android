@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rejoue un parcours complet au format du Galaxy A36, le mercredi 13 janvier 2027 à 19 h 50.
 set -x
+# Un émulateur qui plante ne doit pas bloquer la suite.
+adb() { timeout ${DELAI:-90} "$(which -a adb | head -1)" "$@"; }
 mkdir -p shots
 adb root; sleep 3; adb wait-for-device
 # Mêmes 384 x 832 dp que le Galaxy A36, en moins de pixels : l'émulateur dessine sans GPU.
@@ -11,12 +13,14 @@ adb shell settings put system haptic_feedback_enabled 1
 adb push app/src/main/res/drawable-nodpi/ph_cafe.webp app/src/main/res/drawable-nodpi/ph_bike.webp /sdcard/Pictures/
 adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null
 adb install -r $(find apks -name 'app-debug.apk'); adb install -r $(find apks -name '*androidTest*.apk')
+adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
 adb logcat -c
+(timeout 700 "$(which -a adb | head -1)" logcat > shots/direct.txt 2>&1 &)
 L=""; for t in $GROUPE; do L="$L,app.lockin.TourTest#$t"; done
-timeout 900 adb shell am instrument -w -r -e class "${L#,}" app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
+DELAI=660 adb shell am instrument -w -r -e class "${L#,}" app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
 adb pull /sdcard/Android/data/app.lockin/files/shots/. shots/ || true
 adb pull /sdcard/Android/data/app.lockin/files/film.mp4 shots/ || true
-adb logcat -d | grep -E "app.lockin|AndroidRuntime|Choreographer|Davey" > shots/logcat.txt
+grep -E "app.lockin|AndroidRuntime|Choreographer|Davey|lowmemory|ANR|DEBUG  " shots/direct.txt > shots/logcat.txt; tail -300 shots/direct.txt > shots/fin-journal.txt; rm shots/direct.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt > shots/crash.txt || true
 adb shell dumpsys gfxinfo app.lockin | head -40 > shots/gfx.txt
 # L'APK livré est celui de production : il doit démarrer lui aussi.

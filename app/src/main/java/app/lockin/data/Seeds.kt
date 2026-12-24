@@ -64,7 +64,7 @@ object Seeds {
             "Mercredi" to listOf(
                 wake, b(from, to + 45 - from, "Grosse journée de cours", c, "th_trajet", fixed = true),
                 b(to + 90, 20, "Reprise simple", Category.ECOLE, "journal", "Juste ranger les cours et choisir une chose."),
-                dinner, b(h(20, 45), 30, "Révisions", Category.ECOLE, "desk", "Une notion, une fiche."),
+                dinner, b(h(20, 45), 30, "Révisions", Category.ECOLE, "window", "Une notion, une fiche."),
             ),
             "Jeudi" to listOf(
                 wake, b(from, to - from, "Cours", c, "th_trajet", fixed = true),
@@ -90,7 +90,7 @@ object Seeds {
                 b(s.wakeWeekend + 35, 60, "Sport au lever du soleil", Category.SPORT, "bike"),
                 b(h(10, 30), 90, "Projets personnels", Category.PERSO, "cafe"),
                 b(h(13), 60, "Déjeuner", Category.REPOS, "th_diner", fixed = true),
-                b(h(17, 30), 45, "Préparer la semaine", Category.ECOLE, "desk", "Cartable, agenda, une priorité."),
+                b(h(17, 30), 45, "Préparer la semaine", Category.ECOLE, "window", "Cartable, agenda, une priorité."),
             ),
         )
     }

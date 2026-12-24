@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -35,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
@@ -138,6 +140,9 @@ private fun Shell(vm: AppVm, ui: Ui, target: String?, consumed: () -> Unit) {
                 }
             }
             Layer(over == Over.WEEK) { WeekScreen(vm, ui) { over = Over.NONE } }
+
+            // La page s'éteint sous la barre : aucun texte ne passe derrière elle.
+            Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(128.dp).background(Brush.verticalGradient(0f to C.Night.copy(alpha = 0f), 0.55f to C.Night.copy(alpha = 0.92f), 1f to C.Night)))
 
             val hidden = chrome.panels > 0 || chrome.immersive
             val away by animateFloatAsState(if (hidden) 1f else 0f, spring(0.86f, 300f), label = "barre")

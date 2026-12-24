@@ -178,7 +178,7 @@ internal object Shaders {
             col += float3(0.45, 0.85, 0.90) * ring * ring * 0.10;
             col += mix(float3(0.62, 0.36, 0.34), float3(1.0, 0.85, 0.72), clamp(lit, 0.0, 1.0)) * rim * lit;
             col += (hash(floor(p / 1.5)) - 0.5) * 0.018;
-            float alpha = 0.955;
+            float alpha = 0.988;
             return half4(half3(clamp(col, 0.0, 1.0) * alpha * a), half(max(alpha * a, shade * (1.0 - a))));
         }
     """

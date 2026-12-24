@@ -82,6 +82,7 @@ import app.lockin.ui.kit.TimeWheels
 import app.lockin.ui.kit.Toggle
 import app.lockin.ui.kit.Txt
 import app.lockin.ui.kit.Wheel
+import app.lockin.ui.kit.describe
 import app.lockin.ui.kit.glass
 import app.lockin.ui.kit.icon
 import app.lockin.ui.kit.rememberDrift
@@ -255,7 +256,7 @@ private fun Days(day: LocalDate, today: LocalDate, modifier: Modifier, onDay: (L
 @Composable
 private fun Quietly(icon: Ic, label: String, onClick: () -> Unit) {
     val press = rememberPress()
-    Box(Modifier.size(30.dp, 56.dp).squash(press, 0.08f).touch(press, label = label, onClick = onClick), Alignment.Center) { Icon(icon, 15.dp, C.Gold) }
+    Box(Modifier.size(30.dp, 56.dp).squash(press, 0.08f).touch(press, label = label, onClick = onClick).describe(label), Alignment.Center) { Icon(icon, 15.dp, C.Gold) }
 }
 
 @Composable

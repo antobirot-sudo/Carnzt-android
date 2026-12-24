@@ -172,10 +172,10 @@ fun ArcDial(
             val deg = (i - pos.value) * spread
             if (abs(deg) > 34f) return@forEachIndexed
             val near = (1f - abs(deg) / spread).coerceIn(0f, 1f)
-            val style = T.Sub.copy(color = lerp(C.Mute, C.Ivory, near), fontSize = T.Sub.fontSize * (0.82f + 0.34f * near))
+            val style = T.Sub.copy(color = lerp(C.Soft, C.Ivory, near), fontSize = T.Sub.fontSize * (0.82f + 0.34f * near))
             val m = measurer.measure(label, style)
             val p = at(deg, r - 52.dp.toPx())
-            drawText(m, topLeft = Offset(p.x - m.size.width / 2f, p.y - m.size.height / 2f + 8.dp.toPx()), alpha = (0.35f + 0.65f * near) * (1f - abs(deg) / 40f))
+            drawText(m, topLeft = Offset(p.x - m.size.width / 2f, p.y - m.size.height / 2f + 8.dp.toPx()), alpha = (0.72f + 0.28f * near) * (1f - abs(deg) / 46f))
         }
         // Repère fixe.
         val top = c.y - r - 6.dp.toPx()

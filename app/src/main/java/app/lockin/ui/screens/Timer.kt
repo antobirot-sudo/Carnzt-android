@@ -93,6 +93,7 @@ import app.lockin.ui.kit.Section
 import app.lockin.ui.kit.Sheet
 import app.lockin.ui.kit.Txt
 import app.lockin.ui.kit.arrive
+import app.lockin.ui.kit.describe
 import app.lockin.ui.kit.glass
 import app.lockin.ui.kit.icon
 import app.lockin.ui.kit.rememberDrift
@@ -268,7 +269,7 @@ private fun Ring(size: androidx.compose.ui.unit.Dp, s: TimerState, elapsed: Long
 @Composable
 private fun PlayPause(running: Boolean, onClick: () -> Unit) {
     val press = rememberPress()
-    Box(Modifier.size(78.dp).squash(press, 0.07f).glass(39.dp, 0.35f, 0.62f, 1.3f).touch(press, label = if (running) "Pause" else "Reprendre", tick = false, onClick = onClick), Alignment.Center) {
+    Box(Modifier.size(78.dp).squash(press, 0.07f).glass(39.dp, 0.35f, 0.62f, 1.3f).touch(press, label = if (running) "Pause" else "Reprendre", tick = false, onClick = onClick).describe(if (running) "Pause" else "Reprendre"), Alignment.Center) {
         AnimatedContent(running, transitionSpec = { (fadeIn() + scaleIn(spring(0.55f, 500f), 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) }, label = "lecture") {
             Icon(if (it) Ic.PAUSE else Ic.PLAY, 30.dp, C.Ivory)
         }
@@ -301,7 +302,7 @@ fun MiniTimer(vm: AppVm, s: TimerState, onOpen: () -> Unit) {
     val elapsed = rememberElapsed(vm, s)
     val press = rememberPress()
     Row(
-        Modifier.squash(press).height(48.dp).glass(24.dp, 0.3f, 0.95f).touch(press, label = "Ouvrir le minuteur", onClick = onOpen).padding(horizontal = 18.dp),
+        Modifier.squash(press).height(48.dp).glass(24.dp, 0.3f, 0.95f).touch(press, label = "Ouvrir le minuteur", onClick = onOpen).describe("Ouvrir le minuteur").padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(8.dp).drawBehind { drawCircle(C.Glacier.copy(alpha = if (s.phase == Phase.RUNNING) 1f else 0.4f)) })

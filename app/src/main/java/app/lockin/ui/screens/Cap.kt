@@ -125,7 +125,7 @@ fun CapScreen(vm: AppVm, ui: Ui, goalId: Long?, onGoal: (Long) -> Unit, onWeek: 
                         Spacer(Modifier.width(8.dp))
                         RoundButton(Ic.PLUS, "Nouvel objectif") { sheet = CapSheet.NEW }
                     }
-                    Spacer(Modifier.height((mountain - 206.dp).coerceAtLeast(300.dp)))
+                    Spacer(Modifier.height((mountain - 284.dp).coerceAtLeast(300.dp)))
 
                     Column(Modifier.padding(horizontal = 24.dp)) {
                         AnimatedVisibility(step != null) { step?.let { StepCard(goal, it, current, ui) } }

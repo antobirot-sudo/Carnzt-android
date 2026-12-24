@@ -137,14 +137,14 @@ fun DayScreen(
                 }
                 RoundButton(Ic.TUNE, "Réglages", onClick = onSettings)
             }
-            Spacer(Modifier.height((full * 0.055f).coerceAtLeast(18.dp)))
+            Spacer(Modifier.height((full * 0.012f).coerceAtLeast(6.dp)))
             Txt("Mes objectifs", T.Title, Modifier.padding(horizontal = 24.dp).arrive(1))
-            Spacer(Modifier.height((full * 0.045f).coerceAtLeast(16.dp)))
+            Spacer(Modifier.height((full * 0.092f).coerceAtLeast(24.dp)))
             Column(Modifier.padding(horizontal = 24.dp)) {
                 ui.goals.take(3).forEachIndexed { i, g -> GoalRow(g, ui.current(g), Modifier.arrive(2 + i)) { onGoal(g.id) } }
                 if (ui.goals.isEmpty()) Txt("Ajoute un premier objectif dans Cap.", T.Body, Modifier.padding(vertical = 20.dp), C.Soft)
             }
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(24.dp))
 
             Column(Modifier.padding(horizontal = 24.dp).arrive(5)) {
                 val scene = when {
@@ -169,7 +169,7 @@ fun DayScreen(
                             }
                             s == "late" -> state.late?.let { late ->
                                 Section("Reprendre")
-                                Headline(remainder(minute), "${ui.task(late).title} peut commencer en tout petit.")
+                                Headline(remainder(minute), "${ui.task(late).title}, en tout petit.")
                                 GoldButton("Reprendre", icon = Ic.PLAY, trailing = ui.settings.sessionMin.minutes(), onClick = onRestart)
                                 Row {
                                     Quiet("Voir ma journée", icon = Ic.CALENDAR, onClick = onWeek)
@@ -252,7 +252,7 @@ private fun GoalRow(g: Goal, current: Double?, modifier: Modifier, onClick: () -
             Txt(g.cat.label, T.Label, maxLines = 1)
             Spacer(Modifier.width(12.dp))
             val value = if (current != null) "${current.fr()} → ${g.target.withUnit(g.unit)}" else g.title
-            ArrowText(value, Modifier.weight(1f))
+            ArrowText(value, Modifier.weight(1f), if (current == null) T.Value.copy(fontSize = T.Value.fontSize * 0.86f) else T.Value)
             Spacer(Modifier.width(10.dp))
             Icon(Ic.RIGHT, 15.dp, C.Gold)
         }
@@ -327,7 +327,7 @@ fun DurationDial(value: Int, modifier: Modifier = Modifier, onChange: (Int) -> U
             app.lockin.ui.kit.Rolling("$value", T.Clock.copy(fontSize = T.Clock.fontSize * 0.86f, lineHeight = T.Clock.lineHeight * 0.86f))
             Txt(" min", T.Sub, Modifier.padding(bottom = 12.dp), C.Gold)
         }
-        ArcDial(labels, if (custom) DIAL.size else DIAL.indexOf(value).coerceAtLeast(0)) { i ->
+        ArcDial(labels, height = 152.dp, index = if (custom) DIAL.size else DIAL.indexOf(value).coerceAtLeast(0)) { i ->
             custom = i == DIAL.size
             if (!custom) onChange(DIAL[i])
         }

@@ -78,13 +78,13 @@ fun RestartScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
         Backdrop("asset:desk", full, drift = { drift.floatValue }, mist = 0.14f, meltFrom = 0.22f)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) { RoundButton(Ic.CLOSE, "Fermer", onClick = onClose) }
-            Spacer(Modifier.height(full * 0.10f))
+            Spacer(Modifier.height(full * 0.135f))
             Column(Modifier.padding(horizontal = 28.dp)) {
-                Txt("Il est ${minute.clock()}", T.Small, Modifier.arrive(0), C.Gold)
-                Txt(remainder(minute), T.Hero, Modifier.padding(top = 6.dp).arrive(1))
-                Txt("De combien de temps as-tu envie, là, maintenant ?", T.Body, Modifier.padding(top = 10.dp).arrive(2), C.Soft)
+                Txt("Il est ${minute.clock()}", T.Label, Modifier.arrive(0), C.Gold)
+                Txt(remainder(minute), T.Title, Modifier.padding(top = 6.dp).arrive(1))
+                Txt("Combien de temps, là, maintenant ?", T.Body, Modifier.padding(top = 10.dp).arrive(2), C.Soft)
             }
-            Spacer(Modifier.height(full * 0.03f))
+            Spacer(Modifier.height(full * 0.012f))
             DurationDial(minutes, Modifier.arrive(3)) { minutes = it }
             if (task != null) Column(Modifier.padding(horizontal = 28.dp).arrive(4), horizontalAlignment = Alignment.CenterHorizontally) {
                 Txt(task.title, T.Heading, align = TextAlign.Center, maxLines = 2)

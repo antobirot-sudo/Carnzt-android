@@ -39,6 +39,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
@@ -217,7 +218,7 @@ fun Backdrop(
     val zoom = remember { Animatable(1.07f) }
     val reduce = LocalReduce.current
     LaunchedEffect(photo) { if (reduce) zoom.snapTo(1f) else { zoom.snapTo(1.07f); zoom.animateTo(1f, spring(1f, 22f)) } }
-    Box(modifier.fillMaxWidth().height(height)) {
+    Box(modifier.fillMaxWidth().height(height).clipToBounds()) {
         Photo(photo, Modifier.fillMaxSize().graphicsLayer {
             translationY = scroll() * 0.42f
             scaleX = zoom.value; scaleY = zoom.value

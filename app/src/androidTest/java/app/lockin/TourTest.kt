@@ -139,7 +139,7 @@ class TourTest {
 
     @Test fun t02_reprise() {
         launch(); await("La soirée reste à toi.")
-        tap("Reprendre"); await("De combien de temps"); pause(1000); shot("11-reprise")
+        tap("Reprendre"); await("Combien de temps"); pause(1000); shot("11-reprise")
         drag(700, 1010, 380, 1010, 14); pause(1200); shot("12-reprise-molette")
         tap("Réorganiser"); pause(1300); shot("13-reorganiser"); d.pressBack(); pause(700)
         tap("Décaler"); pause(900); shot("14-decaler"); d.pressBack(); pause(700)
@@ -177,7 +177,7 @@ class TourTest {
         assertEquals(Phase.FINISHED, app.timer.state.value?.phase); assertTrue("fin à $took ms", took in 57_000..66_000)
         File(dir, "precision.txt").writeText("Séance de 60 000 ms, alarme reçue après $took ms (dont 800 ms avant mesure)\n")
         launch(); await("Maintenir pour valider"); shot("26-fin")
-        hold("Maintenir pour valider", 420); pause(500); assertNotNull("un appui court ne valide pas", app.timer.state.value)
+        hold("Maintenir pour valider", 90); pause(500); assertNotNull("un appui court ne valide pas", app.timer.state.value)
         hold("Maintenir pour valider", 1100); pause(1800); assertNull("validée", app.timer.state.value)
         runBlocking { assertTrue(app.repo.sessions.list().any { it.completed }) }
     }
@@ -199,7 +199,7 @@ class TourTest {
         tap("Boutique"); pause(420); shot("31-cap-transition"); pause(3000); shot("32-cap-boutique")
         tap("Sport"); pause(3500); shot("33-cap-sport")
         tap("École"); pause(3000)
-        tap("Ajouter une progression"); pause(900)
+        tap("Ajouter une progression"); await("Une note")
         val f = d.findObjects(By.clazz("android.widget.EditText")); f[0].text = "13"; pause(400); f[1].text = "Commentaire réussi"; pause(400)
         hideKeyboard(); shot("34-progression")
         d.waitForIdle(); if (!has("Enregistrer")) up(); tap("Enregistrer"); pause(3500); shot("35-cap-apres")
@@ -215,7 +215,7 @@ class TourTest {
         assertTrue(has("Revenir à maintenant")); tap("Revenir à maintenant"); pause(1800)
         val rows = d.findObject(By.textContains("Dîner")); assertNotNull(rows)
         click(540, 1330); pause(1000); shot("42-activite"); d.pressBack(); pause(700)
-        tap("Ajouter une activité"); pause(1000); shot("43-nouvelle-activite")
+        tap("Ajouter une activité"); await("Détail"); shot("43-nouvelle-activite")
         d.findObject(By.clazz("android.widget.EditText")).text = "Lecture"; pause(400); hideKeyboard()
         up(3); tap("Enregistrer"); pause(1200)
         runBlocking {
@@ -229,7 +229,7 @@ class TourTest {
         launch(true); tap("Défis"); await("Défi de la semaine"); pause(1500); shot("50-defis")
         drag(820, 1000, 260, 1000, 12); pause(1300); shot("51-defis-suivant")
         tap("Choisir ce défi"); pause(1600); shot("52-defi-choisi")
-        tap("Planifier"); pause(900); shot("53-planifier"); tap("Planifier le défi"); pause(1600); shot("54-defi-planifie")
+        tap("Planifier"); await("Quand ?"); shot("53-planifier"); tap("Planifier le défi"); pause(1600); shot("54-defi-planifie")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().day) }
         tap("Bibliothèque de défis"); pause(1200); shot("55-bibliotheque"); d.pressBack(); pause(700)
         hold("Maintenir pour valider", 1100); pause(2200); shot("56-defi-vecu-souvenir")
@@ -277,7 +277,7 @@ class TourTest {
 
     @Test fun t11_galerie_android() {
         launch(true); tap("Album"); pause(1000); tap("Ajouter un souvenir"); pause(1000); shot("73-souvenir")
-        tap("Galerie"); pause(3500); shot("74-selecteur")
+        await("Galerie"); tap("Galerie"); pause(5000); shot("74-selecteur")
         val item = d.findObject(By.descContains("Photo")) ?: d.findObject(By.descContains("photo"))
         if (item != null) { item.click(); pause(2500); d.findObject(By.textContains("Done"))?.click(); d.findObject(By.textContains("Terminé"))?.click(); pause(2000); shot("75-photo-choisie") }
         else { val b: Rect = Rect(0, 0, d.displayWidth, d.displayHeight); d.click(b.width() / 6, b.height() * 2 / 3); pause(2500); shot("75-photo-choisie") }

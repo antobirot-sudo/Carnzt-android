@@ -260,7 +260,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                 },
             Alignment.Center,
         ) {
-            for (i in (front - 2).coerceAtLeast(0)..(front + 2).coerceAtMost(cards.lastIndex)) androidx.compose.runtime.key(cards[i].id) {
+            for (i in (front - 1).coerceAtLeast(0)..(front + 1).coerceAtMost(cards.lastIndex)) androidx.compose.runtime.key(cards[i].id) {
                 Box(
                     Modifier.zIndex(10f - abs(i - front)).size(w, height * 0.97f).graphicsLayer {
                         val rel = i - page.value
@@ -275,7 +275,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         val on = (1f - a).coerceIn(0f, 1f)
                         rotationY = tilt.value.x * 9f * on - side * a.coerceAtMost(1f) * 15f
                         rotationX = -tilt.value.y * 7f * on
-                        alpha = (1f - (a - 1f).coerceAtLeast(0f) * 0.75f).coerceIn(0f, 1f)
+                        alpha = (1f - (a - 1f).coerceAtLeast(0f) * 2f).coerceIn(0f, 1f)
                         shadowElevation = (26f - 9f * a).coerceAtLeast(0f) * density
                         shape = RoundedCornerShape(38.dp)
                         clip = true
