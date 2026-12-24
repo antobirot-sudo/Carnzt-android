@@ -117,4 +117,10 @@ class PlannerTest {
         assertEquals(null, Planner.projection(listOf(0L to 12.0, 10L to 11.0, 20L to 10.0), 13.0))
         assertEquals(null, Planner.projection(listOf(0L to 10.0, 1L to 11.0, 2L to 12.0), 13.0))
     }
+
+    @Test fun `le widget avance de cinq en cinq`() {
+        val w = app.lockin.widget.TimerWidget
+        assertEquals(15, w.step(10, 1)); assertEquals(5, w.step(10, -1)); assertEquals(1, w.step(5, -1)); assertEquals(5, w.step(1, 1))
+        assertEquals(15, w.step(12, 1)); assertEquals(10, w.step(12, -1)); assertEquals(180, w.step(180, 1))
+    }
 }

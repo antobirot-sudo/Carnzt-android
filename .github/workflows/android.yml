@@ -60,6 +60,7 @@ jobs:
           - { nom: a, groupe: "t01_ouverture t02_lancement" }
           - { nom: g, groupe: "t03_minuteur" }
           - { nom: h, groupe: "t13_capsule t16_onde" }
+          - { nom: i, groupe: "t17_widget" }
           - { nom: b, groupe: "t04_fin_de_seance t06_cap" }
           - { nom: c, groupe: "t08_defis" }
           - { nom: d, groupe: "t05_navigation t07_semaine t12_statut" }

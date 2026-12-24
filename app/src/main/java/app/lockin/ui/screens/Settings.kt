@@ -65,6 +65,7 @@ import app.lockin.ui.kit.Txt
 import app.lockin.ui.kit.arrive
 import app.lockin.ui.kit.icon
 import app.lockin.ui.theme.C
+import app.lockin.widget.TimerWidget
 import app.lockin.ui.theme.LocalHaptics
 import app.lockin.ui.theme.T
 import kotlinx.coroutines.delay
@@ -88,6 +89,7 @@ fun SettingsScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
     val s = ui.settings
     val haptics = LocalHaptics.current
     val chrome = LocalChrome.current
+    var manual by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var panel by remember { mutableStateOf<Panel>(Panel.None) }
     var name by remember { mutableStateOf(s.firstName) }
@@ -157,6 +159,11 @@ fun SettingsScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
                     Quiet("Victoire", icon = Ic.VIBRATE) { haptics.victory() }
                 }
                 Line("Réduire les animations", icon = Ic.SPARK) { Toggle(s.reduceMotion, "Réduire les animations") { on -> vm.settings { it.copy(reduceMotion = on) } } }
+
+                Head("Écran d'accueil")
+                Txt("L'horloge et le lancement, sans ouvrir l'app.", T.Small, Modifier.padding(bottom = 4.dp), C.Mute)
+                Line("Ajouter le widget minuteur", icon = Ic.CLOCK, onClick = { if (!TimerWidget.pin(context)) manual = true })
+                if (manual) Txt("Ton écran d'accueil ne permet pas l'ajout direct. Appuie longuement sur un espace vide, puis Widgets, puis Lock-in.", T.Small, Modifier.padding(vertical = 6.dp), C.Gold)
 
                 Head("Le point")
                 Txt("À l'ouverture, Lock-in demande où en est chaque objectif.", T.Small, Modifier.padding(bottom = 10.dp), C.Mute)

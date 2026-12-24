@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.lockin.ui.AppVm
 import app.lockin.ui.Root
+import app.lockin.widget.TimerWidget
 
 class MainActivity : ComponentActivity() {
     private val vm: AppVm by viewModels()
@@ -31,6 +32,9 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         target.value = intent.getStringExtra("open")
     }
+
+    /** En quittant l'app, le widget reprend l'activité du moment. */
+    override fun onStop() { super.onStop(); TimerWidget.refresh(application as LockIn) }
 
     /** Demande le mode le plus fluide proposé par l'écran, à définition égale (120 Hz sur le Galaxy A36). */
     private fun useBestRefreshRate() {

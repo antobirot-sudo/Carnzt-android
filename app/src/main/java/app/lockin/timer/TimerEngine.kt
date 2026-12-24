@@ -25,7 +25,7 @@ import java.time.LocalDate
  * Minuteur sans service permanent : l'état est écrit sur disque, la fin est confiée à une alarme système exacte et
  * le décompte de la notification est animé par Android. Rien ne tourne en arrière-plan entre-temps.
  */
-class TimerEngine(private val context: Context, private val repo: Repo, private val scope: CoroutineScope) {
+class TimerEngine(private val context: Context, private val repo: Repo, private val scope: CoroutineScope, private val onChange: () -> Unit) {
     private val lock = Mutex()
     private val _state = MutableStateFlow<TimerState?>(null)
     val state: StateFlow<TimerState?> = _state
@@ -48,6 +48,7 @@ class TimerEngine(private val context: Context, private val repo: Repo, private 
         _state.value = s
         repo.prefs.setTimer(s?.let { AppJson.encodeToString(it) })
         if (s == null) { cancelAlarm(); Notifications.clearTimer(context) } else publish(s)
+        onChange()
     }
 
     private fun publish(s: TimerState) {

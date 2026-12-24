@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +48,7 @@ class Prefs(private val context: Context) {
     private val settingsKey = stringPreferencesKey("settings")
     private val onboardedKey = booleanPreferencesKey("onboarded")
     private val timerKey = stringPreferencesKey("timer")
+    private val widgetKey = intPreferencesKey("widget_minutes")
 
     private fun read(p: Preferences): Settings =
         p[settingsKey]?.let { runCatching { AppJson.decodeFromString<Settings>(it) }.getOrNull() } ?: Settings()
@@ -54,6 +56,10 @@ class Prefs(private val context: Context) {
     val settings: Flow<Settings> = context.store.data.map(::read).distinctUntilChanged()
     val onboarded: Flow<Boolean> = context.store.data.map { it[onboardedKey] ?: false }.distinctUntilChanged()
     val timer: Flow<String?> = context.store.data.map { it[timerKey] }.distinctUntilChanged()
+
+    /** Durée réglée sur le widget, tant qu'elle a été touchée. */
+    val widgetMinutes: Flow<Int?> = context.store.data.map { it[widgetKey] }.distinctUntilChanged()
+    suspend fun setWidgetMinutes(value: Int) { context.store.edit { it[widgetKey] = value } }
 
     suspend fun current(): Settings = settings.first()
 

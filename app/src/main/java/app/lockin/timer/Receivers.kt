@@ -8,12 +8,13 @@ import android.content.Intent
 import app.lockin.LockIn
 import app.lockin.data.Category
 import app.lockin.data.Repo
+import app.lockin.widget.TimerWidget
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-private fun BroadcastReceiver.async(context: Context, block: suspend (LockIn) -> Unit) {
+internal fun BroadcastReceiver.async(context: Context, block: suspend (LockIn) -> Unit) {
     val pending = goAsync()
     val app = context.applicationContext as LockIn
     app.scope.launch { try { block(app) } finally { pending.finish() } }
@@ -58,6 +59,7 @@ class SystemReceiver : BroadcastReceiver() {
         app.timer.load()
         app.timer.checkEnd(alert = true)
         Reminders.schedule(context, app.repo)
+        TimerWidget.refresh(app)
     }
 }
 

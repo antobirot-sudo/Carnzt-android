@@ -8,6 +8,7 @@ import app.lockin.data.Prefs
 import app.lockin.data.Repo
 import app.lockin.timer.Notifications
 import app.lockin.timer.TimerEngine
+import app.lockin.widget.TimerWidget
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.memory.MemoryCache
@@ -18,7 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 class LockIn : Application(), ImageLoaderFactory {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val repo by lazy { Repo(Db.open(this), Prefs(this), Photos(this)) }
-    val timer by lazy { TimerEngine(this, repo, scope) }
+    val timer by lazy { TimerEngine(this, repo, scope) { TimerWidget.refresh(this) } }
     val backup by lazy { BackupStore(this, repo) }
 
     override fun onCreate() {

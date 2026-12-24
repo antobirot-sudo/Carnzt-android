@@ -24,6 +24,7 @@ import app.lockin.data.Goal
 import app.lockin.data.Memory
 import app.lockin.data.Planner
 import app.lockin.data.Progress
+import app.lockin.data.Repo
 import app.lockin.data.Session
 import app.lockin.data.Settings
 import app.lockin.data.Status
@@ -32,6 +33,7 @@ import app.lockin.data.WeekSlot
 import app.lockin.timer.Reminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -111,25 +113,41 @@ fun Ui.task(b: Block): Task {
 
 fun task(g: Goal) = Task(g.nextAction.ifBlank { g.title }, g.nextDetail, g.cat, g.photo, g.id, null)
 
+/** Tout ce que l'app sait, tenu à jour. Le widget en prend une photographie. */
+@Suppress("UNCHECKED_CAST")
+fun Repo.ui(): Flow<Ui> = combine(
+    listOf(
+        prefs.onboarded, prefs.settings, arcs.all(), goals.all(), goals.progress(), plan.templates(),
+        plan.slots(), plan.blocks(), plan.customDays(), sessions.all(), challenges.all(), challenges.weeks(),
+        memories.all(),
+    ),
+) { a ->
+    Ui(
+        a[0] as Boolean, a[1] as Settings, a[2] as List<Arc>, a[3] as List<Goal>, a[4] as List<Progress>, a[5] as List<DayTemplate>,
+        a[6] as List<WeekSlot>, a[7] as List<Block>, (a[8] as List<CustomDay>).mapTo(HashSet()) { it.day }, a[9] as List<Session>,
+        a[10] as List<Challenge>, a[11] as List<WeekChallenge>, a[12] as List<Memory>,
+    )
+}
+
+/** Ce que le bouton lancera sans autre choix : le retard, le moment présent, la suite, puis l'objectif principal. */
+fun Ui.suggest(blocks: List<Block>, late: Block?, minute: Int): Task? {
+    fun ok(b: Block) = b.open && !b.fixed && b.cat != Category.COURS
+    val block = late ?: blocks.firstOrNull { ok(it) && minute in it.startMin until it.endMin } ?: blocks.firstOrNull { ok(it) && it.startMin > minute }
+    return block?.let { task(it) } ?: (goals.firstOrNull { it.cat.work } ?: goals.firstOrNull())?.let { task(it) }
+}
+
+/** Lance une séance et relie l'activité du jour pour pouvoir la cocher à la fin. */
+suspend fun LockIn.begin(task: Task, minutes: Int, chrono: Boolean = false) {
+    val block = task.block?.let { repo.pin(Clock.now().toLocalDate(), it) }
+    timer.start(task.title, task.category.name, minutes, task.photo, task.goalId, block?.id, chrono).join()
+}
+
 class AppVm(app: Application) : AndroidViewModel(app) {
     private val lockin = app as LockIn
     val repo = lockin.repo
     val timer = lockin.timer
 
-    @Suppress("UNCHECKED_CAST")
-    val ui: StateFlow<Ui?> = combine(
-        listOf(
-            repo.prefs.onboarded, repo.prefs.settings, repo.arcs.all(), repo.goals.all(), repo.goals.progress(), repo.plan.templates(),
-            repo.plan.slots(), repo.plan.blocks(), repo.plan.customDays(), repo.sessions.all(), repo.challenges.all(), repo.challenges.weeks(),
-            repo.memories.all(),
-        ),
-    ) { a ->
-        Ui(
-            a[0] as Boolean, a[1] as Settings, a[2] as List<Arc>, a[3] as List<Goal>, a[4] as List<Progress>, a[5] as List<DayTemplate>,
-            a[6] as List<WeekSlot>, a[7] as List<Block>, (a[8] as List<CustomDay>).mapTo(HashSet()) { it.day }, a[9] as List<Session>,
-            a[10] as List<Challenge>, a[11] as List<WeekChallenge>, a[12] as List<Memory>,
-        )
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val ui: StateFlow<Ui?> = repo.ui().flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch { timer.load() }
@@ -144,11 +162,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     fun settings(change: (Settings) -> Settings) = go { repo.prefs.update(change) }
 
-    /** Lance une séance et relie l'activité du jour pour pouvoir la cocher à la fin. */
-    fun start(task: Task, minutes: Int, chrono: Boolean = false) = go {
-        val block = task.block?.let { repo.pin(Clock.now().toLocalDate(), it) }
-        timer.start(task.title, task.category.name, minutes, task.photo, task.goalId, block?.id, chrono).join()
-    }
+    fun start(task: Task, minutes: Int, chrono: Boolean = false) = go { lockin.begin(task, minutes, chrono) }
 
     fun editToday(change: (List<Block>) -> List<Block>) = go { repo.editDay(Clock.now().toLocalDate(), change) }
 

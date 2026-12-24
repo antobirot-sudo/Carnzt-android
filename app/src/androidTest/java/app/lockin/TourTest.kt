@@ -187,6 +187,33 @@ class TourTest {
         runBlocking { app.repo.prefs.update { it.copy(reduceMotion = false) } }
     }
 
+    @Test fun t17_widget() {
+        app.timer.close(false); runBlocking { app.repo.prefs.update { it.copy(lastCheck = today.toEpochDay(), sessionMin = 10) } }
+        launch(true); pause(6000)
+        tap("Mon espace"); pause(2000); tap("Réglages"); await("Prénom")
+        var n = 0
+        while (!has("Ajouter le widget minuteur") && n++ < 6) up()
+        tap("Ajouter le widget minuteur"); pause(3500); shot("90-widget-ajout")
+        (d.findObject(By.textContains("Add to home")) ?: d.findObject(By.textContains("Add automatically")) ?: d.findObject(By.text("Add")))!!.click(); pause(3000)
+        d.pressHome(); pause(4000); shot("91-widget-pret")
+        tap("Plus de temps"); pause(1500); tap("Plus de temps"); pause(2500); shot("92-widget-20")
+        tap("Moins de temps"); pause(2500)
+        assertEquals(15, runBlocking { app.repo.prefs.widgetMinutes.first() })
+        assertNull(app.timer.state.value)
+        tap("Lancer Réviser"); pause(4000); shot("93-widget-en-cours")
+        assertEquals(Phase.RUNNING, app.timer.state.value?.phase); assertEquals(15 * 60_000L, app.timer.state.value?.totalMs)
+        val before = d.findObject(By.clazz("android.widget.Chronometer"))?.text; pause(3000)
+        val after = d.findObject(By.clazz("android.widget.Chronometer")).also { inst.uiAutomation.clearCache() }?.text
+        File(dir, "widget-chrono.txt").writeText("$before -> $after")
+        tap("Ajouter 5 minutes"); pause(2000); assertEquals(20 * 60_000L, app.timer.state.value?.totalMs)
+        tap("Mettre en pause"); pause(3000); assertEquals(Phase.PAUSED, app.timer.state.value?.phase); shot("94-widget-pause")
+        tap("Reprendre"); pause(2000); assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
+        app.timer.finishNow(); pause(3000); shot("95-widget-fini")
+        tap("Valider la séance"); pause(5000); shot("96-widget-ouvre-app"); assertEquals("app.lockin", d.currentPackageName)
+        app.timer.close(false); pause(1000); d.pressHome(); pause(3000); shot("97-widget-retour")
+        // Tué par le système, le widget doit répondre quand même : testé à part, sur l'APK livré.
+    }
+
     @Test fun t14_point() {
         // Trois jours ont passé depuis le dernier point : l'app le demande d'elle-même.
         runBlocking { app.repo.prefs.update { it.copy(lastCheck = today.minusDays(3).toEpochDay()) } }

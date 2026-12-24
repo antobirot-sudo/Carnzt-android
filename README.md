@@ -20,6 +20,7 @@ Les versions suivantes s'installent par-dessus : tes données restent.
 |---|---|
 | `data/` | Room, DataStore, règles du planning (`Planner.kt`), photos, sauvegarde |
 | `timer/` | Minuteur sans service permanent, alarmes, notifications, rappels |
+| `widget/` | Widget d'écran d'accueil : l'horloge, le lancement et le décompte |
 | `ui/theme/` | Couleurs et typographies |
 | `ui/kit/` | Matières GPU (`Shaders.kt`), barre liquide, appui prolongé, molettes, haptique |
 | `ui/screens/` | Un fichier par écran |

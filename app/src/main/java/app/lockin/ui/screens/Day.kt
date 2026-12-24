@@ -101,6 +101,7 @@ import app.lockin.ui.kit.squash
 import app.lockin.ui.kit.touch
 import app.lockin.ui.minuteOfDay
 import app.lockin.ui.rememberNow
+import app.lockin.ui.suggest
 import app.lockin.ui.task
 import app.lockin.ui.theme.C
 import app.lockin.ui.theme.LocalHaptics
@@ -114,13 +115,6 @@ import java.time.ZoneId
 import kotlin.math.abs
 
 private enum class DaySheet { NONE, OTHER, BLOCK }
-
-/** Ce que le bouton lancera : le choix du doigt, sinon le retard, le moment présent, la suite, puis l'objectif principal. */
-private fun Ui.suggest(blocks: List<Block>, state: Planner.Now, minute: Int): Task? {
-    fun ok(b: Block) = b.open && !b.fixed && b.cat != Category.COURS
-    val block = state.late ?: blocks.firstOrNull { ok(it) && minute in it.startMin until it.endMin } ?: blocks.firstOrNull { ok(it) && it.startMin > minute }
-    return block?.let { task(it) } ?: (goals.firstOrNull { it.cat.work } ?: goals.firstOrNull())?.let { task(it) }
-}
 
 @Composable
 fun DayScreen(
@@ -137,7 +131,7 @@ fun DayScreen(
     val worked = remember(ui.sessions, dayStart) { ui.sessions.filter { it.startedAt >= dayStart }.sumOf { it.actualMs } }
     val state = remember(blocks, minute, worked) { Planner.now(blocks, minute, workedToday = worked >= 60_000L) }
     var chosen by remember(today) { mutableStateOf<Task?>(null) }
-    val focus = chosen ?: remember(ui, blocks, state, minute) { ui.suggest(blocks, state, minute) }
+    val focus = chosen ?: remember(ui, blocks, state, minute) { ui.suggest(blocks, state.late, minute) }
     var minutes by rememberSaveable(focus?.title) { mutableIntStateOf(focus?.let { lengthFor(it, ui.settings.sessionMin) } ?: ui.settings.sessionMin) }
     var sheet by remember { mutableStateOf(DaySheet.NONE) }
     var tapped by remember { mutableStateOf<Block?>(null) }
