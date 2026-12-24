@@ -22,6 +22,7 @@ DELAI=660 adb shell am instrument -w -r -e class "${L#,}" app.lockin.test/androi
 sudo dmesg | tail -25 > shots/noyau.txt; ps aux | grep -i qemu | cut -c1-200 >> shots/noyau.txt
 adb pull /sdcard/Android/data/app.lockin/files/shots/. shots/ || true
 adb pull /sdcard/Android/data/app.lockin/files/film.mp4 shots/ || true
+adb pull /sdcard/Android/data/app.lockin/files/lancement.mp4 shots/ || true
 grep -E "app.lockin|AndroidRuntime|Choreographer|Davey|lowmemory|ANR|DEBUG  " shots/direct.txt > shots/logcat.txt; tail -300 shots/direct.txt > shots/fin-journal.txt; rm shots/direct.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt > shots/crash.txt || true
 adb shell dumpsys gfxinfo app.lockin | head -40 > shots/gfx.txt

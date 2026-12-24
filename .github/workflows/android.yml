@@ -57,7 +57,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nom: a, groupe: "t01_ouverture t02_lancement t03_minuteur" }
+          - { nom: a, groupe: "t01_ouverture t02_lancement" }
+          - { nom: g, groupe: "t03_minuteur" }
           - { nom: b, groupe: "t04_fin_de_seance t06_cap" }
           - { nom: c, groupe: "t08_defis t13_capsule" }
           - { nom: d, groupe: "t05_navigation t07_semaine t12_statut" }

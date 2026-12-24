@@ -73,10 +73,10 @@ fun CheckIn(vm: AppVm, ui: Ui, covered: Boolean) {
         ui.goals.forEach { g ->
             val now = ui.current(g)
             val text = typed[g.id] ?: now?.fr().orEmpty()
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Photo(g.photo ?: Photos.vignette(g.cat), Modifier.size(62.dp).clip(RoundedCornerShape(21.dp)))
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Txt(g.title, T.Value, maxLines = 1)
+                    Txt(g.title, T.Value, maxLines = 2)
                     Gauge(Planner.fraction(g, text.number() ?: now), Modifier.padding(top = 8.dp), 11.dp)
                 }
                 Field(if (now == null) "À mesurer" else "Aujourd'hui", text, Modifier.width(104.dp), hint = "0", number = true, suffix = g.unit) { typed[g.id] = it }

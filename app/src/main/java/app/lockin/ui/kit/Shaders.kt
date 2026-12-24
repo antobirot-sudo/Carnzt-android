@@ -341,7 +341,9 @@ internal object Shaders {
             // Lampe : la position sur le sentier éclaire vraiment la roche autour d'elle.
             float2 l = (p - lamp.xy) / px;
             float halo = exp(-dot(l, l) / 5200.0) * lamp.z;
-            col += col * float3(1.5, 2.1, 2.2) * halo + float3(0.05, 0.10, 0.105) * halo;
+            // Elle réveille les ombres et laisse les parties déjà claires tranquilles.
+            float keep = 1.0 - smoothstep(0.12, 0.55, dot(col, float3(0.3, 0.55, 0.15)));
+            col += col * float3(1.1, 1.6, 1.7) * halo * keep + float3(0.025, 0.055, 0.060) * halo;
 
             // Trois nappes de brume, chacune à sa profondeur et à sa vitesse.
             float2 w = q * float2(1.0, imgSize.y / imgSize.x);

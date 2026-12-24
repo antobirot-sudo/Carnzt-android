@@ -145,13 +145,16 @@ fun rememberLife(wake: Any? = Unit, seconds: Float = 45f): State<Float> {
     val owner = LocalLifecycleOwner.current
     if (!LocalReduce.current) LaunchedEffect(wake) {
         var left = seconds
+        var due = 0f
         var last = withFrameNanos { it }
         while (left > 0f) withFrameNanos { t ->
             val dt = ((t - last) / 1e9f).coerceAtMost(0.05f)
             last = t
             if (owner.lifecycle.currentState == Lifecycle.State.RESUMED) {
                 left -= dt
-                time.floatValue += dt * (left / 5f).coerceIn(0f, 1f)
+                // Soixante images par seconde suffisent à la brume, même sur un écran à 120 Hz.
+                due += dt
+                if (due >= 0.014f) { time.floatValue += due * (left / 5f).coerceIn(0f, 1f); due = 0f }
             }
         }
     }

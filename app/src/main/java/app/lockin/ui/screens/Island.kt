@@ -64,7 +64,7 @@ import java.time.LocalDate
 private enum class Shape { SEED, BANNER, PANEL }
 
 /** Dernier rappel montré : la capsule ne se déploie pas à chaque aller-retour d'onglet, seulement à chaque venue. */
-private var lastNudge = 0L
+internal var lastNudge = 0L
 
 /**
  * La capsule A. Au repos, l'initiale. À chaque ouverture de l'app, elle s'étire pour rappeler le défi de la semaine, puis

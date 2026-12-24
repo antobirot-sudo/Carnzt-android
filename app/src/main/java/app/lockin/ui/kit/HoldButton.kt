@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,6 +90,9 @@ fun HoldButton(
     var touch by remember { mutableStateOf(Offset.Zero) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var finished by remember { mutableStateOf(false) }
+    // Un simple toucher ne valide rien : le bouton dit alors comment faire.
+    var hint by remember { mutableStateOf(0) }
+    LaunchedEffect(hint) { if (hint > 0) { delay(1500); hint = 0 } }
     val launching = seal == Seal.LAUNCH
 
     suspend fun finish() {
@@ -124,13 +129,15 @@ fun HoldButton(
                 shader.setFloatUniform("size", size.width, size.height)
                 shader.setFloatUniform("px", density)
                 shader.setFloatUniform("gold", if (gold) 1f else 0f)
-                val halo = if (gold) Brush.radialGradient(listOf(C.Gold.copy(alpha = 0.55f), Color.Transparent), Offset(size.width / 2, size.height * 0.75f), size.width * 0.52f) else null
+                val halo = if (gold) Brush.radialGradient(listOf(C.Gold.copy(alpha = 0.60f), C.Gold.copy(alpha = 0.18f), Color.Transparent), Offset.Zero, 1f) else null
                 onDrawBehind {
                     val f = fill.value
                     if (halo != null) {
                         // Lueur posée sous le bouton : il chauffe à mesure qu'on tient.
                         val a = 0.34f + 0.66f * f
-                        drawOval(halo, Offset(-size.width * 0.04f, size.height * 0.05f), Size(size.width * 1.08f, size.height * (1.35f + 0.5f * f)), alpha = a * 0.7f, blendMode = BlendMode.Plus)
+                        withTransform({ translate(size.width / 2, size.height * 0.72f); scale(size.width * 0.60f, size.height * (0.95f + 0.55f * f), Offset.Zero) }) {
+                            drawRect(halo, Offset(-1f, -1f), Size(2f, 2f), alpha = a * 0.75f, blendMode = BlendMode.Plus)
+                        }
                     }
                     shader.setFloatUniform("touch", touch.x, touch.y)
                     shader.setFloatUniform("fill", f)
@@ -169,6 +176,7 @@ fun HoldButton(
                     }
                     if (!finished) {
                         job.cancel()
+                        if (fill.value < 0.35f) hint++
                         scope.launch { fill.animateTo(0f, tween(BACK_MS, easing = LinearOutSlowInEasing)) }
                         scope.launch { press.animateTo(0f, spring(0.45f, 700f)) }
                     }
@@ -184,7 +192,7 @@ fun HoldButton(
         val ink = if (gold) C.Ink else if (fill.value > 0.5f) lerp(C.Ivory, C.Ink, ((fill.value - 0.5f) * 5f).coerceIn(0f, 1f)) else C.Ivory
         Row(Modifier.graphicsLayer { alpha = 1f - check.value }.silent(), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) { Icon(icon, 20.dp, ink); Spacer(Modifier.width(11.dp)) }
-            Txt(text, T.Button, color = ink, maxLines = 1)
+            Txt(if (hint > 0) "Maintiens appuyé" else text, T.Button, color = ink, maxLines = 1)
         }
         CheckMark(check.value)
     }

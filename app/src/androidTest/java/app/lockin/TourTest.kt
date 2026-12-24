@@ -152,6 +152,7 @@ class TourTest {
         launch(true); await("Lancer l'activité"); pause(6000)
         val dial = find("Durée").visibleBounds
         d.swipe(dial.centerX() + (200 * k).toInt(), dial.centerY(), dial.centerX() - (200 * k).toInt(), dial.centerY(), 40); pause(2500); shot("11-horloge")
+        inst.uiAutomation.executeShellCommand("screenrecord --time-limit 25 --bit-rate 16000000 ${File(dir.parentFile, "lancement.mp4").path}")
         // Relâcher trop tôt ne lance rien ; tenir jusqu'au bout lance.
         hold("Lancer l'activité", 500); pause(900); assertNull("lancé trop tôt", app.timer.state.value)
         val c = find("Lancer l'activité").visibleCenter; val t = SystemClock.uptimeMillis()
@@ -167,7 +168,7 @@ class TourTest {
     }
 
     @Test fun t13_capsule() {
-        launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
+        app.lockin.ui.screens.lastNudge = 0L; launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
         tap("Mon espace"); pause(2000); shot("83-capsule-panneau")
         tap("Choisir mon défi"); await("Choisir ce défi"); tap("Choisir ce défi"); pause(1500)
         tap("Jour"); pause(1500); tap("Mon espace"); pause(1800); shot("84-capsule-defi")
@@ -255,9 +256,9 @@ class TourTest {
         hideKeyboard(); shot("35-progression")
         while (!d.hasObject(By.text("Enregistrer"))) up(); d.findObject(By.text("Enregistrer")).click(); pause(4500); shot("36-cap-apres")
         runBlocking { assertEquals(13.0, app.repo.goals.progressList().maxBy { it.createdAt }.value, 0.0) }
-        tap("Ouvrir le suivi"); await("Cible"); shot("37-suivi"); d.pressBack(); pause(900)
-        tap("Ouvrir l'historique"); pause(1500); shot("38-historique"); d.pressBack(); pause(900)
-        tap("Lancer la prochaine action"); await("Prochaine action"); pause(1000); shot("39-prochaine-action"); d.pressBack(); pause(900)
+        tap("Suivi"); await("Cible"); shot("37-suivi"); d.pressBack(); pause(900)
+        tap("Historique"); pause(1500); shot("38-historique"); d.pressBack(); pause(900)
+        tap("Réviser le français"); await("Lancer l'activité"); pause(1000); shot("39-prochaine-action"); d.pressBack(); pause(900)
         up(); pause(800); shot("39b-cap-suite")
     }
 
@@ -265,7 +266,7 @@ class TourTest {
         runBlocking {
             app.repo.prefs.update { it.copy(lastCheck = today.toEpochDay()) }
             val l = app.repo.goals.list()
-            listOf("PERSO", "AMIS", "SCOUT").forEachIndexed { i, c -> app.repo.saveGoal(l[i].copy(category = c, startValue = 0.0, target = 10.0, steps = "")); app.repo.addProgress(l[i], 4.0, "", null, System.currentTimeMillis()) }
+            listOf("PERSO", "AMIS", "SCOUT").forEachIndexed { i, c -> val g = l[i].copy(category = c, startValue = 0.0, target = 10.0, steps = ""); app.repo.saveGoal(g); app.repo.addProgress(g, 4.0, "", null, System.currentTimeMillis()) }
         }
         launch(true); tap("Cap"); pause(6500); shot("88-cap-projets"); tap("Amis"); pause(6500); shot("88-cap-amis"); tap("Scouts"); pause(6500); shot("88-cap-scouts")
     }

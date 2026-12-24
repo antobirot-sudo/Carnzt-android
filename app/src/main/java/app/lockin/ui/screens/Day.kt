@@ -152,19 +152,23 @@ fun DayScreen(
             arc?.photo ?: "asset:hero", Modifier.fillMaxWidth().height(full * 0.50f).graphicsLayer { alpha = 1f - (scroll.value / 1400f).coerceAtMost(0.6f) },
             { life.value }, Weather(fog = 0.75f, dust = 0.9f), minute / 60f, melt = 0.46f,
         ) { View(zoom = 1.10f, top = -scroll.value * 0.35f) }
+        // Un voile derrière les objectifs : la montagne reste, le texte se lit.
+        Spacer(Modifier.fillMaxWidth().height(full * 0.50f).graphicsLayer { translationY = -scroll.value.toFloat() }.drawBehind {
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.22f to Color.Transparent, 0.36f to C.Night.copy(alpha = 0.46f), 1f to C.Night.copy(alpha = 0.20f)))
+        })
         Column(Modifier.fillMaxSize().verticalScroll(scroll).statusBarsPadding().navigationBarsPadding().padding(bottom = 100.dp)) {
-            Column(Modifier.padding(start = 24.dp, end = 72.dp, top = 6.dp).height(70.dp).arrive(0)) {
+            Column(Modifier.padding(start = 24.dp, end = 72.dp, top = 6.dp).height(68.dp).arrive(0)) {
                 val hello = if (minute < 18 * 60) "Bonjour" else "Bonsoir"
                 Txt(if (ui.settings.firstName.isBlank()) "$hello." else "$hello ${ui.settings.firstName}", T.Title, maxLines = 1)
                 Txt(today.long() + (arc?.let { "  ·  " + arcDay(it, today) } ?: ""), T.Small, Modifier.padding(top = 3.dp), C.Soft, maxLines = 1)
             }
-            Spacer(Modifier.height((full * 0.012f).coerceAtLeast(6.dp)))
+            Spacer(Modifier.height((full * 0.008f).coerceAtLeast(4.dp)))
             Column(Modifier.padding(horizontal = 24.dp)) {
                 ui.goals.take(3).forEachIndexed { i, g -> GoalRow(g, ui.current(g), i, Modifier.arrive(1 + i)) { onGoal(g.id) } }
                 if (ui.goals.isEmpty()) Txt("Ajoute un premier objectif dans Cap.", T.Body, Modifier.padding(vertical = 40.dp), C.Soft)
             }
 
-            Column(Modifier.fillMaxWidth().padding(top = 6.dp).arrive(4), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(top = 3.dp).arrive(4), horizontalAlignment = Alignment.CenterHorizontally) {
                 AnimatedContent(timer != null && timer?.phase != Phase.FINISHED, transitionSpec = { fadeIn(tween(260, 90)) togetherWith fadeOut(tween(150)) }, label = "départ") { running ->
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         if (running) {
@@ -180,9 +184,9 @@ fun DayScreen(
                                 }, label = "activité") { Txt(it, T.Sub, maxLines = 1) }
                                 Txt(if (state.late != null && chosen == null) remainder(minute) + " Combien de temps ?" else "Combien de temps as-tu ?", T.Small, Modifier.padding(top = 1.dp), C.Soft, maxLines = 1)
                             }
-                            BandDial(minutes, Modifier.padding(top = 2.dp), 124.dp) { minutes = it }
+                            BandDial(minutes, Modifier, 118.dp) { minutes = it }
                             HoldButton(
-                                "Lancer l'activité", Modifier.padding(horizontal = 32.dp), Seal.LAUNCH, 1500, gold = true, icon = Ic.PLAY, height = 58.dp,
+                                "Lancer l'activité", Modifier.padding(horizontal = 32.dp), Seal.LAUNCH, 1500, gold = true, icon = Ic.PLAY, height = 56.dp,
                                 onDoneAt = { chrome.spark = it },
                             ) {
                                 val t = focus ?: Task("Activité libre", "", Category.PERSO, null, null, null)
@@ -194,7 +198,7 @@ fun DayScreen(
             }
 
             Column(Modifier.padding(horizontal = 24.dp).arrive(5)) {
-                Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
                     Txt("MA JOURNÉE", T.Caps, color = C.Gold)
                     Spacer(Modifier.weight(1f))
                     if (state.late != null) Quiet("Réorganiser", icon = Ic.SWAP, onClick = onRestart) else Quiet("Ma semaine", icon = Ic.CALENDAR, onClick = onWeek)
@@ -219,7 +223,7 @@ fun DayScreen(
 private fun Rail(blocks: List<Block>, minute: Int, onCenter: (Block) -> Unit, onOpen: (Block) -> Unit) {
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
-    val row = 52.dp
+    val row = 45.dp
     val nowIndex = blocks.indexOfLast { it.startMin <= minute }.coerceAtLeast(0)
     val list = rememberLazyListState(nowIndex)
     val center by remember {
@@ -235,7 +239,7 @@ private fun Rail(blocks: List<Block>, minute: Int, onCenter: (Block) -> Unit, on
     LaunchedEffect(list) { snapshotFlow { center }.distinctUntilChanged().drop(1).collect { if (list.isScrollInProgress) { haptics.notch(); all.getOrNull(it)?.let(pick) } } }
 
     Box(Modifier.fillMaxWidth().height(row * 3)) {
-        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(row).padding(start = 26.dp).glass(24.dp, 0.25f, 0.42f, 0.8f))
+        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(row).padding(start = 26.dp).glass(22.dp, 0.25f, 0.42f, 0.8f))
         LazyColumn(
             Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
                 drawContent()
@@ -249,13 +253,13 @@ private fun Rail(blocks: List<Block>, minute: Int, onCenter: (Block) -> Unit, on
                         val info = list.layoutInfo
                         val it = info.visibleItemsInfo.firstOrNull { v -> v.index == i } ?: return@graphicsLayer
                         val d = (abs(it.offset + it.size / 2f - (info.viewportStartOffset + info.viewportEndOffset) / 2f) / it.size).coerceIn(0f, 1.6f)
-                        val k = 1f - 0.12f * d
-                        scaleX = k; scaleY = k; alpha = 1f - 0.42f * d
-                        transformOrigin = TransformOrigin(0.1f, 0.5f)
+                        val k = 1f - 0.04f * d
+                        scaleX = k; scaleY = k; alpha = 1f - 0.36f * d
+                        transformOrigin = TransformOrigin(0.5f, 0.5f)
                     }.squash(press, 0.02f).touch(press, tick = false) { if (i == center) onOpen(b) else scope.launch { list.animateScrollToItem(i) } }.padding(start = 42.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Photo(b.photo ?: Photos.fallback(b.cat), Modifier.size(48.dp, 34.dp).clip(RoundedCornerShape(12.dp)), dim = if (b.open) 0f else 0.5f)
+                    Photo(b.photo ?: Photos.fallback(b.cat), Modifier.size(46.dp, 32.dp).clip(RoundedCornerShape(12.dp)), dim = if (b.open) 0f else 0.5f)
                     Txt(b.title, T.Value.copy(fontSize = T.Value.fontSize * 1.06f), Modifier.weight(1f).padding(horizontal = 14.dp), if (b.open) C.Ivory else C.Mute, maxLines = 1)
                     if (b.status == Status.DONE) Icon(Ic.CHECK, 17.dp, C.Glacier) else Txt(b.startMin.clock(), T.Small, color = if (i == nowIndex) C.Glacier else C.Gold)
                 }
@@ -288,7 +292,7 @@ private fun GoalRow(g: Goal, current: Double?, index: Int, modifier: Modifier, o
     val calm = LocalReduce.current
     val tilt = LocalTilt.current
     LaunchedEffect(Unit) { if (calm) zoom.snapTo(1.12f) else zoom.animateTo(1.10f, tween(6000, easing = LinearOutSlowInEasing)) }
-    Row(modifier.fillMaxWidth().height(68.dp).squash(press, 0.02f).touch(press, label = "Ouvrir la progression", onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(63.dp).squash(press, 0.02f).touch(press, label = "Ouvrir la progression", onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Txt(g.title, T.Value, maxLines = 1)
             Gauge(f, Modifier.padding(top = 5.dp), delayMs = 180L + index * 140L)
@@ -299,7 +303,7 @@ private fun GoalRow(g: Goal, current: Double?, index: Int, modifier: Modifier, o
             }
         }
         Spacer(Modifier.width(16.dp))
-        Box(Modifier.size(56.dp).clip(RoundedCornerShape(19.dp))) {
+        Box(Modifier.size(54.dp).clip(RoundedCornerShape(19.dp))) {
             Photo(g.photo ?: Photos.vignette(g.cat), Modifier.fillMaxSize().graphicsLayer {
                 scaleX = zoom.value; scaleY = zoom.value
                 translationX = tilt.value.x * 5.dp.toPx(); translationY = tilt.value.y * 5.dp.toPx()

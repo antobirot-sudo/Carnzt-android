@@ -95,6 +95,7 @@ class Land(val asset: String, val weather: Weather, vararg xy: Float) {
             for (k in 0 until 20) { val t = k / 20f; val s = 1f - t; fine += b * (s * s * s) + u * (3 * s * s * t) + v * (3 * s * t * t) + c * (t * t * t) }
         }
         fine += p.last()
+        while (fine.size > 40 && fine[1].y / TALL > FOOT) fine.removeAt(0)
         val run = FloatArray(fine.size)
         for (i in 1 until fine.size) run[i] = run[i - 1] + (fine[i] - fine[i - 1]).getDistance()
         var j = 0
@@ -105,9 +106,12 @@ class Land(val asset: String, val weather: Weather, vararg xy: Float) {
             Offset(o.x, o.y / TALL)
         }
     }
+    /** Part du sentier avant la première étape : elle sort de derrière le bouton et amène l'œil jusqu'au départ. */
+    val lead = (trail.indexOfFirst { it.y <= START }.coerceAtLeast(10) / POINTS.toFloat())
+    fun along(f: Float) = lead + (1f - lead) * f
     fun at(f: Float): Offset { val s = along(f).coerceIn(0f, 1f) * POINTS; val i = s.toInt().coerceAtMost(POINTS - 1); return trail[i] + (trail[i + 1] - trail[i]) * (s - i) }
 
-    companion object { const val TALL = 1.5f; const val POINTS = 200 }
+    companion object { const val TALL = 1.5f; const val POINTS = 200; const val FOOT = 0.80f; const val START = 0.712f }
 }
 
 private val ECOLE = Land("land_ecole", Weather(fog = 0.62f, dust = 0.35f), .17f, .79f, .28f, .772f, .41f, .756f, .38f, .73f, .3f, .696f, .23f, .666f, .29f, .64f, .38f, .623f, .5f, .61f, .56f, .584f, .6f, .566f, .68f, .57f, .77f, .546f, .815f, .52f, .785f, .5f, .71f, .476f, .62f, .449f, .69f, .434f, .73f, .406f, .76f, .384f, .777f, .35f, .784f, .323f)
@@ -125,10 +129,6 @@ fun landOf(c: Category) = when (c) {
     Category.AMIS -> AMIS
     else -> PERSO
 }
-
-/** Le début du sentier est hors étape : il amène l'œil jusqu'au premier point. */
-private const val LEAD = 0.10f
-private fun along(f: Float) = LEAD + (1f - LEAD) * f
 
 /**
  * La montagne d'un objectif : on arrive par le sommet, la caméra descend jusqu'à l'endroit où l'on en est. Deux doigts
@@ -234,7 +234,7 @@ fun Mountain(
             Box(Modifier.fillMaxSize().graphicsLayer { if (from.id != to.id && entering) alpha = ((turn.value - 0.10f) / 0.65f).coerceIn(0f, 1f) }) {
                 Relief(
                     "asset:" + land.asset, Modifier.fillMaxSize(), time, land.weather, hour, 0.80f,
-                    lamp = { if (current == null || !entering) null else land.at(grown.value) to (1f - fly.value) * 0.9f },
+                    lamp = { if (current == null || !entering) null else land.at(grown.value) to (1f - fly.value) * 0.8f },
                 ) { view() }
                 if (entering) Trail(g, land, steps, current, time, { grown.value }, { pulse.value }, { ((turn.value - 0.55f) / 0.45f).coerceIn(0f, 1f) * (1f - fly.value * fly.value) }, view) { i ->
                     haptics.select(); pick(if (i == focus) null else i)
@@ -274,6 +274,22 @@ private fun Trail(
             .drawWithCache {
                 val style = T.Sub.copy(shadow = Shadow(C.Night.copy(alpha = 0.85f), Offset(0f, 1.5f * density), 9f * density))
                 val labels = steps.map { measurer.measure(it.fr(), style) }
+                // Chaque valeur choisit, autour de son étape, la place où elle ne couvre pas le sentier.
+                val plain = View(zoom = 1.05f, top = 40f * density)
+                val still = land.trail.mapIndexed { i, q -> a.project(q, depths[i], plain, Offset.Zero, size, density) }
+                val places = labels.mapIndexed { i, t ->
+                    val s = land.at(fractions[i]).let { a.project(it, plain, Offset.Zero, size, density) }
+                    val w = t.size.width.toFloat(); val h = t.size.height.toFloat(); val g = 13f * density
+                    if (i == labels.lastIndex) Offset(if (s.x + 30 * density + w > size.width - 8 * density) -w - g else 30f * density, -h - 12f * density)
+                    else listOf(
+                        Offset(g, -h * 0.55f), Offset(-w - g, -h * 0.55f), Offset(g, -h * 1.02f), Offset(-w - g, -h * 1.02f), Offset(g, 0f), Offset(-w - g, 0f),
+                        Offset(-w / 2, -h - 9f * density), Offset(-w / 2, 9f * density),
+                    ).minBy { o ->
+                        val x0 = s.x + o.x; val y0 = s.y + o.y
+                        val covered = still.count { it.x > x0 - 5 * density && it.x < x0 + w + 5 * density && it.y > y0 + h * 0.10f && it.y < y0 + h * 0.90f }
+                        covered * 10 + (if (x0 < 12 * density || x0 + w > size.width - 12 * density) 1000 else 0) + (if (y0 + h > size.height - 92 * density) 40 else 0)
+                    }
+                }
                 val whole = Path()
                 val seen = Path()
                 val d = density
@@ -284,7 +300,7 @@ private fun Trail(
                     val cam = view()
                     val lean = tilt.value
                     for (i in pts.indices) pts[i] = a.project(land.trail[i], depths[i], cam, lean, size, d)
-                    fun on(f: Float): Offset { val s = along(f).coerceIn(0f, 1f) * Land.POINTS; val i = s.toInt().coerceAtMost(Land.POINTS - 1); return pts[i] + (pts[i + 1] - pts[i]) * (s - i) }
+                    fun on(f: Float): Offset { val s = land.along(f).coerceIn(0f, 1f) * Land.POINTS; val i = s.toInt().coerceAtMost(Land.POINTS - 1); return pts[i] + (pts[i + 1] - pts[i]) * (s - i) }
                     whole.rewind(); whole.moveTo(pts[0].x, pts[0].y)
                     for (i in 1 until pts.size) whole.lineTo(pts[i].x, pts[i].y)
                     val foot = pts[0]
@@ -296,13 +312,13 @@ private fun Trail(
 
                     val f = grown()
                     if (current != null) {
-                        val end = along(f) * Land.POINTS
+                        val end = land.along(f) * Land.POINTS
                         seen.rewind(); seen.moveTo(pts[0].x, pts[0].y)
                         for (i in 1..end.toInt().coerceAtMost(pts.lastIndex)) seen.lineTo(pts[i].x, pts[i].y)
                         on(f).let { seen.lineTo(it.x, it.y) }
                         val k = 0.75f + 0.25f * cam.zoom
                         fun line(c: Color, al: Float, w: Float) = drawPath(seen, fade(c, al), style = Stroke(w * d * k, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Plus)
-                        line(C.Glacier, 0.08f, 22f); line(C.Glacier, 0.13f, 12f); line(C.Glacier, 0.30f, 6f)
+                        line(C.Glacier, 0.07f, 15f); line(C.Glacier, 0.20f, 6.5f)
                         drawPath(seen, fade(Color(0xFFEAFDFF), 1f), style = Stroke(2.5f * d * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
                         // Des lueurs montent vers la position actuelle : le chemin fait continue de porter.
                         if (f > 0.05f) for (n in 0 until 3) {
@@ -321,9 +337,7 @@ private fun Trail(
                         }
                         val text = labels[i]
                         val top = i == fractions.lastIndex
-                        val left = at.x > size.width * 0.60f && !top || at.x > size.width * 0.82f
-                        val tx = if (left) at.x - text.size.width - 14 * d else at.x + (if (top) 30 else 13) * d
-                        drawText(text, C.Ivory, Offset(tx, at.y - text.size.height - (if (top) 12f else 2f) * d), alpha = born * (if (reached || top) 1f else 0.82f))
+                        drawText(text, C.Ivory, at + places[i], alpha = born * (if (reached || top) 1f else 0.82f))
                     }
                     flag(on(1f), time(), v, d, current != null && f >= 0.999f)
                     if (current != null && f > 0.004f && f < 0.996f) light(on(f), 6.8f * d, v)
@@ -336,7 +350,7 @@ private fun Trail(
 
 private fun DrawScope.light(at: Offset, r: Float, a: Float) {
     if (r <= 0f || a <= 0f) return
-    drawCircle(Brush.radialGradient(listOf(C.Glacier.copy(alpha = 0.6f * a), Color.Transparent), at, r * 3.6f), r * 3.6f, at, blendMode = BlendMode.Plus)
+    drawCircle(Brush.radialGradient(listOf(C.Glacier.copy(alpha = 0.42f * a), Color.Transparent), at, r * 3.2f), r * 3.2f, at, blendMode = BlendMode.Plus)
     drawCircle(Color(0xFFE6FCFF).copy(alpha = a), r, at)
 }
 
