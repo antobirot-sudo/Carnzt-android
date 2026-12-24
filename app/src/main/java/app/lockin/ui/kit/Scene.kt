@@ -84,7 +84,7 @@ fun Photo(ref: String?, modifier: Modifier = Modifier, scale: ContentScale = Con
 
 /** Grain photographique : une petite tuile claire et sombre, en simple transparence (aucune relecture de l'image par le GPU). */
 @Composable
-fun Modifier.grain(strength: Float = 0.13f): Modifier {
+fun Modifier.grain(strength: Float = 0.10f): Modifier {
     val tile = ImageBitmap.imageResource(R.drawable.tx_grain)
     val brush = remember(tile) { ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)) }
     return drawBehind { drawRect(brush, alpha = strength) }
@@ -226,7 +226,6 @@ fun Backdrop(
             Mist(drift, Modifier.fillMaxSize().graphicsLayer { translationY = scroll() * 0.26f }, density = mist, speed = 1f)
         }
         Spacer(Modifier.fillMaxSize().melt(meltFrom))
-        Spacer(Modifier.fillMaxSize().grain())
     }
 }
 

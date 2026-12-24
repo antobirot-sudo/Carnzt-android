@@ -97,7 +97,6 @@ import app.lockin.ui.kit.Txt
 import app.lockin.ui.kit.arrive
 import app.lockin.ui.kit.describe
 import app.lockin.ui.kit.glass
-import app.lockin.ui.kit.grain
 import app.lockin.ui.kit.icon
 import app.lockin.ui.kit.rememberDrift
 import app.lockin.ui.kit.rememberPhotoSource
@@ -282,7 +281,7 @@ private fun Viewer(ui: Ui, all: List<Memory>, start: Long, places: Map<Long, Rec
             val h = w / r
             return Rect(Offset((screen.width - w) / 2, (screen.height - h) / 2 - screen.height * 0.03f), Size(w, h))
         }
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (p.value * (1f - (abs(pull) / 900f).coerceAtMost(0.6f))).coerceIn(0f, 1f) }.background(Color(0xFF0E0407)).grain())
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = (p.value * (1f - (abs(pull) / 900f).coerceAtMost(0.6f))).coerceIn(0f, 1f) }.background(Color(0xFF0E0407)))
 
         if (!settled) {
             val from = places[m.id]?.translate(-root)

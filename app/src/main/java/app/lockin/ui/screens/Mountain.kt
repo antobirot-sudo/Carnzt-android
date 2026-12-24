@@ -47,7 +47,6 @@ import app.lockin.data.Planner
 import app.lockin.data.fr
 import app.lockin.ui.kit.Mist
 import app.lockin.ui.kit.Photo
-import app.lockin.ui.kit.grain
 import app.lockin.ui.kit.melt
 import app.lockin.ui.theme.C
 import app.lockin.ui.theme.LocalHaptics
@@ -208,7 +207,7 @@ fun Mountain(goal: Goal, current: Double?, drift: () -> Float, scroll: () -> Flo
             alpha = 0.34f + 0.66f * sin(turn.value * PI).toFloat()
             val s = 1.15f + 0.25f * zoom.value; scaleX = s; scaleY = s
         }, density = 0.8f, speed = 1.3f)
-        Spacer(Modifier.fillMaxSize().melt(0.70f).grain())
+        Spacer(Modifier.fillMaxSize().melt(0.70f))
     }
 }
 

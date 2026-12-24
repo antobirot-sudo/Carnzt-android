@@ -14,7 +14,7 @@ object Seeds {
         ),
         // Une valeur inconnue reste vide jusqu'à la première mesure.
         Goal(
-            category = "SPORT", title = "Courir 10 km en moins de 50 min", unit = "min", startValue = null, target = 50.0,
+            category = "SPORT", title = "Courir 10\u00A0km en moins de 50\u00A0min", unit = "min", startValue = null, target = 50.0,
             nextAction = "Sortie course", nextDetail = "Partir facile, finir en contrôle.",
         ),
         Goal(

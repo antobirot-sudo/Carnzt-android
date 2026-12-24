@@ -74,7 +74,7 @@ class TourTest {
         d.wait(Until.hasObject(By.text(text)), wait)?.let { d.findObject(By.text(text))?.let { o -> return o } }
         d.findObject(By.descContains(text))?.let { return it }
         d.findObject(By.textContains(text))?.let { return it }
-        shot("echec-" + text.filter { it.isLetterOrDigit() })
+        shot("echec-" + text.filter { it.isLetterOrDigit() }); d.dumpWindowHierarchy(File(dir, "arbre-" + text.filter { it.isLetterOrDigit() } + ".xml"))
         throw AssertionError("Introuvable : $text")
     }
 

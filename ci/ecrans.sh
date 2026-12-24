@@ -15,7 +15,7 @@ adb logcat -c
 adb shell am instrument -w -r app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
 adb pull /sdcard/Android/data/app.lockin/files/shots/. shots/ || true
 adb pull /sdcard/Android/data/app.lockin/files/film.mp4 shots/ || true
-adb logcat -d > shots/logcat.txt
+adb logcat -d | grep -E "app.lockin|AndroidRuntime|Choreographer|Davey" > shots/logcat.txt
 grep -A30 "FATAL EXCEPTION" shots/logcat.txt > shots/crash.txt || true
 adb shell dumpsys gfxinfo app.lockin | head -40 > shots/gfx.txt
 # L'APK livré est celui de production : il doit démarrer lui aussi.

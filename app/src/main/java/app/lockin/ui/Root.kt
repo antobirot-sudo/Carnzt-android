@@ -16,6 +16,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -46,7 +47,9 @@ import app.lockin.ui.kit.Haptics
 import app.lockin.ui.kit.Ic
 import app.lockin.ui.kit.LiquidBar
 import app.lockin.ui.kit.LocalChrome
+import app.lockin.ui.kit.OverlayHost
 import app.lockin.ui.kit.Tab
+import app.lockin.ui.kit.grain
 import app.lockin.ui.screens.AlbumScreen
 import app.lockin.ui.screens.CapScreen
 import app.lockin.ui.screens.ChallengeScreen
@@ -86,6 +89,9 @@ fun Root(vm: AppVm, target: String?, consumed: () -> Unit) {
             if (state != null) Crossfade(state.onboarded, animationSpec = tween(700), label = "entrée") { inside ->
                 if (inside) Shell(vm, state, target, consumed) else Onboarding(vm)
             }
+            OverlayHost()
+            // Un seul grain pour toute l'image : photos, verre et nuit appartiennent à la même pellicule.
+            Spacer(Modifier.fillMaxSize().grain())
         }
     }
 }

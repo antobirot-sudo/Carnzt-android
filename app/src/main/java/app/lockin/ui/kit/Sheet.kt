@@ -32,10 +32,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -75,6 +78,18 @@ import kotlinx.coroutines.launch
 class Chrome {
     var panels by mutableIntStateOf(0)
     var immersive by mutableStateOf(false)
+    val layers = mutableStateListOf<Overlay>()
+}
+
+/** Un contenu dessiné au-dessus de toute l'application, quel que soit l'écran qui le demande. */
+@Stable
+class Overlay(content: @Composable () -> Unit) {
+    var content by mutableStateOf(content)
+}
+
+@Composable
+fun OverlayHost() {
+    LocalChrome.current.layers.forEach { layer -> key(layer) { layer.content() } }
 }
 
 val LocalChrome = staticCompositionLocalOf { Chrome() }
@@ -82,6 +97,15 @@ val LocalChrome = staticCompositionLocalOf { Chrome() }
 /** Volet bas. Se tire vers le bas, se ferme avec retour ou en touchant le fond. */
 @Composable
 fun Sheet(title: String, onDismiss: () -> Unit, full: Boolean = false, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+    val chrome = LocalChrome.current
+    val body: @Composable () -> Unit = { SheetBody(title, onDismiss, full, content) }
+    val layer = remember { Overlay(body) }
+    SideEffect { layer.content = body }
+    DisposableEffect(layer) { chrome.layers.add(layer); onDispose { chrome.layers.remove(layer) } }
+}
+
+@Composable
+private fun SheetBody(title: String, onDismiss: () -> Unit, full: Boolean, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
     val chrome = LocalChrome.current
     val scope = rememberCoroutineScope()
     val shown = remember { Animatable(0f) }
