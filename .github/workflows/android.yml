@@ -59,8 +59,9 @@ jobs:
         include:
           - { nom: a, groupe: "t01_ouverture t02_lancement" }
           - { nom: g, groupe: "t03_minuteur" }
+          - { nom: h, groupe: "t13_capsule t16_onde" }
           - { nom: b, groupe: "t04_fin_de_seance t06_cap" }
-          - { nom: c, groupe: "t08_defis t13_capsule" }
+          - { nom: c, groupe: "t08_defis" }
           - { nom: d, groupe: "t05_navigation t07_semaine t12_statut" }
           - { nom: e, groupe: "t09_album t15_paysages" }
           - { nom: f, groupe: "t10_reglages_et_sauvegarde t11_galerie_android t14_point" }

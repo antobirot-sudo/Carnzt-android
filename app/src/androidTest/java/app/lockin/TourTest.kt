@@ -153,7 +153,6 @@ class TourTest {
         launch(true); await("Lancer l'activité"); pause(6000)
         val dial = find("Durée").visibleBounds
         d.swipe(dial.centerX() + (200 * k).toInt(), dial.centerY(), dial.centerX() - (200 * k).toInt(), dial.centerY(), 40); pause(2500); shot("11-horloge")
-        inst.uiAutomation.executeShellCommand("screenrecord --time-limit 25 --bit-rate 16000000 ${File(dir.parentFile, "lancement.mp4").path}")
         // Relâcher trop tôt ne lance rien ; tenir jusqu'au bout lance.
         hold("Lancer l'activité", 500); pause(900); assertNull("lancé trop tôt", app.timer.state.value)
         val c = find("Lancer l'activité").visibleCenter; val t = SystemClock.uptimeMillis()
@@ -174,6 +173,16 @@ class TourTest {
         tap("Choisir mon défi"); await("Choisir ce défi"); tap("Choisir ce défi"); pause(1500)
         tap("Jour"); pause(1500); tap("Mon espace"); pause(1800); shot("84-capsule-defi")
         tap("Réglages"); await("Prénom"); d.pressBack(); pause(900)
+    }
+
+    @Test fun t16_onde() {
+        // Décor immobile : l'émulateur a assez d'images pour montrer la vague et l'onde de départ.
+        app.timer.close(false); runBlocking { app.repo.prefs.update { it.copy(reduceMotion = true, lastCheck = today.toEpochDay()) } }
+        launch(true); pause(9000)
+        inst.uiAutomation.executeShellCommand("screenrecord --time-limit 12 --bit-rate 16000000 ${File(dir.parentFile, "lancement.mp4").path}"); pause(1500)
+        hold("Lancer l'activité", 3000); pause(9000)
+        assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
+        runBlocking { app.repo.prefs.update { it.copy(reduceMotion = false) } }
     }
 
     @Test fun t14_point() {

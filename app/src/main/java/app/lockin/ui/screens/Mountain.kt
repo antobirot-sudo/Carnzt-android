@@ -305,7 +305,7 @@ private fun Trail(
                     for (i in 1 until pts.size) whole.lineTo(pts[i].x, pts[i].y)
                     val foot = pts[0]
                     val step = on(0f)
-                    fun fade(c: Color, al: Float) = Brush.linearGradient(listOf(Color.Transparent, c.copy(alpha = al * v)), foot, step)
+                    fun fade(c: Color, al: Float) = Brush.verticalGradient(listOf(c.copy(alpha = al * v), Color.Transparent), step.y, maxOf(foot.y, step.y + 1f))
                     // Une ombre portée ancre le tracé dans la roche, puis la ligne en attente.
                     drawPath(whole, fade(C.Night, 0.42f), style = Stroke(4.6f * d, cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawPath(whole, fade(C.Ivory, 0.50f), style = Stroke(1.5f * d, cap = StrokeCap.Round, join = StrokeJoin.Round))
