@@ -20,7 +20,6 @@ import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
-import app.lockin.ui.kit.PhotoLab
 import app.lockin.ui.screens.Lab
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -251,10 +250,9 @@ class TourTest {
         launch(true); await("Mes objectifs"); tap("Défis"); await("Défi de la semaine"); pause(6000); shot("lab-$nom")
         drag(820, 1000, 260, 1000, 12); pause(4000); shot("lab-$nom-2")
     }
-    @Test fun t20_sans_decor() { Lab.backdrop = false; essaiDefis("sans-decor") }
-    @Test fun t21_sans_cartes() { Lab.deck = false; essaiDefis("sans-cartes") }
-    @Test fun t22_sans_texte() { Lab.face = false; essaiDefis("sans-texte") }
-    @Test fun t23_images_logicielles() { PhotoLab.hardware = false; essaiDefis("images-logicielles") }
+    @Test fun t20_autre_photo() { Lab.photo = "asset:peaks"; essaiDefis("autre-photo") }
+    @Test fun t21_sans_brume() { Lab.mist = 0f; essaiDefis("sans-brume") }
+    @Test fun t22_sans_voile() { Lab.dim = 0f; essaiDefis("sans-voile") }
 
     @Test fun t09_album() {
         launch(true); tap("Album"); pause(1500); shot("60-album-vide")

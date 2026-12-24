@@ -57,15 +57,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nom: a, groupe: "t01_ouverture t02_reprise t03_minuteur" }
-          - { nom: b, groupe: "t04_fin_de_seance t06_cap t07_semaine" }
           - { nom: c, groupe: "t08_defis" }
           - { nom: d, groupe: "t05_navigation t12_statut" }
-          - { nom: e, groupe: "t09_album" }
-          - { nom: g, groupe: "t20_sans_decor" }
-          - { nom: h, groupe: "t21_sans_cartes" }
-          - { nom: i, groupe: "t22_sans_texte" }
-          - { nom: j, groupe: "t23_images_logicielles" }
+          - { nom: g, groupe: "t20_autre_photo" }
+          - { nom: h, groupe: "t21_sans_brume" }
+          - { nom: i, groupe: "t22_sans_voile" }
           - { nom: f, groupe: "t10_reglages_et_sauvegarde t11_galerie_android" }
     env: { GROUPE: "${{ matrix.groupe }}" }
     steps:

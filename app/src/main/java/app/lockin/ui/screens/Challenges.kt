@@ -134,7 +134,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight
-        if (Lab.backdrop) Backdrop("asset:ridge", full * 0.42f, drift = { drift.floatValue + page.value * 0.5f }, mist = 0.35f, meltFrom = 0.18f, dim = 0.22f)
+        if (Lab.backdrop) Backdrop(Lab.photo, full * 0.42f, drift = { drift.floatValue + page.value * 0.5f }, mist = Lab.mist, meltFrom = 0.18f, dim = Lab.dim)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(bottom = 100.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Ic.GRID, "Bibliothèque de défis") { sheet = DefiSheet.LIBRARY }
@@ -146,7 +146,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
                 RoundButton(Ic.PLUS, "Créer un défi") { editing = null; sheet = DefiSheet.NEW }
             }
             Spacer(Modifier.height(full * 0.02f))
-            if (deck.isNotEmpty() && Lab.deck) Deck(deck, page, front, full * 0.49f, Modifier.arrive(1)) { c, isFront ->
+            if (deck.isNotEmpty()) Deck(deck, page, front, full * 0.49f, Modifier.arrive(1)) { c, isFront ->
                 CardFace(c, if (c.id == week?.challengeId) week else null, isFront)
             }
             Spacer(Modifier.height(14.dp))
@@ -216,7 +216,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
 }
 
 /** Interrupteurs de diagnostic, utilisés par les tests seulement. */
-object Lab { var shadow = true; var perspective = true; var clip = true; var sheen = true; var backdrop = true; var deck = true; var face = true }
+object Lab { var shadow = true; var perspective = true; var clip = true; var sheen = true; var backdrop = true; var photo = "asset:ridge"; var mist = 0.35f; var dim = 0.22f }
 
 /** Un paquet de photos en profondeur. La carte de devant contourne la suivante au lieu de la traverser. */
 @Composable
@@ -292,7 +292,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                         translationX = -tilt.value.x * 11.dp.toPx() * on - (i - page.value).coerceIn(-1f, 1f) * 14.dp.toPx()
                         translationY = -tilt.value.y * 9.dp.toPx() * on
                     }) { Photo(cards[i].photo, Modifier.fillMaxSize()) }
-                    if (Lab.face) face(cards[i], i == front)
+                    face(cards[i], i == front)
                     if (Lab.sheen) Spacer(Modifier.fillMaxSize().drawWithCache {
                         val shader = RuntimeShader(Shaders.SHEEN)
                         val brush = ShaderBrush(shader)
