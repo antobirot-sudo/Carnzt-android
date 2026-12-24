@@ -1,0 +1,27 @@
+[    9.471064] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    9.523065] ephemeral0: Can't lookup blockdev
+[    9.571452] systemd-fstab-generator[862]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.230672] ephemeral0: Can't lookup blockdev
+[   10.417238] kauditd_printk_skb: 175 callbacks suppressed
+[   10.417242] audit: type=1400 audit(1798153391.979:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1023 comm="apparmor_parser"
+[   10.438636] audit: type=1400 audit(1798153392.000:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1152 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   10.440805] audit: type=1400 audit(1798153392.003:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1152 comm="systemd-detect-" capability=38  capname="perfmon"
+[   10.441431] audit: type=1400 audit(1798153392.003:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1152 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   10.542079] block nvme0n1: No UUID available providing old NGUID
+[   10.620642] loop0: detected capacity change from 0 to 8
+[   10.676594] NET: Registered PF_QIPCRTR protocol family
+[   10.813581] audit: type=1400 audit(1798153392.375:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1263 comm="apparmor_parser"
+[   11.336412] audit: type=1400 audit(1798153392.898:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1449 comm="apparmor_parser"
+[   11.550226] Initializing XFRM netlink socket
+[   11.568095] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.656150] systemd-fstab-generator[1691]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.948611] systemd-fstab-generator[1868]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.204532] systemd-fstab-generator[1940]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.481703] systemd-fstab-generator[2021]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.375823] systemd-fstab-generator[2341]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.662334] Adding 3145724k swap on /swapfile.  Priority:-1 extents:15 across:152854528k SS
+[   48.951379] hv_balloon: Max. dynamic memory size: 16384 MB
+[  398.412030] kvm: kvm [3184]: vcpu0, guest rIP: 0xffffffff91a09cbd Unhandled WRMSR(0xc0010007) = 0xffff
+[  491.106199] hrtimer: interrupt took 7861 ns
+runner      3184  341 30.6 7090040 5016236 ?     Sl   23:09  13:14 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window -gpu swangle_indire
+runner      4098  0.0  0.0   7152  2352 ?        S    23:13   0:00 grep -i qemu
