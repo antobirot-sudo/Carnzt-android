@@ -1,0 +1,80 @@
+name: Lock-in
+on:
+  push: { branches: [lock-in] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: lock-in, cancel-in-progress: true }
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Clé de signature des applis déjà installées
+        run: |
+          git fetch -q --depth 1 origin main
+          git show FETCH_HEAD:carnet-debug.keystore > "$RUNNER_TEMP/cle.keystore"
+          echo "LOCKIN_KEYSTORE=$RUNNER_TEMP/cle.keystore" >> "$GITHUB_ENV"
+          echo "LOCKIN_STORE_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "LOCKIN_KEY_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+          echo "LOCKIN_KEY_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Tests et compilation
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: apks
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/androidTest/debug/*.apk
+      - name: Journal
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build.log /tmp/out/ || true
+          for f in app/build/test-results/testDebugUnitTest/*.xml; do [ -f "$f" ] && cp "$f" /tmp/out/; done
+          cd /tmp/out && git init -q -b lock-in-journal && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Journal ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lock-in-journal
+      - name: Publier l'APK
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Lock-in.apk
+          gh release create "lock-in-1.0.${{ github.run_number }}" Lock-in.apk --target lock-in --title "Lock-in 1.0.${{ github.run_number }}" --notes "Télécharge Lock-in.apk depuis ton téléphone, puis ouvre-le pour l'installer." --latest=false
+
+  ecrans:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash ci/ecrans.sh
+      - name: Publier les captures
+        if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q -b lock-in-ecrans && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ${{ github.run_number }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lock-in-ecrans

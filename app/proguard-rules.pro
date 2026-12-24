@@ -1,0 +1,3 @@
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers class app.lockin.data.** { *** Companion; }
+-keepclasseswithmembers class app.lockin.data.** { kotlinx.serialization.KSerializer serializer(...); }
