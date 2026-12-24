@@ -1,0 +1,28 @@
+Starting: Intent { cmp=app.lockin/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lockin/.MainActivity
+TotalTime: 1295
+WaitTime: 1306
+Complete
+Starting: Intent { cmp=app.lockin/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lockin/.MainActivity
+TotalTime: 1447
+WaitTime: 1448
+Complete
+Starting: Intent { cmp=app.lockin/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lockin/.MainActivity
+TotalTime: 1042
+WaitTime: 1048
+Complete
+Starting: Intent { cmp=app.lockin/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lockin/.MainActivity
+TotalTime: 1398
+WaitTime: 1399
+Complete

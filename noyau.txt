@@ -1,0 +1,27 @@
+[    6.545261] mlx5_core 82de:00:02.0 enP33502s1: Link up
+[    6.561044] hv_netvsc 7c1e523e-d862-7c1e-523e-d8627c1e523e eth0: Data path switched to VF: enP33502s1
+[    6.561693] mlx5_core 82de:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[    7.406229] EXT4-fs (nvme0n1p1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.766089] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    8.817219] ephemeral0: Can't lookup blockdev
+[    8.867420] systemd-fstab-generator[860]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.629375] kauditd_printk_skb: 175 callbacks suppressed
+[    9.629379] audit: type=1400 audit(1798153703.374:186): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1061 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.629383] audit: type=1400 audit(1798153703.374:187): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1061 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.629385] audit: type=1400 audit(1798153703.374:188): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1061 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.890061] ephemeral0: Can't lookup blockdev
+[    9.959792] block nvme0n1: No UUID available providing old NGUID
+[   10.266427] audit: type=1400 audit(1798153704.012:189): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1079 comm="apparmor_parser"
+[   10.288237] loop0: detected capacity change from 0 to 8
+[   10.752836] NET: Registered PF_QIPCRTR protocol family
+[   10.833899] audit: type=1400 audit(1798153704.578:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1237 comm="apparmor_parser"
+[   11.606198] audit: type=1400 audit(1798153705.351:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1449 comm="apparmor_parser"
+[   11.836460] systemd-fstab-generator[1592]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.877546] Initializing XFRM netlink socket
+[   11.891279] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.422548] systemd-fstab-generator[1868]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.665425] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k SS
+[   48.895896] hv_balloon: Max. dynamic memory size: 16384 MB
+[   78.988796] kvm: kvm [2661]: vcpu0, guest rIP: 0xffffffffa9409cbd Unhandled WRMSR(0xc0010007) = 0xffff
+runner      2661  358 30.7 6544340 5034552 ?     Sl   23:09  11:36 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -port 5554 -avd test -no-window -gpu swangle_indire
+runner      3464  0.0  0.0   7152  2396 ?        S    23:12   0:00 grep -i qemu
