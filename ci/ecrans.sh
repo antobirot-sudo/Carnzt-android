@@ -35,8 +35,11 @@ for n in re.findall(r'<node [^>]*>',open('u.xml',encoding='utf8').read()):
         a=[int(x) for x in re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1))]; print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
   }
-  adb shell input keyevent HOME; sleep 3; adb shell am kill app.lockin; sleep 2
+  # La fin des tests force l'arrêt de l'app : on la rouvre, on revient à l'accueil, puis Android la coupe.
+  adb shell am start -W -n app.lockin/.MainActivity >/dev/null; sleep 8; adb shell input keyevent HOME; sleep 4
+  adb shell input swipe 640 700 80 700 150; sleep 3; adb shell am kill app.lockin; sleep 2
   echo "avant : [$(adb shell pidof app.lockin)]" > shots/widget-coupe.txt
+  adb exec-out screencap -p > shots/99-widget-avant-coupure.png
   P=$(toucher "Lancer"); echo "zone : $P" >> shots/widget-coupe.txt; adb shell input tap $P; sleep 6
   echo "après : [$(adb shell pidof app.lockin)]" >> shots/widget-coupe.txt
   adb exec-out screencap -p > shots/99-widget-app-coupee.png

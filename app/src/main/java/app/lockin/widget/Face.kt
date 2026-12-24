@@ -59,7 +59,7 @@ class Frame(val w: Float, val h: Float) {
     val head = if (titled) 37f else 6f
     val dialH = (h - button - floor - head).coerceAtLeast(40f)
     /** L'horloge garde ses proportions : elle grandit ou se resserre d'un bloc. */
-    val scale = (dialH / 108f).coerceIn(0.45f, 1.45f)
+    val scale = minOf(dialH / 108f, w / 262f).coerceIn(0.45f, 1.45f)
     val clock = ((h - button - floor - head - (if (titled) 22f else 18f)) * 0.86f).coerceIn(30f, 92f)
 }
 
@@ -98,7 +98,7 @@ class Painter(private val context: Context) {
         if (face is Face.Ready) {
             val zoomed = Density(density * f.scale, 1f)
             canvas.save()
-            canvas.translate(0f, (f.head - 5f * f.scale) * density)
+            canvas.translate(0f, (f.head - 5f * f.scale + (f.dialH - 108f * f.scale).coerceAtLeast(0f) / 2) * density)
             CanvasDrawScope().draw(zoomed, LayoutDirection.Ltr, canvas, Size(size.width, 108f * f.scale * density)) {
                 band(face.minutes, TimerWidget.MAX, Offset.Zero, TextMeasurer(fonts, zoomed, LayoutDirection.Ltr, 0))
             }
@@ -165,10 +165,12 @@ class Painter(private val context: Context) {
 
     private fun DrawScope.label(m: TextMeasurer, text: String, icon: Ic?, r: Rect, color: Color) {
         val t = m.measure(text, T.Button.copy(color = color, fontSize = T.Button.fontSize * 0.94f), maxLines = 1)
-        val i = if (icon == null) 0f else 18f * density
-        val gap = if (icon == null) 0f else 9f * density
+        // Trop étroit pour les deux : le mot reste, l'icône s'efface.
+        val drawn = icon != null && t.size.width + 55f * density < r.width
+        val i = if (drawn) 18f * density else 0f
+        val gap = if (drawn) 9f * density else 0f
         val x = r.center.x - (t.size.width + i + gap) / 2
-        if (icon != null) withTransform({ translate(x, r.center.y - i / 2); scale(i / 24f, i / 24f, Offset.Zero) }) {
+        if (drawn && icon != null) withTransform({ translate(x, r.center.y - i / 2); scale(i / 24f, i / 24f, Offset.Zero) }) {
             drawPath(PathParser().parsePathString(icon.d).toPath(), color, style = Stroke(icon.weight, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         drawText(t, topLeft = Offset(x + i + gap, r.center.y - t.size.height / 2f))
