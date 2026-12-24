@@ -1,0 +1,26 @@
+++ which -a adb
+++ head -1
++ timeout 660 /usr/local/lib/android/sdk/platform-tools/adb shell am instrument -w -r -e class app.lockin.TourTest#t03_minuteur app.lockin.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+app.lockin.TourTest:
+INSTRUMENTATION_STATUS: test=t03_minuteur
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t03_minuteur
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 233.073
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
