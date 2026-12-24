@@ -71,6 +71,7 @@ class TourTest {
     }
 
     private fun find(text: String, wait: Long = 15_000): UiObject2 {
+        inst.uiAutomation.clearCache()
         d.wait(Until.hasObject(By.text(text)), wait)?.let { d.findObject(By.text(text))?.let { o -> return o } }
         d.findObject(By.descContains(text))?.let { return it }
         d.findObject(By.textContains(text))?.let { return it }
@@ -79,7 +80,7 @@ class TourTest {
     }
 
     private fun tap(text: String) { val c = find(text).visibleCenter; d.click(c.x, c.y); pause(700) }
-    private fun has(text: String) = d.hasObject(By.textContains(text)) || d.hasObject(By.descContains(text))
+    private fun has(text: String) = inst.uiAutomation.clearCache().let { d.hasObject(By.textContains(text)) || d.hasObject(By.descContains(text)) }
     private fun up(n: Int = 1) = repeat(n) { drag(540, 1650, 540, 800, 18); pause(500) }
     /** Ouvre un objectif, remplit un champ, garde. */
     private fun fill(goal: String, field: String, value: String) {

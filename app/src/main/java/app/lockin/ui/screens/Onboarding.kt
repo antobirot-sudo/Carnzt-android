@@ -153,9 +153,9 @@ fun Onboarding(vm: AppVm) {
                         else -> Rhythm(settings) { settings = it }
                     }
                 }
+                // Le contenu s'éteint avant le bouton au lieu d'être coupé.
+                Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(C.Night.copy(alpha = 0f), C.Night))) })
             }
-            // Le contenu s'éteint avant le bouton au lieu d'être coupé.
-            Spacer(Modifier.fillMaxWidth().height(0.dp).drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, C.Night), -30.dp.toPx(), 0f), Offset(0f, -30.dp.toPx()), Size(size.width, 30.dp.toPx())) })
             val ready = when (step) { 0 -> settings.firstName.isNotBlank(); 1 -> arc.name.isNotBlank() && arc.endDay > arc.startDay && goals.isNotEmpty(); 2 -> goals.values.all { it.valid }; else -> true }
             Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 GoldButton(listOf("Personnaliser", "Continuer", "Continuer", "Entrer dans Lock-in")[step], enabled = ready && !leaving) { next() }
