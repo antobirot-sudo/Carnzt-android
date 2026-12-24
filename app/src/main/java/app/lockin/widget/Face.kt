@@ -45,8 +45,8 @@ import kotlin.math.roundToInt
 sealed interface Face {
     /** Choisir une durée et lancer. */
     data class Ready(val title: String, val minutes: Float) : Face
-    /** Séance en cours, en pause ou terminée. [count] : le décompte est posé par-dessus par Android. */
-    data class Active(val title: String, val note: String, val still: String?, val left: String, val leftIcon: Ic?, val right: String?, val gold: Boolean) : Face
+    /** Séance en cours, en pause ou terminée. Les chiffres sont posés par-dessus, dans une vue qu'Android anime. */
+    data class Active(val title: String, val note: String, val left: String, val leftIcon: Ic?, val right: String?, val gold: Boolean) : Face
     data class Message(val title: String, val note: String) : Face
 }
 
@@ -56,7 +56,7 @@ class Frame(val w: Float, val h: Float) {
     val button = (h * 0.255f).coerceIn(38f, 54f)
     val floor = 12f
     val titled = h >= 158f
-    val head = if (titled) 34f else 6f
+    val head = if (titled) 37f else 6f
     val dialH = (h - button - floor - head).coerceAtLeast(40f)
     /** L'horloge garde ses proportions : elle grandit ou se resserre d'un bloc. */
     val scale = (dialH / 108f).coerceIn(0.45f, 1.45f)
@@ -83,7 +83,7 @@ class Painter(private val context: Context) {
             when (face) {
                 is Face.Ready -> {
                     ground(R.drawable.ph_hero, 0.34f, 0.72f)
-                    if (f.titled) line(texts, face.title, T.Sub.copy(fontSize = T.Sub.fontSize * 0.86f), 21f, f)
+                    if (f.titled) line(texts, face.title, T.Sub.copy(fontSize = T.Sub.fontSize * 0.86f), 19f, f)
                 }
                 is Face.Active -> {
                     ground(R.drawable.ph_active, 0.55f, 0.20f)
@@ -129,8 +129,7 @@ class Painter(private val context: Context) {
     }
 
     private fun DrawScope.active(m: TextMeasurer, a: Face.Active, f: Frame) {
-        line(m, a.title, if (f.titled) T.Sub.copy(fontSize = T.Sub.fontSize * 0.86f) else T.Tiny, if (f.titled) 24f else 13f, f)
-        if (a.still != null) line(m, a.still, T.Clock.copy(fontSize = T.Clock.fontSize * (f.clock / 82f)), f.head + (if (f.titled) 0f else 10f) + f.clock * 0.60f, f)
+        line(m, a.title, if (f.titled) T.Sub.copy(fontSize = T.Sub.fontSize * 0.86f) else T.Tiny, if (f.titled) 22f else 13f, f)
         val base = f.h - f.floor - f.button
         if (f.titled) line(m, a.note, T.Small.copy(color = C.Soft), base - 15f, f)
         val gap = 10f

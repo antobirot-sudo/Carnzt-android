@@ -20,7 +20,11 @@ import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
+import app.lockin.ui.kit.Ic
 import app.lockin.ui.screens.lastNudge
+import app.lockin.widget.Face
+import app.lockin.widget.Frame
+import app.lockin.widget.Painter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -211,7 +215,13 @@ class TourTest {
         app.timer.finishNow(); pause(3000); shot("95-widget-fini")
         tap("Valider la séance"); pause(5000); shot("96-widget-ouvre-app"); assertEquals("app.lockin", d.currentPackageName)
         app.timer.close(false); pause(1000); d.pressHome(); pause(3000); shot("97-widget-retour")
-        // Tué par le système, le widget doit répondre quand même : testé à part, sur l'APK livré.
+        // Toutes les tailles qu'un écran d'accueil peut lui donner.
+        val brush = Painter(inst.targetContext)
+        for ((w, h) in listOf(344 to 110, 250 to 110, 200 to 190, 344 to 190, 344 to 300)) {
+            val f = Frame(w.toFloat(), h.toFloat())
+            for ((n, face) in listOf("pret" to Face.Ready("Avancer sur la boutique", 25f), "actif" to Face.Active("Avancer sur la boutique", "Boutique  ·  jusqu'à 20 h 09", "Pause", Ic.PAUSE, "5 min", false)))
+                File(dir, "98-taille-${w}x$h-$n.png").outputStream().use { brush.paint(face, f, 2f).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 
     @Test fun t14_point() {

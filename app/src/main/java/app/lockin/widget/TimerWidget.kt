@@ -137,10 +137,19 @@ class TimerWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.open, open(app, if (s == null) "day" else "timer", 40))
             v.setViewLayoutHeight(R.id.actions, f.button, TypedValue.COMPLEX_UNIT_DIP)
             fun show(id: Int, on: Boolean) = v.setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
+            // Android réapplique ces consignes sur les vues déjà en place : chaque état dit donc tout, y compris ce qui disparaît.
+            show(R.id.dial, s == null && ui.onboarded); show(R.id.actions, ui.onboarded)
+            for (id in intArrayOf(R.id.gap, R.id.second, R.id.count, R.id.still)) show(id, false)
+            if (s?.phase != Phase.RUNNING) v.setChronometer(R.id.count, SystemClock.elapsedRealtime(), null, false)
+            fun digits(id: Int, size: Float) {
+                show(id, true)
+                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
+                v.setViewPadding(id, 0, ((f.head + (if (f.titled) 0f else 10f)) * density).toInt(), 0, 0)
+            }
             fun press(id: Int, said: String, i: PendingIntent) { v.setOnClickPendingIntent(id, i); v.setContentDescription(id, said) }
 
             val face: Face = when {
-                !ui.onboarded -> { show(R.id.dial, false); show(R.id.actions, false); Face.Message("Lock-in", "Ouvre l'app pour commencer.") }
+                !ui.onboarded -> { Face.Message("Lock-in", "Ouvre l'app pour commencer.") }
                 s == null -> {
                     val now = Clock.now()
                     val task = ui.next(now)
@@ -153,29 +162,27 @@ class TimerWidget : AppWidgetProvider() {
                     Face.Ready(task.title, sliding ?: wanted.toFloat())
                 }
                 s.phase == Phase.FINISHED -> {
-                    show(R.id.dial, false); press(R.id.main, "Valider la séance", open(app, "timer", 40))
-                    Face.Active("Séance terminée", s.label, (s.doneMs / 60_000).toInt().coerceAtLeast(1).minutes(), "Valider", Ic.CHECK, null, gold = true)
+                    digits(R.id.still, f.clock * 0.86f); v.setTextViewText(R.id.still, (s.doneMs / 60_000).toInt().coerceAtLeast(1).minutes())
+                    press(R.id.main, "Valider la séance", open(app, "timer", 40))
+                    Face.Active("Séance terminée", s.label, "Valider", Ic.CHECK, null, gold = true)
                 }
                 else -> {
-                    show(R.id.dial, false)
                     val now = app.timer.now()
                     val running = s.phase == Phase.RUNNING
                     val ms = if (s.chrono) s.elapsedMs(now) else s.remainingMs(now)
-                    if (running) {
+                    // Passé une heure, le décompte a deux chiffres de plus : il rentre quand même.
+                    digits(if (running) R.id.count else R.id.still, if (ms >= 3_600_000L) f.clock * 0.80f else f.clock)
+                    if (!running) v.setTextViewText(R.id.still, still(ms)) else {
                         val at = SystemClock.elapsedRealtime()
-                        show(R.id.count, true)
                         v.setChronometer(R.id.count, if (s.chrono) at - ms else at + ms, null, true)
                         v.setChronometerCountDown(R.id.count, !s.chrono)
-                        // Passé une heure, le décompte a deux chiffres de plus : il rentre quand même.
-                        v.setTextViewTextSize(R.id.count, TypedValue.COMPLEX_UNIT_DIP, if (ms >= 3_600_000L) f.clock * 0.80f else f.clock)
-                        v.setViewPadding(R.id.count, 0, ((f.head + (if (f.titled) 0f else 10f)) * density).toInt(), 0, 0)
                     }
                     press(R.id.main, if (running) "Mettre en pause" else "Reprendre", timer(app, TimerReceiver.TOGGLE, 44))
                     if (!s.chrono) { show(R.id.gap, true); show(R.id.second, true); press(R.id.second, "Ajouter 5 minutes", timer(app, TimerReceiver.ADD, 45)) }
                     val end = LocalDateTime.now().plusSeconds(ms / 1000)
                     val cat = Category.entries.firstOrNull { it.name == s.category }?.label.orEmpty()
                     val note = if (!running) "En pause. Tout t'attend." else if (s.chrono) cat else "$cat  ·  jusqu'à ${end.minuteOfDay.clock()}"
-                    Face.Active(s.label, note, if (running) null else still(ms), if (running) "Pause" else "Reprendre", if (running) Ic.PAUSE else Ic.PLAY, if (s.chrono) null else "5 min", gold = !running)
+                    Face.Active(s.label, note, if (running) "Pause" else "Reprendre", if (running) Ic.PAUSE else Ic.PLAY, if (s.chrono) null else "5 min", gold = !running)
                 }
             }
             v.setImageViewBitmap(R.id.image, brush.paint(face, f, density))
