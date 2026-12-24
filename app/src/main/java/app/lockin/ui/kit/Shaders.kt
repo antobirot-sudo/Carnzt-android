@@ -469,6 +469,8 @@ internal object Shaders {
             float r = length(p - at);
             float2 o = (p - at) / max(r, 1.0);
             float rough = sin(atan(o.y, o.x) * 7.0 + t * 9.0) * 5.0 * px + sin(atan(o.y, o.x) * 17.0 - t * 14.0) * 2.0 * px;
+            // Parfaitement ronde à la naissance, elle ne se déforme qu'en s'étendant.
+            rough *= smoothstep(90.0 * px, 420.0 * px, front);
             float d = r - front + rough;
             float fade = (1.0 - t) * (1.0 - t);
             float crest = exp(-sq(d / (5.0 * px)));

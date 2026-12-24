@@ -188,7 +188,7 @@ private fun Shell(vm: AppVm, ui: Ui, target: String?, consumed: () -> Unit) {
             burn.snapTo(0f)
             // L'éclat naît tout de suite sous le doigt ; l'onde s'ouvre dès que l'activité est réellement enregistrée.
             val armed = async { withTimeoutOrNull(4000) { snapshotFlow { ready.value }.first { it } } }
-            burn.animateTo(0.05f, tween(110, easing = LinearEasing))
+            burn.animateTo(0.016f, tween(90, easing = LinearEasing))
             armed.await()
             burn.animateTo(1f, tween(950, easing = LinearEasing))
             chrome.spark = null
