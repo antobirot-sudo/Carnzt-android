@@ -209,7 +209,8 @@ fun WeekScreen(vm: AppVm, ui: Ui, onClose: () -> Unit) {
         }
         open?.let { m -> m.block?.let { b -> BlockSheet(vm, ui, m.day, ui.day(m.day).firstOrNull { it.id == b.id } ?: b, now.minuteOfDay, m.day == today, { open = null }) { edit = m.day to b } } }
         edit?.let { (day, b) ->
-            BlockEditor(ui, b, day, { edit = null }, onDelete = b?.let { { vm.go { vm.repo.editDay(day) { l -> l.filter { x -> x.id != b.id } } } } }) { target, nb ->
+            BlockEditor(ui, b, day, { edit = null }, onDelete = b?.let { { vm.go { vm.repo.editDay(day) { l -> l.filter { x -> x.id != b.id } } } } }) { picked, nb ->
+                val target = picked ?: day
                 vm.go {
                     if (target == day) vm.repo.editDay(day) { l -> if (b == null) l + nb else l.map { if (it.id == b.id) nb else it } }
                     else {
