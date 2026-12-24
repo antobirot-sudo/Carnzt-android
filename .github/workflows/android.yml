@@ -52,7 +52,16 @@ jobs:
   ecrans:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: a, groupe: "t01_ouverture t02_reprise t03_minuteur" }
+          - { nom: b, groupe: "t04_fin_de_seance t06_cap t07_semaine" }
+          - { nom: c, groupe: "t08_defis t09_album" }
+          - { nom: d, groupe: "t05_navigation t10_reglages_et_sauvegarde t11_galerie_android t12_statut" }
+    env: { GROUPE: "${{ matrix.groupe }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -75,6 +84,6 @@ jobs:
       - name: Publier les captures
         if: always()
         run: |
-          mkdir -p shots && cd shots && git init -q -b lock-in-ecrans && git add -A
+          mkdir -p shots && cd shots && git init -q -b lock-in-ecrans-${{ matrix.nom }} && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ${{ github.run_number }}" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lock-in-ecrans
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lock-in-ecrans-${{ matrix.nom }}

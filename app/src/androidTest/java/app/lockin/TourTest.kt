@@ -11,7 +11,10 @@ import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import app.lockin.data.Arc
 import app.lockin.data.Memory
+import app.lockin.data.Seeds
+import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
@@ -22,6 +25,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.TestName
 import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,10 +43,25 @@ class TourTest {
     private val app get() = inst.targetContext.applicationContext as LockIn
     private val dir by lazy { File(inst.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() } }
     private val today = LocalDate.now()
+    @get:Rule val name = TestName()
 
     @Before fun setup() {
         Configurator.getInstance().waitForIdleTimeout = 300
         inst.uiAutomation.grantRuntimePermission("app.lockin", "android.permission.POST_NOTIFICATIONS")
+        // Chaque groupe tourne sur son émulateur : les suivants partent d'une première ouverture déjà faite.
+        if (!name.methodName.startsWith("t01")) runBlocking {
+            if (!app.repo.prefs.onboarded.first()) app.repo.onboard(
+                Settings(firstName = "Alex"),
+                Arc(name = "Kaizen Arc", startDay = LocalDate.of(2027, 1, 1).toEpochDay(), endDay = LocalDate.of(2027, 3, 31).toEpochDay(), photo = "asset:hero"),
+                Seeds.goals.take(3).map {
+                    when (it.category) {
+                        "ECOLE" -> it.copy(startValue = 12.0, steps = "13; 14", motivation = "Garder toutes les portes ouvertes.")
+                        "BOUTIQUE" -> it.copy(target = 1000.0)
+                        else -> it
+                    }
+                },
+            )
+        }
     }
 
     private fun launch(fresh: Boolean = false) {
@@ -129,6 +149,7 @@ class TourTest {
 
     @Test fun t03_minuteur() {
         launch()
+        if (app.timer.state.value == null) { app.timer.start("Réviser le français", "ECOLE", 10, null, null, null); await("Arrêter") }
         tap("Pause"); assertEquals(Phase.PAUSED, app.timer.state.value?.phase); shot("21-pause")
         tap("Reprendre"); assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
         val before = app.timer.state.value!!.totalMs
@@ -147,8 +168,7 @@ class TourTest {
     }
 
     @Test fun t04_fin_de_seance() {
-        launch()
-        app.timer.close(false); pause(1500)
+        app.timer.close(false); launch(); pause(800)
         // Une séance d'une minute, vécue écran d'accueil affiché : seule l'alarme système peut la terminer.
         app.timer.start("Réviser le français", "ECOLE", 1, null, null, null); pause(800)
         d.pressHome(); val t = SystemClock.elapsedRealtime()

@@ -12,7 +12,8 @@ adb push app/src/main/res/drawable-nodpi/ph_cafe.webp app/src/main/res/drawable-
 adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null
 adb install -r $(find apks -name 'app-debug.apk'); adb install -r $(find apks -name '*androidTest*.apk')
 adb logcat -c
-adb shell am instrument -w -r app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
+L=""; for t in $GROUPE; do L="$L,app.lockin.TourTest#$t"; done
+timeout 900 adb shell am instrument -w -r -e class "${L#,}" app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
 adb pull /sdcard/Android/data/app.lockin/files/shots/. shots/ || true
 adb pull /sdcard/Android/data/app.lockin/files/film.mp4 shots/ || true
 adb logcat -d | grep -E "app.lockin|AndroidRuntime|Choreographer|Davey" > shots/logcat.txt
