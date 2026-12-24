@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Rejoue un parcours complet sur un écran 1080 x 2340 (Galaxy A36), le mercredi 13 janvier 2027 à 19 h 50.
+# Rejoue un parcours complet au format du Galaxy A36, le mercredi 13 janvier 2027 à 19 h 50.
 set -x
 mkdir -p shots
 adb root; sleep 3; adb wait-for-device
-adb shell wm size 1080x2340; adb shell wm density 450
+# Mêmes 384 x 832 dp que le Galaxy A36, en moins de pixels : l'émulateur dessine sans GPU.
+adb shell wm size 720x1560; adb shell wm density 300
 adb shell settings put global auto_time 0; adb shell settings put global auto_time_zone 0
-adb shell setprop persist.sys.timezone Europe/Madrid; adb shell cmd alarm set-timezone Europe/Madrid
-adb shell "TZ=UTC date 011318502027.00"; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null
+adb shell "TZ=UTC date 011319502027.00"; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null
 adb shell settings put system haptic_feedback_enabled 1
 adb push app/src/main/res/drawable-nodpi/ph_cafe.webp app/src/main/res/drawable-nodpi/ph_bike.webp /sdcard/Pictures/
 adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null

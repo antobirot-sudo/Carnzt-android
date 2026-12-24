@@ -82,12 +82,12 @@ fun Photo(ref: String?, modifier: Modifier = Modifier, scale: ContentScale = Con
     )
 }
 
-/** Grain photographique : une seule petite tuile, posée une fois. */
+/** Grain photographique : une petite tuile claire et sombre, en simple transparence (aucune relecture de l'image par le GPU). */
 @Composable
-fun Modifier.grain(strength: Float = 0.07f): Modifier {
+fun Modifier.grain(strength: Float = 0.13f): Modifier {
     val tile = ImageBitmap.imageResource(R.drawable.tx_grain)
     val brush = remember(tile) { ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)) }
-    return drawBehind { drawRect(brush, alpha = strength, blendMode = BlendMode.Overlay) }
+    return drawBehind { drawRect(brush, alpha = strength) }
 }
 
 /**

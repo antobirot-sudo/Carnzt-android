@@ -48,8 +48,8 @@ class TourTest {
         val i = Intent(inst.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (fresh) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         inst.targetContext.startActivity(i)
-        d.wait(Until.hasObject(By.pkg("app.lockin")), 10_000)
-        pause(1800)
+        d.wait(Until.hasObject(By.pkg("app.lockin").depth(0)), 20_000)
+        pause(3000)
     }
 
     private fun hideKeyboard() {
@@ -59,7 +59,18 @@ class TourTest {
     private fun pause(ms: Long) = SystemClock.sleep(ms)
     private fun shot(name: String) { d.takeScreenshot(File(dir, "$name.png")) }
 
-    private fun find(text: String, wait: Long = 6000): UiObject2 {
+    /** Coordonnées écrites pour 1080 x 2340, ramenées à la définition de l'émulateur. */
+    private val k get() = d.displayWidth / 1080f
+    private fun drag(x0: Int, y0: Int, x1: Int, y1: Int, steps: Int) = d.swipe((x0 * k).toInt(), (y0 * k).toInt(), (x1 * k).toInt(), (y1 * k).toInt(), steps)
+    private fun click(x: Int, y: Int) = d.click((x * k).toInt(), (y * k).toInt())
+    private fun await(text: String, ms: Long = 20_000) {
+        val end = SystemClock.elapsedRealtime() + ms
+        while (!has(text) && SystemClock.elapsedRealtime() < end) pause(300)
+        if (!has(text)) { shot("absent-" + text.filter { it.isLetterOrDigit() }); throw AssertionError("Jamais affiché : $text") }
+        pause(1500)
+    }
+
+    private fun find(text: String, wait: Long = 15_000): UiObject2 {
         d.wait(Until.hasObject(By.text(text)), wait)?.let { d.findObject(By.text(text))?.let { o -> return o } }
         d.findObject(By.descContains(text))?.let { return it }
         d.findObject(By.textContains(text))?.let { return it }
@@ -69,7 +80,7 @@ class TourTest {
 
     private fun tap(text: String) { val c = find(text).visibleCenter; d.click(c.x, c.y); pause(700) }
     private fun has(text: String) = d.hasObject(By.textContains(text)) || d.hasObject(By.descContains(text))
-    private fun up(n: Int = 1) = repeat(n) { d.swipe(540, 1650, 540, 800, 18); pause(500) }
+    private fun up(n: Int = 1) = repeat(n) { drag(540, 1650, 540, 800, 18); pause(500) }
     /** Ouvre un objectif, remplit un champ, garde. */
     private fun fill(goal: String, field: String, value: String) {
         tap(goal); pause(900)
@@ -87,17 +98,17 @@ class TourTest {
     }
 
     @Test fun t01_ouverture() {
-        launch(true); pause(1500); shot("01-bienvenue")
+        launch(true); await("Bienvenue."); shot("01-bienvenue")
         val field = d.findObject(By.clazz("android.widget.EditText")); assertNotNull("champ prénom", field)
         field.text = "Alex"; pause(500); hideKeyboard()
-        shot("02-prenom"); tap("Personnaliser"); pause(1500); shot("03-arc")
-        tap("Continuer"); pause(1500); shot("04-objectifs")
+        shot("02-prenom"); tap("Personnaliser"); await("Ton premier arc"); shot("03-arc")
+        tap("Continuer"); await("Rembourser"); shot("04-objectifs")
         assertTrue("un objectif sans cible doit être signalé", has("Cible à renseigner"))
         fill("moyenne", "Valeur actuelle", "12"); shot("05-objectif-rempli")
         fill("Rembourser", "Cible", "1000"); pause(500); shot("05b-objectifs-prets")
-        tap("Continuer"); pause(1500); shot("06-rythme")
+        tap("Continuer"); await("Ton rythme"); shot("06-rythme")
         tap("Fin des cours"); pause(800); shot("07-heure"); d.pressBack(); pause(800)
-        tap("Entrer dans Lock-in"); pause(3500); shot("10-jour")
+        tap("Entrer dans Lock-in"); await("Mes objectifs"); await("Ensuite"); pause(3000); shot("10-jour")
         runBlocking {
             assertEquals("Alex", app.repo.prefs.current().firstName)
             assertEquals(3, app.repo.goals.list().size)
@@ -106,13 +117,12 @@ class TourTest {
     }
 
     @Test fun t02_reprise() {
-        launch()
-        assertTrue("à 19 h 50 la reprise doit être proposée", has("La soirée reste à toi."))
-        tap("Reprendre"); pause(1500); shot("11-reprise")
-        d.swipe(700, 1010, 380, 1010, 14); pause(1200); shot("12-reprise-molette")
+        launch(); await("La soirée reste à toi.")
+        tap("Reprendre"); await("De combien de temps"); pause(1000); shot("11-reprise")
+        drag(700, 1010, 380, 1010, 14); pause(1200); shot("12-reprise-molette")
         tap("Réorganiser"); pause(1300); shot("13-reorganiser"); d.pressBack(); pause(700)
         tap("Décaler"); pause(900); shot("14-decaler"); d.pressBack(); pause(700)
-        tap("Commencer"); pause(3000); shot("20-minuteur")
+        tap("Commencer"); await("Arrêter"); pause(2500); shot("20-minuteur")
         assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
     }
 
@@ -122,7 +132,7 @@ class TourTest {
         tap("Reprendre"); assertEquals(Phase.RUNNING, app.timer.state.value?.phase)
         val before = app.timer.state.value!!.totalMs
         tap("5 min"); assertEquals(before + 300_000, app.timer.state.value!!.totalMs)
-        tap("Plein écran"); pause(900); shot("22-plein-ecran"); d.click(540, 1500); pause(900)
+        tap("Plein écran"); pause(900); shot("22-plein-ecran"); click(540, 1500); pause(900)
         // Arrière-plan : le temps doit continuer et la notification rester visible.
         val a = app.timer.state.value!!.remainingMs(app.timer.now())
         d.pressHome(); pause(5000); d.openNotification(); pause(1500); shot("23-notification")
@@ -145,7 +155,7 @@ class TourTest {
         val took = SystemClock.elapsedRealtime() - t
         assertEquals(Phase.FINISHED, app.timer.state.value?.phase); assertTrue("fin à $took ms", took in 57_000..66_000)
         File(dir, "precision.txt").writeText("Séance de 60 000 ms, alarme reçue après $took ms (dont 800 ms avant mesure)\n")
-        launch(); pause(1500); shot("26-fin")
+        launch(); await("Maintenir pour valider"); shot("26-fin")
         hold("Maintenir pour valider", 420); pause(500); assertNotNull("un appui court ne valide pas", app.timer.state.value)
         hold("Maintenir pour valider", 1100); pause(1800); assertNull("validée", app.timer.state.value)
         runBlocking { assertTrue(app.repo.sessions.list().any { it.completed }) }
@@ -158,13 +168,13 @@ class TourTest {
         pause(1500)
         listOf("Cap", "Défis", "Album", "Jour", "Album", "Cap").forEach { tap(it) }
         pause(600); tap("Cap"); pause(900) // second appui : onde, même page
-        d.swipe(nav.centerX(), nav.centerY(), 950, nav.centerY(), 40); pause(900) // la goutte suit le doigt
+        d.swipe(nav.centerX(), nav.centerY(), (950 * k).toInt(), nav.centerY(), 40); pause(900) // la goutte suit le doigt
         assertTrue("glisser mène à l'album", has("Album") && (has("Ta première page") || has("vécu")))
         pause(5000)
     }
 
     @Test fun t06_cap() {
-        launch(true); tap("Cap"); pause(3500); shot("30-cap-ecole")
+        launch(true); await("Mes objectifs"); tap("Cap"); await("Ajouter une progression"); pause(4000); shot("30-cap-ecole")
         tap("Boutique"); pause(420); shot("31-cap-transition"); pause(3000); shot("32-cap-boutique")
         tap("Sport"); pause(3500); shot("33-cap-sport")
         tap("École"); pause(3000)
@@ -179,11 +189,11 @@ class TourTest {
 
     @Test fun t07_semaine() {
         launch(true)
-        up(); tap("Ensuite"); pause(2500); shot("40-semaine")
-        d.swipe(540, 1500, 540, 1000, 30); pause(1500); shot("41-semaine-plus-tard")
+        up(); tap("Ensuite"); await("Ma semaine"); pause(2000); shot("40-semaine")
+        drag(540, 1500, 540, 1000, 30); pause(1500); shot("41-semaine-plus-tard")
         assertTrue(has("Revenir à maintenant")); tap("Revenir à maintenant"); pause(1800)
         val rows = d.findObject(By.textContains("Dîner")); assertNotNull(rows)
-        d.click(540, 1330); pause(1000); shot("42-activite"); d.pressBack(); pause(700)
+        click(540, 1330); pause(1000); shot("42-activite"); d.pressBack(); pause(700)
         tap("Ajouter une activité"); pause(1000); shot("43-nouvelle-activite")
         d.findObject(By.clazz("android.widget.EditText")).text = "Lecture"; pause(400); hideKeyboard()
         up(3); tap("Enregistrer"); pause(1200)
@@ -195,8 +205,8 @@ class TourTest {
     }
 
     @Test fun t08_defis() {
-        launch(true); tap("Défis"); pause(2500); shot("50-defis")
-        d.swipe(820, 1000, 260, 1000, 12); pause(1300); shot("51-defis-suivant")
+        launch(true); tap("Défis"); await("Défi de la semaine"); pause(1500); shot("50-defis")
+        drag(820, 1000, 260, 1000, 12); pause(1300); shot("51-defis-suivant")
         tap("Choisir ce défi"); pause(1600); shot("52-defi-choisi")
         tap("Planifier"); pause(900); shot("53-planifier"); tap("Planifier le défi"); pause(1600); shot("54-defi-planifie")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().day) }
@@ -217,16 +227,16 @@ class TourTest {
             }
         }
         pause(2500); shot("61-album"); up(); pause(700); shot("62-album-suite")
-        launch(true); tap("Album"); pause(1500); d.swipe(540, 1500, 540, 1000, 40); pause(1200); shot("63-avant-ouverture")
+        launch(true); tap("Album"); pause(1500); drag(540, 1500, 540, 1000, 40); pause(1200); shot("63-avant-ouverture")
         tap("Le café sous la pluie"); pause(1500); shot("65-photo")
-        d.swipe(850, 1100, 200, 1100, 12); pause(1200); shot("66-photo-suivante")
-        d.swipe(540, 1000, 540, 1700, 10); pause(1500); shot("67-refermee")
+        drag(850, 1100, 200, 1100, 12); pause(1200); shot("66-photo-suivante")
+        drag(540, 1000, 540, 1700, 10); pause(1500); shot("67-refermee")
         tap("Revivre"); pause(2500); shot("68-diaporama"); d.pressBack(); pause(800)
         tap("Par arc"); pause(1500); shot("69-par-arc")
     }
 
     @Test fun t10_reglages_et_sauvegarde() {
-        launch(true); tap("Réglages"); pause(1500); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
+        launch(true); tap("Réglages"); await("Mes arcs"); shot("70-reglages"); up(2); pause(600); shot("71-reglages-suite"); up(2); pause(600); shot("72-reglages-fin")
         d.pressBack(); pause(700)
         val file = File(inst.targetContext.cacheDir, "essai.zip")
         runBlocking {
