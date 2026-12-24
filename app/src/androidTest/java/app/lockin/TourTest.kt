@@ -52,6 +52,10 @@ class TourTest {
         pause(1800)
     }
 
+    private fun hideKeyboard() {
+        if (d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) d.pressBack()
+        pause(500)
+    }
     private fun pause(ms: Long) = SystemClock.sleep(ms)
     private fun shot(name: String) { d.takeScreenshot(File(dir, "$name.png")) }
 
@@ -70,7 +74,7 @@ class TourTest {
     private fun fill(goal: String, field: String, value: String) {
         tap(goal); pause(900)
         val o = d.findObject(By.clazz("android.widget.EditText").desc(field)) ?: d.findObjects(By.clazz("android.widget.EditText")).let { it[if (field == "Cible") 2 else 1] }
-        o.text = value; pause(400); d.pressBack(); pause(500)
+        o.text = value; pause(400); hideKeyboard()
         var n = 0
         while (!d.hasObject(By.text("Garder")) && n++ < 6) up()
         up(); tap("Garder"); pause(900)
@@ -85,7 +89,7 @@ class TourTest {
     @Test fun t01_ouverture() {
         launch(true); pause(1500); shot("01-bienvenue")
         val field = d.findObject(By.clazz("android.widget.EditText")); assertNotNull("champ prénom", field)
-        field.text = "Alex"; pause(500); d.pressBack(); pause(500)
+        field.text = "Alex"; pause(500); hideKeyboard()
         shot("02-prenom"); tap("Personnaliser"); pause(1500); shot("03-arc")
         tap("Continuer"); pause(1500); shot("04-objectifs")
         assertTrue("un objectif sans cible doit être signalé", has("Cible à renseigner"))
@@ -166,7 +170,7 @@ class TourTest {
         tap("École"); pause(3000)
         tap("Ajouter une progression"); pause(900)
         val f = d.findObjects(By.clazz("android.widget.EditText")); f[0].text = "13"; pause(400); f[1].text = "Commentaire réussi"; pause(400)
-        d.pressBack(); pause(600); shot("34-progression")
+        hideKeyboard(); shot("34-progression")
         d.waitForIdle(); if (!has("Enregistrer")) up(); tap("Enregistrer"); pause(3500); shot("35-cap-apres")
         runBlocking { assertEquals(13.0, app.repo.goals.progressList().single().value, 0.0) }
         up(); pause(800); shot("36-cap-detail")
@@ -181,7 +185,7 @@ class TourTest {
         val rows = d.findObject(By.textContains("Dîner")); assertNotNull(rows)
         d.click(540, 1330); pause(1000); shot("42-activite"); d.pressBack(); pause(700)
         tap("Ajouter une activité"); pause(1000); shot("43-nouvelle-activite")
-        d.findObject(By.clazz("android.widget.EditText")).text = "Lecture"; pause(400); d.pressBack(); pause(500)
+        d.findObject(By.clazz("android.widget.EditText")).text = "Lecture"; pause(400); hideKeyboard()
         up(3); tap("Enregistrer"); pause(1200)
         runBlocking {
             assertTrue("sur la date seulement", app.repo.resolved(today).any { it.title == "Lecture" })

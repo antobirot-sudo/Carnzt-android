@@ -6,7 +6,7 @@ adb root; sleep 3; adb wait-for-device
 adb shell wm size 1080x2340; adb shell wm density 450
 adb shell settings put global auto_time 0; adb shell settings put global auto_time_zone 0
 adb shell setprop persist.sys.timezone Europe/Madrid; adb shell cmd alarm set-timezone Europe/Madrid
-adb shell date 011319502027.00; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null
+adb shell "TZ=UTC date 011318502027.00"; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null
 adb shell settings put system haptic_feedback_enabled 1
 adb push app/src/main/res/drawable-nodpi/ph_cafe.webp app/src/main/res/drawable-nodpi/ph_bike.webp /sdcard/Pictures/
 adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null
