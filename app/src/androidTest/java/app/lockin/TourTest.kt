@@ -20,6 +20,7 @@ import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
+import app.lockin.ui.screens.lastNudge
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -168,7 +169,7 @@ class TourTest {
     }
 
     @Test fun t13_capsule() {
-        app.lockin.ui.screens.lastNudge = 0L; launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
+        lastNudge = 0L; launch(true); await("Défi de la semaine"); shot("81-capsule-rappel"); pause(6000); shot("82-capsule-repos")
         tap("Mon espace"); pause(2000); shot("83-capsule-panneau")
         tap("Choisir mon défi"); await("Choisir ce défi"); tap("Choisir ce défi"); pause(1500)
         tap("Jour"); pause(1500); tap("Mon espace"); pause(1800); shot("84-capsule-defi")
