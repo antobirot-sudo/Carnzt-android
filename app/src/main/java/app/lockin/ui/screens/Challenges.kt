@@ -3,8 +3,6 @@ package app.lockin.ui.screens
 import android.graphics.RuntimeShader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.calculateTargetValue
-import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.VectorConverter
@@ -58,6 +56,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -75,6 +74,7 @@ import app.lockin.ui.kit.Backdrop
 import app.lockin.ui.kit.CheckMark
 import app.lockin.ui.kit.Choice
 import app.lockin.ui.kit.Field
+import app.lockin.ui.kit.Glide
 import app.lockin.ui.kit.GoldButton
 import app.lockin.ui.kit.HoldButton
 import app.lockin.ui.kit.Ic
@@ -89,6 +89,7 @@ import app.lockin.ui.kit.TimeWheels
 import app.lockin.ui.kit.Txt
 import app.lockin.ui.kit.arrive
 import app.lockin.ui.kit.glass
+import app.lockin.ui.kit.landing
 import app.lockin.ui.kit.rememberDrift
 import app.lockin.ui.kit.rememberPress
 import app.lockin.ui.kit.squash
@@ -127,10 +128,11 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
         (listOfNotNull(chosen) + rest).map { it.id }
     }
     val deck = order.mapNotNull { ui.challenge(it) }
-    val page = remember(monday, week?.challengeId) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val page = remember(monday, week?.challengeId) { Glide(0f) }
     val front by remember(deck.size, page) { derivedStateOf { page.value.roundToInt().coerceIn(0, (deck.size - 1).coerceAtLeast(0)) } }
     val card = deck.getOrNull(front)
-    LaunchedEffect(pick, deck.size) { pick?.let { id -> deck.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { page.animateTo(it.toFloat(), spring(0.85f, 160f)) }; pick = null } }
+    LaunchedEffect(pick, deck.size) { pick?.let { id -> deck.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { page.settle(scope, it.toFloat(), spring(0.85f, 160f)) }; pick = null } }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight
@@ -217,7 +219,7 @@ fun ChallengeScreen(vm: AppVm, ui: Ui) {
 
 /** Un paquet de photos en profondeur. La carte de devant contourne la suivante au lieu de la traverser. */
 @Composable
-private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int, height: Dp, modifier: Modifier, face: @Composable (Challenge, Boolean) -> Unit) {
+private fun Deck(cards: List<Challenge>, page: Glide, front: Int, height: Dp, modifier: Modifier, face: @Composable (Challenge, Boolean) -> Unit) {
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
     val calm = LocalReduce.current
@@ -229,16 +231,17 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
 
     BoxWithConstraints(modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
         val w = maxWidth * 0.74f
+        val travel = with(androidx.compose.ui.platform.LocalDensity.current) { w.toPx() } * 0.82f
         Box(
-            Modifier.fillMaxSize()
+            Modifier.fillMaxSize().semantics { stateDescription = "Défi ${front + 1} sur ${cards.size}"; contentDescription = "Défi ${front + 1} sur ${cards.size}" }
                 .draggable(
-                    rememberDraggableState { d -> scope.launch { page.snapTo((page.value - d / (w.value * 2.4f)).coerceIn(-0.25f, last + 0.25f)) } },
+                    rememberDraggableState { d -> page.drag(-d / travel, -0.25f, last + 0.25f) },
                     Orientation.Horizontal,
                     onDragStopped = { v ->
-                        val speed = -v / (w.value * 2.4f)
-                        val aim = exponentialDecay<Float>(2.6f).calculateTargetValue(page.value, speed)
-                        val to = aim.roundToInt().coerceIn(front - 1, front + 1).toFloat().coerceIn(0f, last)
-                        page.animateTo(to, spring(0.72f, 190f), initialVelocity = speed.coerceIn(-9f, 9f))
+                        val speed = -v / travel
+                        // Un geste, une carte : l'élan décide du sens, jamais d'un saut de plusieurs défis.
+                        val to = landing(page.value, speed, 0.16f, cards.lastIndex).coerceIn((front - 1).toFloat(), (front + 1).toFloat())
+                        page.settle(scope, to, spring(0.72f, 190f), speed.coerceIn(-9f, 9f))
                     },
                 )
                 // Observe le doigt sans le prendre : la carte s'incline même quand on fait défiler.
@@ -302,7 +305,7 @@ private fun Deck(cards: List<Challenge>, page: Animatable<Float, *>, front: Int,
                             shader.setFloatUniform("light", size.width * (0.42f + t.x * 0.5f - shift * 0.7f), size.height * (0.02f + (t.y + 1f) * 0.5f * power.value))
                             shader.setFloatUniform("power", power.value)
                             drawRect(brush)
-                            if (abs(shift) > 0.01f) drawRect(C.Night.copy(alpha = (abs(shift) * 0.45f).coerceAtMost(0.6f)))
+                            if (abs(shift) > 0.01f) drawRect(C.Night.copy(alpha = (abs(shift) * 0.30f).coerceAtMost(0.6f)))
                         }
                     })
                 }

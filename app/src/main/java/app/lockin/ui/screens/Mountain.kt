@@ -45,6 +45,7 @@ import app.lockin.data.Category
 import app.lockin.data.Goal
 import app.lockin.data.Planner
 import app.lockin.data.fr
+import app.lockin.ui.kit.Glide
 import app.lockin.ui.kit.Mist
 import app.lockin.ui.kit.Photo
 import app.lockin.ui.kit.melt
@@ -127,7 +128,7 @@ fun Mountain(goal: Goal, current: Double?, drift: () -> Float, scroll: () -> Flo
     val grown = remember { Animatable(0f) }
     val pulse = remember { Animatable(0f) }
     val wind = remember { Animatable(0f) }
-    val pan = remember { Animatable(0f) }
+    val pan = remember { Glide(0f) }
     val zoom = remember { Animatable(0f) }
     var eye by remember { mutableStateOf(Offset(0.5f, 0.5f)) }
     val fraction = Planner.fraction(goal, current)
@@ -175,9 +176,9 @@ fun Mountain(goal: Goal, current: Double?, drift: () -> Float, scroll: () -> Flo
     val summary = "Parcours ${to.cat.label} : étapes ${steps.joinToString { it.fr() }}. " + (current?.let { "Actuellement ${it.fr()}." } ?: "Aucune mesure pour l'instant.")
     Box(
         modifier.clipToBounds().semantics { contentDescription = summary }.draggable(
-            rememberDraggableState { d -> scope.launch { pan.snapTo(pan.value + d * 0.35f / (1f + kotlin.math.abs(pan.value) / 90f)) } },
+            rememberDraggableState { d -> pan.drag(d * 0.35f / (1f + kotlin.math.abs(pan.value) / 90f), -400f, 400f) },
             Orientation.Horizontal,
-            onDragStopped = { v -> pan.animateTo(0f, spring(0.55f, 70f), initialVelocity = v * 0.2f) },
+            onDragStopped = { v -> pan.settle(scope, 0f, spring(0.55f, 70f), v * 0.2f) },
         ),
     ) {
         val list = if (from.id != to.id) listOf(from, to) else listOf(to)

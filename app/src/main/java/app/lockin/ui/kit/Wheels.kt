@@ -1,9 +1,5 @@
 package app.lockin.ui.kit
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationState
-import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
@@ -57,10 +53,8 @@ import app.lockin.data.fr
 import app.lockin.ui.theme.C
 import app.lockin.ui.theme.LocalHaptics
 import app.lockin.ui.theme.T
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.cos
@@ -84,21 +78,22 @@ fun ArcDial(
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
     val measurer = rememberTextMeasurer(64)
-    val pos = remember { Animatable(index.toFloat()) }
+    val pos = remember { Glide(index.toFloat()) }
     var shown by remember { mutableIntStateOf(index) }
     val report by rememberUpdatedState(onIndex)
-    var job by remember { androidx.compose.runtime.mutableStateOf<Job?>(null) }
     val last = labels.lastIndex.toFloat()
 
-    LaunchedEffect(index) { if (index != shown) { shown = index; pos.animateTo(index.toFloat(), spring(0.8f, 180f)) } }
+    LaunchedEffect(index) { if (index != shown) { shown = index; pos.settle(scope, index.toFloat(), spring(0.8f, 180f)) } }
     LaunchedEffect(labels.size) {
         snapshotFlow { pos.value.roundToInt().coerceIn(0, labels.lastIndex) }.distinctUntilChanged().drop(1).collect {
             if (it != shown) { shown = it; haptics.notch(); report(it) }
         }
     }
 
-    fun settle(to: Float) { job?.cancel(); job = scope.launch { pos.animateTo(to.coerceIn(0f, last), spring(0.62f, 210f)) } }
+    fun settle(to: Float) = pos.settle(scope, to.coerceIn(0f, last), spring(0.62f, 210f))
 
+    // Le disque suit le doigt exactement : un degré de rotation = la longueur d'arc correspondante.
+    val degree = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() } * 0.92f * (Math.PI / 180).toFloat()
     Canvas(
         modifier.fillMaxWidth().height(height)
             .semantics {
@@ -115,22 +110,14 @@ fun ArcDial(
             }
             .draggable(
                 rememberDraggableState { delta ->
-                    job?.cancel()
                     // Résistance élastique aux extrémités.
                     val over = pos.value < 0f || pos.value > last
-                    scope.launch { pos.snapTo((pos.value - delta / 190f * (if (over) 0.35f else 1f) * (15f / spread)).coerceIn(-0.6f, last + 0.6f)) }
+                    pos.drag(-delta / degree / spread * (if (over) 0.35f else 1f), -0.6f, last + 0.6f)
                 },
                 Orientation.Horizontal,
                 onDragStopped = { v ->
-                    job = scope.launch {
-                        var end = pos.value
-                        AnimationState(pos.value, -v / 190f * (15f / spread)).animateDecay(exponentialDecay(1.6f)) {
-                            end = value
-                            if (value < -0.4f || value > last + 0.4f || abs(velocity) < 1.6f) cancelAnimation()
-                            launch { pos.snapTo(value.coerceIn(-0.45f, last + 0.45f)) }
-                        }
-                        pos.animateTo(end.roundToInt().toFloat().coerceIn(0f, last), spring(0.55f, 190f))
-                    }
+                    val speed = -v / degree / spread
+                    pos.settle(scope, landing(pos.value, speed, 0.22f, labels.lastIndex), spring(0.66f, 95f), speed.coerceIn(-26f, 26f))
                 },
             )
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }

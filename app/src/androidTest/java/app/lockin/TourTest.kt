@@ -148,7 +148,9 @@ class TourTest {
     @Test fun t02_reprise() {
         launch(); await("La soirée reste à toi.")
         tap("Reprendre"); await("Combien de temps"); pause(1000); shot("11-reprise")
-        drag(700, 1010, 380, 1010, 14); pause(1200); shot("12-reprise-molette")
+        assertTrue(d.hasObject(By.text("10 min")))
+        drag(700, 1450, 420, 1450, 40); pause(3500); shot("12-reprise-molette")
+        inst.uiAutomation.clearCache(); assertTrue("la molette doit tourner", d.findObject(By.text("10 min")) == null)
         tap("Réorganiser"); pause(1300); shot("13-reorganiser"); d.pressBack(); pause(700)
         tap("Décaler"); pause(900); shot("14-decaler"); d.pressBack(); pause(700)
         tap("Commencer"); await("Arrêter"); pause(2500); shot("20-minuteur")
@@ -235,11 +237,12 @@ class TourTest {
 
     @Test fun t08_defis() {
         launch(true); tap("Défis"); await("Défi de la semaine"); pause(1500); shot("50-defis")
-        drag(820, 1000, 260, 1000, 12); pause(1300); shot("51-defis-suivant")
+        assertTrue(has("Défi 1 sur")); drag(820, 1000, 300, 1000, 40); pause(3500); shot("51-defis-suivant")
+        assertTrue("la carte suivante doit passer devant", has("Défi 2 sur"))
         tap("Choisir ce défi"); pause(1600); shot("52-defi-choisi")
         tap("Planifier"); await("Quand ?"); shot("53-planifier"); tap("Planifier le défi"); pause(1600); shot("54-defi-planifie")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().day) }
-        tap("Bibliothèque de défis"); pause(1200); shot("55-bibliotheque"); d.pressBack(); pause(700)
+        tap("Bibliothèque de défis"); await("Tous"); pause(2000); shot("55-bibliotheque"); d.pressBack(); pause(700)
         hold("Maintenir pour valider", 3000); pause(2200); shot("56-defi-vecu-souvenir")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().doneAt) }
         d.pressBack(); pause(1200); shot("57-defi-vecu")

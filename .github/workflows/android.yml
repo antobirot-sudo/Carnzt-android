@@ -57,11 +57,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nom: c, api: 34, gpu: swiftshader_indirect, groupe: "t08_defis" }
-          - { nom: d, api: 33, gpu: swiftshader_indirect, groupe: "t08_defis t05_navigation" }
-          - { nom: g, api: 35, gpu: swangle_indirect, groupe: "t08_defis" }
-          - { nom: h, api: 35, gpu: guest, groupe: "t08_defis" }
-          - { nom: i, api: 34, gpu: swangle_indirect, groupe: "t05_navigation t08_defis" }
+          - { nom: a, groupe: "t01_ouverture t02_reprise t03_minuteur" }
+          - { nom: b, groupe: "t04_fin_de_seance t06_cap" }
+          - { nom: c, groupe: "t08_defis" }
+          - { nom: d, groupe: "t05_navigation t07_semaine t12_statut" }
+          - { nom: e, groupe: "t09_album" }
+          - { nom: f, groupe: "t10_reglages_et_sauvegarde t11_galerie_android" }
     env: { GROUPE: "${{ matrix.groupe }}" }
     steps:
       - uses: actions/checkout@v4
@@ -73,13 +74,13 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: bash ci/ecrans.sh
       - name: Publier les captures
