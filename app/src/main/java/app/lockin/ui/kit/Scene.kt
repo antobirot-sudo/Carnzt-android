@@ -71,11 +71,13 @@ import coil.request.ImageRequest
 import kotlinx.coroutines.launch
 import java.io.File
 
+object PhotoLab { var hardware = true }
+
 @Composable
 fun Photo(ref: String?, modifier: Modifier = Modifier, scale: ContentScale = ContentScale.Crop, alignment: Alignment = Alignment.Center, dim: Float = 0f, onRatio: ((Float) -> Unit)? = null) {
     val photos = LocalPhotos.current
     val context = LocalContext.current
-    val request = remember(ref) { ImageRequest.Builder(context).data(photos.model(ref)).crossfade(180).build() }
+    val request = remember(ref) { ImageRequest.Builder(context).data(photos.model(ref)).crossfade(180).allowHardware(PhotoLab.hardware).build() }
     AsyncImage(
         request, null, modifier, contentScale = scale, alignment = alignment,
         colorFilter = if (dim > 0f) ColorFilter.tint(Color.Black.copy(alpha = dim), BlendMode.SrcAtop) else null,

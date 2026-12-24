@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -18,6 +20,7 @@ import app.lockin.data.Settings
 import app.lockin.data.Photos
 import app.lockin.data.Status
 import app.lockin.timer.Phase
+import app.lockin.ui.kit.PhotoLab
 import app.lockin.ui.screens.Lab
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -116,10 +119,13 @@ class TourTest {
         up(); tap("Garder"); pause(900)
     }
 
+    /** Appui immobile. L'heure des événements fait foi, même si l'émulateur saccade. */
     private fun hold(text: String, ms: Long) {
         val c = find(text).visibleCenter
-        // Un appui immobile : la durée se règle par le nombre de pas (5 ms chacun).
-        d.swipe(c.x, c.y, c.x, c.y, (ms / 5).toInt())
+        val t = SystemClock.uptimeMillis()
+        fun send(action: Int) = MotionEvent.obtain(t, SystemClock.uptimeMillis(), action, c.x.toFloat(), c.y.toFloat(), 0)
+            .apply { source = InputDevice.SOURCE_TOUCHSCREEN }.let { inst.uiAutomation.injectInputEvent(it, false) }
+        send(MotionEvent.ACTION_DOWN); pause(ms); send(MotionEvent.ACTION_UP)
     }
 
     @Test fun t01_ouverture() {
@@ -182,7 +188,7 @@ class TourTest {
         File(dir, "precision.txt").writeText("Séance de 60 000 ms, alarme reçue après $took ms (dont 800 ms avant mesure)\n")
         launch(); await("Maintenir pour valider"); shot("26-fin")
         hold("Maintenir pour valider", 90); pause(500); assertNotNull("un appui court ne valide pas", app.timer.state.value)
-        hold("Maintenir pour valider", 1100); pause(1800); assertNull("validée", app.timer.state.value)
+        hold("Maintenir pour valider", 3000); pause(1800); assertNull("validée", app.timer.state.value)
         runBlocking { assertTrue(app.repo.sessions.list().any { it.completed }) }
     }
 
@@ -236,7 +242,7 @@ class TourTest {
         tap("Planifier"); await("Quand ?"); shot("53-planifier"); tap("Planifier le défi"); pause(1600); shot("54-defi-planifie")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().day) }
         tap("Bibliothèque de défis"); pause(1200); shot("55-bibliotheque"); d.pressBack(); pause(700)
-        hold("Maintenir pour valider", 1100); pause(2200); shot("56-defi-vecu-souvenir")
+        hold("Maintenir pour valider", 3000); pause(2200); shot("56-defi-vecu-souvenir")
         runBlocking { assertNotNull(app.repo.challenges.weekList().single().doneAt) }
         d.pressBack(); pause(1200); shot("57-defi-vecu")
     }
@@ -245,10 +251,10 @@ class TourTest {
         launch(true); await("Mes objectifs"); tap("Défis"); await("Défi de la semaine"); pause(6000); shot("lab-$nom")
         drag(820, 1000, 260, 1000, 12); pause(4000); shot("lab-$nom-2")
     }
-    @Test fun t20_sans_reflet() { Lab.sheen = false; essaiDefis("sans-reflet") }
-    @Test fun t21_sans_ombre() { Lab.shadow = false; essaiDefis("sans-ombre") }
-    @Test fun t22_sans_perspective() { Lab.perspective = false; essaiDefis("sans-perspective") }
-    @Test fun t23_nu() { Lab.sheen = false; Lab.shadow = false; Lab.perspective = false; Lab.clip = false; essaiDefis("nu") }
+    @Test fun t20_sans_decor() { Lab.backdrop = false; essaiDefis("sans-decor") }
+    @Test fun t21_sans_cartes() { Lab.deck = false; essaiDefis("sans-cartes") }
+    @Test fun t22_sans_texte() { Lab.face = false; essaiDefis("sans-texte") }
+    @Test fun t23_images_logicielles() { PhotoLab.hardware = false; essaiDefis("images-logicielles") }
 
     @Test fun t09_album() {
         launch(true); tap("Album"); pause(1500); shot("60-album-vide")
@@ -274,6 +280,10 @@ class TourTest {
         d.pressBack(); pause(700)
         val file = File(inst.targetContext.cacheDir, "essai.zip")
         runBlocking {
+            listOf("cafe", "bike").forEachIndexed { i, n ->
+                val p = app.repo.photos.import(Uri.parse("android.resource://app.lockin/" + Photos.assets.getValue(n)))!!
+                app.repo.memories.put(Memory(photo = p.ref, caption = n, day = today.toEpochDay(), ratio = p.ratio, createdAt = i.toLong()))
+            }
             val before = app.repo.snapshot()
             assertTrue(app.backup.export(Uri.fromFile(file))); assertTrue(file.length() > 100_000)
             app.repo.memories.clear(); app.repo.goals.clear()

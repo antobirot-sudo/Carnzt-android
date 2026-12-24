@@ -4,6 +4,7 @@ set -x
 # Un émulateur qui plante ne doit pas bloquer la suite.
 adb() { timeout ${DELAI:-90} "$(which -a adb | head -1)" "$@"; }
 mkdir -p shots
+(while sleep 5; do echo "$(date +%T) $(free -m | awk '/Mem/{print "libre " $7}') $(ps -C qemu-system-x86_64-headless,qemu-system-x86_64 -o rss=,pcpu= | tr "\n" " ")"; done > shots/hote.txt 2>&1 &)
 adb root; sleep 3; adb wait-for-device
 # Mêmes 384 x 832 dp que le Galaxy A36, en moins de pixels : l'émulateur dessine sans GPU.
 adb shell wm size 720x1560; adb shell wm density 300
@@ -18,6 +19,7 @@ adb logcat -c
 (timeout 700 "$(which -a adb | head -1)" logcat > shots/direct.txt 2>&1 &)
 L=""; for t in $GROUPE; do L="$L,app.lockin.TourTest#$t"; done
 DELAI=660 adb shell am instrument -w -r -e class "${L#,}" app.lockin.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
+sudo dmesg | tail -25 > shots/noyau.txt; ps aux | grep -i qemu | cut -c1-200 >> shots/noyau.txt
 adb pull /sdcard/Android/data/app.lockin/files/shots/. shots/ || true
 adb pull /sdcard/Android/data/app.lockin/files/film.mp4 shots/ || true
 grep -E "app.lockin|AndroidRuntime|Choreographer|Davey|lowmemory|ANR|DEBUG  " shots/direct.txt > shots/logcat.txt; tail -300 shots/direct.txt > shots/fin-journal.txt; rm shots/direct.txt
