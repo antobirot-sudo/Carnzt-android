@@ -1,0 +1,300 @@
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1071)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1131)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[DefaultDispatcher-worker-3,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:376)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:858)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:806)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:754)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[binder:4251_4,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[arch_disk_io_0,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:506)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3466)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3437)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1623)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1071)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1131)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[arch_disk_io_1,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:506)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3466)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3437)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1623)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1071)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1131)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     dalvik.system.VMStack.getThreadStackTrace(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.Thread.getStackTrace(Thread.java:1841)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.Thread.getAllStackTraces(Thread.java:1909)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.getThreadState(MonitoringInstrumentation.java:735)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.dumpThreadStateToOutputs(MonitoringInstrumentation.java:730)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.waitForActivitiesToComplete(MonitoringInstrumentation.java:448)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner$1.run(AndroidJUnitRunner.java:512)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.internal.runner.listener.ActivityFinisherRunListener.testFinished(ActivityFinisherRunListener.java:75)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.notification.SynchronizedRunListener.testFinished(SynchronizedRunListener.java:87)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.notification.RunNotifier$9.notifyListener(RunNotifier.java:225)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.notification.RunNotifier$SafeNotifier.run(RunNotifier.java:72)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.notification.RunNotifier.fireTestFinished(RunNotifier.java:222)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.internal.runners.model.EachTestNotifier.fireTestFinished(EachTestNotifier.java:38)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:372)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:128)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:27)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[main,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:346)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:189)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.Looper.loop(Looper.java:317)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.app.ActivityThread.main(ActivityThread.java:8705)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:346)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:189)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.Looper.loop(Looper.java:317)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:85)
+01-13 19:59:35.205  4251  4298 E THREAD_STATE: 
+01-13 19:59:35.205  4251  4298 W MonitoringInstr: Still 1 activities active after waiting 2000 ms.
+01-13 19:59:35.205  4251  4298 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+01-13 19:59:35.210  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.226  1245  1740 D EGL_emulation: app_time_stats: avg=5507.01ms min=2.38ms max=21855.63ms count=4
+01-13 19:59:35.260  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.310  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.361  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: query= size=15
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=john wick star netflix thriller,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=john wick star netflix thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 971c5e3a-aefb-470f-b299-0c3e6e3252f9
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=better chicken than kfc,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=better chicken than kfc searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 775c0d03-0ea4-47d7-97f8-75f0e52dc80e
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=laura rutledge tj watt,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=laura rutledge tj watt searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: e4f5fc3d-3f8c-4de0-b1d7-fc7303bb1a6b
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=feline slit pupils theory challenged,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=feline slit pupils theory challenged searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: bd9fb42b-9649-438e-97ed-8236d8221ee4
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=weather forecast snow storm,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=weather forecast snow storm searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 52eff1eb-d94b-47c9-8c73-bda7292a5892
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple iphone security update,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=apple iphone security update searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 82389116-8478-49ed-ae4b-7af4c29c8ba0
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=northern lights forecast wednesday,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=northern lights forecast wednesday searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: eb6da605-9079-4673-bf09-9006947b7e36
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=is xmas eve a federal holiday,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=is xmas eve a federal holiday searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: d657d427-f7f4-47ee-b25c-035eee4db287
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFsAAABbCAMAAAAr6AmrAAAAZlBMVEX///+IAACEAACBAADTtrakWVm0eXl+AAD59fXFmJiOIyO4goLq2dndxMSSKyvMqKimX1/07OyaRUWhUVHw5ua6iYnj0NDJoqKYPj6JEBDs39/Dk5PFnJyMGRmTNTWICgqpaGitcHA4ZaMZAAACK0lEQVRoge3Z7XaiMBAG4GSCJChIUYtd3Vq9/5tc2H6RYQIzQXf37Mn7r5zwlCMQkhml/kKy/YpMs5yuLdDRh6X0T6tDeSuX0c9hWmvbLqE3U7TWpoqnn8wk3V159jC6w49x9AvM0h1eRMiORXf4Rkw3ax7d4bmQPv1gyl3Mk4zmXvQ7vhLQLX5AjPWD/jW88O0zsk1d+bmhAdax7cI/FcbvNpoLom1DzUn+HBZrv9JzaQ3LbXgODFrfwQ69d8lOdrL/Y7scTnvbgJ0Ppi8TWrkkO9nJTnaykz1pr2j7NDgQa2uzp+zS2/LE2hp2bmS3/m4q2tZwaVrfrsi9FMuucWkDXr0/R3tmga2K6boJzkcFiGerowSHk5LYKmPjsP6suHHt0e0K01/rNbatShYOu+8z+DZ+hsn8frEibNXoOd1ch+Ml9mzxx9684SJbucsUbtF2XGYrtwvfUXtGg4W2UvsQbms8VGyrmzXG+D9Nd8AQJU25rZxzCs2Drj92D7sP8U37x21XFMfxd+c+dlZldfYgu67Oh0fZTd7mzcPuZf/B+mPPCdDneauhWJt43RUuEEfbVJsBfQPjbW03qLKMlzQC221xyRtVxPFsCYKOmNtJSvkgobusmIuKnt5K+3hXLg4XfonpMzlvrdWvqeWZad29R9Q1GQQ3OSj6GkcTK/MRfZtHgvj0lY/WFaJUk53YRTTRtBrQ1BwmShlofEN8F/Y7B7pjv1/QPY7PLykZJ7j1Ibt8AAAAAElFTkSuQmCC,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=ou football,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=ou football searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 2361ca5b-2da9-4de0-9b10-de04a1a30382
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=gift wrapping paper,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=gift wrapping paper searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: adbe9227-f962-4d17-89a8-ee017600eca0
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=decor trends to avoid,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=decor trends to avoid searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 8d00a941-ab82-455e-afa9-2bc5c40e5447
+01-13 19:59:35.365  1245  1245 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+01-13 19:59:35.366  1245  1245 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=cleveland cavaliers,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=Cleveland Cavaliers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 7630125f-7294-4dd8-abb1-505fd76f9a9e
+01-13 19:59:35.366  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jessica biel justin timberlake,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=jessica biel justin timberlake searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 46bf0966-b829-455f-8df3-108a012182c5
+01-13 19:59:35.366  1245  1245 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=limited edition coffee mate flavors,input_query=android.app.search.Query@fd150ee,group_id=web616974,response_id=f820bceb-3b17-40f4-bade-0932acb20fa5,support_query_builder=false,} searchAction=limited edition coffee mate flavors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=true,suggestion_action_rpc=2,}ParentID: null targetID: 18531289-17cf-4e7a-b3a0-30f8eb60c76e
+01-13 19:59:35.370   579   707 I ImeTracker: com.google.android.apps.nexuslauncher:3388e2d8: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+01-13 19:59:35.370   579   707 I ImeTracker: com.google.android.apps.nexuslauncher:3388e2d8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-13 19:59:35.387   982  1043 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#36) android.os.BinderProxy@2558e46@0
+01-13 19:59:35.391  4251  4251 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+01-13 19:59:35.392   579   600 V WindowManager: Finish Transition (#36): created at 01-13 19:59:33.744 collect-started=0.036ms request-sent=0.073ms started=8.366ms ready=407.868ms sent=912.222ms finished=1645.647ms
+01-13 19:59:35.392  1437  1437 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3157 
+01-13 19:59:35.398   982  1043 V WindowManagerShell: Track 0 became idle
+01-13 19:59:35.398   982  1043 V WindowManagerShell: All active transition animations finished
+01-13 19:59:35.403   579   596 W UserManagerService: Requested status bar icon for non-badged user 0
+01-13 19:59:35.409  1437  1437 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+01-13 19:59:35.409  1437  1437 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.google.android.apps.nexuslauncher, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+01-13 19:59:35.409  1437  1437 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+01-13 19:59:35.410  1437  1437 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+01-13 19:59:35.410   579  1819 W PackageConfigPersister: App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+01-13 19:59:35.411  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.424   579   596 W UserManagerService: Requested status bar icon for non-badged user 0
+01-13 19:59:35.461  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.513  4251  4298 I MonitoringInstr: Unstopped activity count: 1
+01-13 19:59:35.538   579  1819 I AppWidgetServiceImpl: getAppWidgetIds() 0
+01-13 19:59:35.538  4251  4251 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@d07fa04 in: STOPPED
+01-13 19:59:35.568  4251  4251 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@d07fa04 in: DESTROYED
+01-13 19:59:35.568  4251  4251 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@d9d528a
+01-13 19:59:35.570   579   596 D CoreBackPreview: Window{91ca57 u0 app.lockin/app.lockin.MainActivity}: Setting back callback null
+01-13 19:59:35.572   579  1819 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-13 19:59:35.572   579  1819 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+01-13 19:59:35.576   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.576   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.576   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.576   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.576   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.577   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.580   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.584   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 W IPCThreadState: Sending oneway calls to frozen process.
+01-13 19:59:35.585   579   579 D BatterySaverPolicy: accessibility changed to false, updating policy.
+01-13 19:59:35.596   579  1819 I ActivityManager: Force stopping app.lockin appid=10209 user=0: finished inst
+01-13 19:59:35.598  1595  2555 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+01-13 19:59:35.598  4227  4227 I app_process: System.exit called, status: 0
+01-13 19:59:35.598  4227  4227 I AndroidRuntime: VM exiting with result code 0.
+01-13 19:59:35.606  1595  1849 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+01-13 19:59:35.607  1595  1849 I AiAiEcho: EchoTargets: 
+01-13 19:59:35.607  1595  1849 I AiAiEcho: Filtered by AiAi flag check: 
+01-13 19:59:35.607  1595  1849 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+01-13 19:59:35.613  1595  1849 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+01-13 19:59:35.613  1595  1849 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+01-13 19:59:35.797     0     0 I binder  : 579:1819 ioctl 400c620e 7042cc5c8354 returned -11
+01-13 19:59:35.803     0     0 I binder  : 579:1819 ioctl 400c620e 7042cc5c8354 returned -11
+01-13 19:59:35.614   579  1819 E ActivityManager: Unable to freeze binder for 4251: -11
+01-13 19:59:35.614  1595  1849 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+01-13 19:59:35.615   579   601 D DisplayManagerService: Drop pending events for gone uid 10209
+01-13 19:59:35.617   579  1819 I ActivityManager: Killing 4251:app.lockin/u0a209 (adj 0): stop app.lockin due to finished inst
+01-13 19:59:35.621   579  1819 W ActivityTaskManager: Force removing ActivityRecord{d6f8314 u0 app.lockin/.MainActivity t10 f}}: app died, no saved state
+01-13 19:59:35.623   579  1819 W InputManager-JNI: Input channel object '91ca57 app.lockin/app.lockin.MainActivity (client)' was disposed without first being removed with the input manager!
+01-13 19:59:35.631  1595  1849 I AiAiEcho: EchoTargets: 
+01-13 19:59:35.631  1595  1849 I AiAiEcho: Filtered by AiAi flag check: 
+01-13 19:59:35.631  1595  1849 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+01-13 19:59:35.632  1595  1849 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+01-13 19:59:35.634  1595  1849 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+01-13 19:59:35.639   380   380 I netd    : tetherGetStats() -> {[]} <1.51ms>
+01-13 19:59:35.642  1595  1849 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-13 19:59:35.645  1595  1849 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+01-13 19:59:35.648   982   982 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-13 19:59:35.654  1647  1892 I A       : NGA enabled in interactor.
+01-13 19:59:35.655  1647  1892 I A       : (REDACTED) Nga state changed to %s
+01-13 19:59:35.655  1647  1892 I A       : (REDACTED) isTngActive=%s
+01-13 19:59:35.664  1576  2812 I A       : Initializing all components
+01-13 19:59:35.664  1576  1854 I A       : (REDACTED) onIsEnabledChanged, isEnabled: %s
+01-13 19:59:35.664  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.664  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.668  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.668  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.668  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.668  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.669  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.669  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.669  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.669  1576  1850 I A       : (REDACTED) Nga on-device enabled based on TNG:MA active state: %b
+01-13 19:59:35.671  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 I A       : (REDACTED) Setting session to type: %s
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.674  1576  1854 I A       : (REDACTED) setNavBarVisible: %s
+01-13 19:59:35.675  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.675  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.675  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.675  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.676  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.683  1576  1850 I ALT.ARCProvider: (REDACTED) #audio# activating audio request client(%s)
+01-13 19:59:35.686  1576  1854 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+01-13 19:59:35.686  1576  1854 I A       : (REDACTED) Nga on-device enabled based on TNG:MA active state: %b
+01-13 19:59:35.688  1576  1850 I ALT.ClientsRegy: (REDACTED) #audio# activating audio client(token(%d), %s)
+01-13 19:59:35.689  1576  1850 I ALT.ClientsRegy: (REDACTED) #audio# enforcing concurrency state on a new client(%s, token(%d))
+01-13 19:59:35.690  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# initializing the default route(%d) for %s
+01-13 19:59:35.691  1576  1854 I A       : Initialize
+01-13 19:59:35.691  1576  1854 I A       : (REDACTED) stopListening(%s, %s)
+01-13 19:59:35.693  1576  1850 I ALT.ARClient: (REDACTED) #audio# routing audio request client(token(%d)) to(%s)
+01-13 19:59:35.693  1576  1850 I ALT.HotwordRoutesRegy: (REDACTED) #audio# initializing the default route(%s) for hotword
+01-13 19:59:35.693  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# updating to audio route(token(%d), %s) for %s
+01-13 19:59:35.694  1576  1854 I NgaEntryPointEventSendr: setupConnection
+01-13 19:59:35.698  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# audio route(token(%d), %s) OK to update
+01-13 19:59:35.698  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# enforcing concurrency state on a new audio route of %s
+01-13 19:59:35.698  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# disconnecting(%s) audio %s for %s
+01-13 19:59:35.699  1576  1850 I ALT.AudioRoutesRegy: (REDACTED) #audio# starting connection to audio route(token(%d), %s) for %s
+01-13 19:59:35.700  1576  1850 I A       : (REDACTED) State changed: %s => %s by %s and %s with %s
+01-13 19:59:35.701  1576  1850 I A       : (REDACTED) Recognizer choice: (recognizer_type: %s, recognizer_mode: %s, choice_reason: %s)
+01-13 19:59:35.703  1576  1854 I NgaEntryPointEventSendr: (REDACTED) State changed: %s => %s
+01-13 19:59:35.703  1576  1850 I A       : (REDACTED) onActiveStateChangeEvent: %s => %s
+01-13 19:59:35.708  1576  1854 I ALT.RefManager: (REDACTED) #audio# referencing(%s) to(%s), (%s)
+01-13 19:59:35.711  1576  1854 I A       : (REDACTED) #audio# audio routing(%s) took %d(ms)
+01-13 19:59:35.715  1576  1854 I ALT.AudioEventsHolder: (REDACTED) #audio# route(%s) for audio request client(token(%d)) updated with status(%s)
+01-13 19:59:35.716  1576  1854 I INV.SystemUI: showGestureNav
+01-13 19:59:35.717  1576  1854 I INV.SystemUI: (REDACTED) setUiHints(hints = %s)
+01-13 19:59:35.718  1576  1854 I A       : (REDACTED) on opa visibility changed %s
+01-13 19:59:35.720  1576  1854 I A       : (REDACTED) on opa visibility changed %s
+01-13 19:59:35.723  1576  1850 W A       : (REDACTED) Missing generator mapping for generator %s
+01-13 19:59:35.724  1576  1850 W A       : (REDACTED) Missing generator mapping for generator %s
+01-13 19:59:35.724  1576  1850 W A       : (REDACTED) Missing generator mapping for generator %s
+01-13 19:59:35.725  1576  1854 I A       : Successfully initialized all components
+01-13 19:59:35.921     0     0 W binder_debug: 18 callbacks suppressed
+01-13 19:59:35.921     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+01-13 19:59:35.923     0     0 I binder  : undelivered transaction 517876, process died.
+01-13 19:59:35.733   579  1108 V ActivityManager: Got obituary of 4251:app.lockin
+01-13 19:59:35.736   579   603 W ActivityManager: setHasOverlayUi called on unknown pid: 4251
+01-13 19:59:35.738  2435  2435 I adbd    : Remote process closed the socket (on MSG_PEEK)
+01-13 19:59:35.739  1576  1850 I A       : (REDACTED) #onActiveStateChangeEvent, newState: %s, previousState: %s.
+01-13 19:59:35.740  1576  1854 I INV.SystemUI: setUiHints: finished successfully
+01-13 19:59:35.744   579   614 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10209/pid_4251
+01-13 19:59:35.744   381   381 I Zygote  : Process 4251 exited due to signal 9 (Killed)
+01-13 19:59:35.751  1576  1854 I NgaEntryPointEventSendr: onServiceConnected
+01-13 19:59:35.751  1647  1672 I A       : Calling beginBinderSession().
+01-13 19:59:35.752  1576  1850 I A       : (REDACTED) Nga on-device enabled based on TNG:MA active state: %b
+01-13 19:59:35.754  1647  1672 I A       : beginBinderSession(): calling binder
+01-13 19:59:35.754  1576  1854 I NgaEntryPointEventSendr: (REDACTED) State changed: %s => %s
+01-13 19:59:35.772  1647  1951 W A       : (REDACTED) Queue length for executor %s is now %d. Perhaps some tasks are too long, or the pool is too small.
+01-13 19:59:35.778   579  1104 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-13 19:59:35.780  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.780  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.780  1576  1854 I NgaEntryPointEventSendr: (REDACTED) State changed: %s => %s (%s)
+01-13 19:59:35.783  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.783  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.783  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.790   579  1104 D ActivityManager: sync unfroze 1537 com.google.android.gms for 6
+01-13 19:59:35.801  1647  2621 I PBSessionCacheImpl: (REDACTED) Deleted sessionId[%d] from persistence.
+01-13 19:59:35.814  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.814  1647  2171 W A       : (REDACTED) %s task was not run. Callback from Service received after client was disposed.
+01-13 19:59:35.823  1647  2171 W SearchServiceCore: Abort, client detached.
+01-13 19:59:35.831  1647  2171 I MicroDetectionState: (REDACTED) #takeChangeMicroDetectorMode [mIsBargeInEnabled: %b, mCurrentDetectionMode: %s]
+01-13 19:59:35.831  1647  2171 I MicroDetectionState: (REDACTED) Should stop hotword detection immediately - %b
+01-13 19:59:35.858  1576  4440 V ClearcutMetricXmitter: Transmission is done.
+01-13 19:59:35.878   445   445 E BpTransactionCompletedListener: Failed to transact (-32)
+01-13 19:59:35.882  1537  3177 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+01-13 19:59:35.906  1537  5074 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-13 19:59:35.931  1245  1740 D EGL_emulation: app_time_stats: avg=252.95ms min=2.68ms max=854.08ms count=4
+01-13 19:59:35.931   445   972 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+01-13 19:59:35.936  1537  3170 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+01-13 19:59:35.964  1537  5074 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-13 19:59:35.979  1245  4686 I HWUI    : Davey! duration=1104ms; Flags=0, FrameTimelineVsyncId=47398, IntendedVsync=617555742806, Vsync=617905742792, InputEventId=0, HandleInputStart=617916764762, AnimationStart=617916765213, PerformTraversalsStart=617917220323, DrawStart=618069476398, FrameDeadline=617939076124, FrameInterval=617916719207, FrameStartTime=16666666, SyncQueued=618069589659, SyncStart=618202739048, IssueDrawCommandsStart=618202971111, SwapBuffers=618762442668, FrameCompleted=618793514528, DequeueBufferDuration=2535, QueueBufferDuration=208379, GpuCompleted=618793514528, SwapBuffersCompleted=618769378370, DisplayPresentTime=32651513917735028, CommandSubmissionCompleted=618762442668, 
