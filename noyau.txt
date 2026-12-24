@@ -1,0 +1,26 @@
+[    9.991666] ephemeral0: Can't lookup blockdev
+[   10.042267] systemd-fstab-generator[865]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.045563] ephemeral0: Can't lookup blockdev
+[   11.218928] kauditd_printk_skb: 175 callbacks suppressed
+[   11.218932] audit: type=1400 audit(1798111741.842:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1013 comm="apparmor_parser"
+[   11.236041] audit: type=1400 audit(1798111741.860:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1143 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.236494] audit: type=1400 audit(1798111741.860:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1143 comm="systemd-detect-" capability=38  capname="perfmon"
+[   11.236596] audit: type=1400 audit(1798111741.860:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1143 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.368347] block nvme0n1: No UUID available providing old NGUID
+[   11.379413] loop0: detected capacity change from 0 to 8
+[   11.576146] NET: Registered PF_QIPCRTR protocol family
+[   11.607632] audit: type=1400 audit(1798111742.231:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1243 comm="apparmor_parser"
+[   12.158020] audit: type=1400 audit(1798111742.782:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1452 comm="apparmor_parser"
+[   12.396088] Initializing XFRM netlink socket
+[   12.410175] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.607651] systemd-fstab-generator[1765]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.740328] systemd-fstab-generator[1891]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.005068] systemd-fstab-generator[1962]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.282409] systemd-fstab-generator[2045]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.492072] systemd-fstab-generator[2338]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.794905] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+[   15.877169] Adding 3145724k swap on /swapfile.  Priority:-1 extents:5 across:152854528k SS
+[   15.978905] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+[   48.990430] hv_balloon: Max. dynamic memory size: 16384 MB
+[  216.574106] kvm: kvm [3073]: vcpu0, guest rIP: 0xffffffffb5009cbd Unhandled WRMSR(0xc0010007) = 0xffff
+runner      3867  0.0  0.0   7152  2364 ?        S    11:35   0:00 grep -i qemu

@@ -1,0 +1,726 @@
+01-13 19:50:26.531   987   987 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: app.lockin, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+01-13 19:50:26.538   987   987 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: app.lockin.test, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+01-13 19:50:26.548  1167  1167 D CarrierSvcBindHelper: onPackageModified: app.lockin.test
+01-13 19:50:26.559  1238  1282 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[app.lockin]
+01-13 19:50:26.567   580   949 D ShortcutService: changing package: app.lockin.test userId0
+01-13 19:50:26.567   580   949 D ShortcutService: handlePackageChanged: app.lockin.test user=0
+01-13 19:50:26.572  1167  1386 D ImsResolver: maybeAddedImsService, packageName: app.lockin.test
+01-13 19:50:26.573   580   949 D ShortcutService: rescanPackageIfNeeded 0@app.lockin.test, forceRescan=true , isNewApp=true
+01-13 19:50:26.573   580   949 D ShortcutService: Package app.lockin.test has 0 manifest shortcut(s), and 0 share target(s)
+01-13 19:50:26.578  1549  1549 I AiAiEcho: AppFetcherImpl onPackageChanged app.lockin.test.
+01-13 19:50:26.584  1549  2354 I AiAiEcho: AppIndexer Package:[app.lockin.test] UserProfile:[0] Enabled:[true].
+01-13 19:50:26.584  1549  2354 I AiAiEcho: AppFetcherImplV2 updateApps package:[app.lockin.test], userId:[0], reason:[package is updated.].
+01-13 19:50:26.749  1238  1282 D SessionCommitReceiver: Removing PromiseIcon for package: app.lockin, install reason: 0, alreadyAddedPromiseIcon: false
+01-13 19:50:26.749  1238  1282 D PackageUpdatedTask: Package updated: mOp=ADD packages=[app.lockin.test]
+01-13 19:50:26.791  1238  1282 D BaseIconCache: Default icon returned for app.lockin.test
+01-13 19:50:26.871  1238  1282 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[app.lockin.test]
+01-13 19:50:26.908  1292  4048 I FontLog : Package app.lockin has no metadata [CONTEXT service_id=132 ]
+01-13 19:50:26.911  1480  4244 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package app.lockin [CONTEXT service_id=258 ]
+01-13 19:50:26.946  4236  4236 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-13 19:50:26.950  4236  4236 I AndroidRuntime: Using default boot image
+01-13 19:50:26.950  4236  4236 I AndroidRuntime: Leaving lock profiling enabled
+01-13 19:50:27.004  1292  4046 I FontLog : Package app.lockin.test has no metadata [CONTEXT service_id=132 ]
+01-13 19:50:27.011  1238  1282 W AllAppsList: updatePromiseInstallInfo: no Activities matched updated package, removing all apps from package=app.lockin.test
+01-13 19:50:27.015  1238  1282 D SessionCommitReceiver: Removing PromiseIcon for package: app.lockin.test, install reason: 0, alreadyAddedPromiseIcon: false
+01-13 19:50:27.039  1480  1781 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package app.lockin.test [CONTEXT service_id=258 ]
+01-13 19:50:27.179  4236  4236 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+01-13 19:50:27.197   580  1339 I ActivityManager: Force stopping app.lockin appid=10209 user=0: start instr
+01-13 19:50:27.227   580  1339 I AppsFilter: interaction: PackageSetting{e2b50df com.android.microdroid.empty_payload/10191} -> PackageSetting{d8436ce app.lockin/10209} BLOCKED
+01-13 19:50:27.255   580   935 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10209 package app.lockin isStopped false
+01-13 19:50:27.260   580   617 I ActivityManager: Start proc 4272:app.lockin/u0a209 for added application app.lockin
+01-13 19:50:27.286  4272  4272 I app.lockin: Late-enabling -Xcheck:jni
+01-13 19:50:27.316  4272  4272 I app.lockin: Using CollectorTypeCMC GC.
+01-13 19:50:27.316  4272  4272 W app.lockin: Unexpected CPU variant for x86: x86_64.
+01-13 19:50:27.316  4272  4272 W app.lockin: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+01-13 19:50:27.419  4272  4272 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[app.lockin]: x86_64, null instrumentation[app.lockin.test]: null, null
+01-13 19:50:27.451  4272  4272 W app.lockin: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+01-13 19:50:27.472  4272  4272 W app.lockin: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986])
+01-13 19:50:27.472  4272  4272 W app.lockin: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902])
+01-13 19:50:27.473  4272  4272 W ziparchive: Unable to open '/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.dm': No such file or directory
+01-13 19:50:27.473  4272  4272 W ziparchive: Unable to open '/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.dm': No such file or directory
+01-13 19:50:27.490  4272  4272 W ziparchive: Unable to open '/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.dm': No such file or directory
+01-13 19:50:27.494  4272  4272 W ziparchive: Unable to open '/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.dm': No such file or directory
+01-13 19:50:27.901   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{559c8b6 com.android.cts.priv.ctsshim/10199} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52619b7 com.google.android.youtube/10166} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{798e524 com.android.internal.display.cutout.emulation.corner/10009} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{fc2b88d com.android.internal.display.cutout.emulation.double/10079} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{431ba42 com.google.android.googlequicksearchbox/10143} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f89a53 com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8112f90 com.google.android.ext.shared/10117} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52f5089 com.android.virtualmachine.res/10190} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2a5388e com.android.managedprovisioning.auto_generated_rro_product__/10030} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{36888af com.android.carrierconfig.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{381b4bc com.google.android.server.deviceconfig.resources/10205} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8b36c45 com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1c04f9a com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{23f00cb com.android.systemui.emulation.pixel_fold/10022} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1360a8 com.android.providers.telephony.auto_generated_characteristics_rro/10026} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca387c1 com.android.simappdialog.auto_generated_rro_product__/10010} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{543cb66 com.android.htmlviewer/10116} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cbadea7 com.google.android.health.connect.backuprestore/10207} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{791df54 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a3137f2 com.google.android.soundpicker/10164} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d2cbe43 com.google.android.marvin.talkbackoverlay/10087} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8d79cc0 com.google.android.configupdater/10135} BLOCKED
+01-13 19:50:27.902  4272  4272 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar:/system/framework/android.test.mock.jar:/system/framework/android.test.base.jar:/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.apk:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/lib/x86_64:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/lib/x86_64:/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.apk!/lib/x86_64:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.lockin
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2106df9 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a16e13e com.android.internal.emulation.pixel_6_pro/10067} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{852fb9f com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ff9c4ec com.android.internal.emulation.pixel_8_pro/10047} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1e0f0b5 com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{71bd34a com.android.internal.emulation.pixel_3a/10014} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{675b2bb com.android.internal.emulation.pixel_4a/10039} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{43443d8 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fce331 com.android.internal.emulation.pixel_7a/10073} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ccbda16 com.android.internal.emulation.pixel_8a/10007} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{242bf97 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{295c584 com.google.android.apps.safetyhub/10129} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40b816d com.google.android.hotspot2.osulogin/10186} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a381a2 com.android.simappdialog/10120} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{969be33 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86bb5f0 com.android.internal.display.cutout.emulation.tall/10006} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eebc769 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{55c15ee com.android.camera2/10157} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{af80a8f com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 19:50:27.902   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86e411c com.android.systemui.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6707125 com.google.android.deskclock/10148} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7f7a2fa com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f74c0ab com.google.android.as/10136} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6ac5308 com.google.android.gm/10163} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8dbfaa1 com.android.compos.payload/10184} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{58cf4c6 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6bcbc87 com.android.systemui.emulation.pixel_4/10034} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{73797b4 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c1c9fdd com.android.systemui.emulation.pixel_6/10038} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2d39752 com.android.systemui.emulation.pixel_7/10035} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79e9a23 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{b907b20 com.android.systemui.emulation.pixel_9/10040} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cc85cd9 com.android.printspooler/10126} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66fd69e com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d36b57f com.android.dreams.basic/10114} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ad2294c com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+01-13 19:50:27.903   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d8ed95 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{afebeaa com.google.android.as.oss/10131} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e0b2a9b com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9e8e38 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a27ce11 com.google.android.devicelockcontroller/10208} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5e21b76 com.google.android.dialer/10130} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8e7d577 com.android.internal.emulation.pixel_3/10020} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eca55e4 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4aa3a4d com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ecc7902 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{37a5213 com.android.internal.emulation.pixel_7/10018} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc8ec50 com.android.internal.emulation.pixel_8/10036} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c6d2e49 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40d234e com.google.android.captiveportallogin/10119} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6adfc6f android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7d87d7c com.google.android.appsearch.apk/10192} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7516605 com.android.musicfx/10093} BLOCKED
+01-13 19:50:27.904   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79c265a com.google.android.apps.docs/10162} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{271db30 com.google.android.apps.maps/10152} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4c7f08b com.google.android.markup/10150} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{aedf568 com.google.android.webview/10151} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e875d81 com.google.android.rkpdapp/10197} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e64e26 com.google.android.contacts/10158} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5430a67 com.android.server.telecom.auto_generated_rro_product__/10045} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d610014 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3cb50bd com.google.android.overlay.googleconfig/10082} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f5926b2 com.android.chrome/10145} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{26be603 com.android.bips.auto_generated_rro_product__/10051} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1580980 com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e613bb9 com.google.android.tag/10099} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9aefbfe com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bcdf5f com.google.android.partnersetup/10132} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2f43dac com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{bd0da75 com.google.android.apps.nexuslauncher/10179} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5fada0a com.android.theme.font.notoserifsource/10050} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fa127b com.google.android.safetycenter.resources/10203} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3d8898 com.android.internal.display.cutout.emulation.waterfall/10031} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{61a8f1 com.android.internal.systemui.navbar.transparent/10066} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6748cd6 com.google.android.connectivity.resources/10198} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{60d5b57 com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ce9644 com.google.android.feedback/10172} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{356e32d com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{704a062 com.google.android.apps.photos/10168} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{da816c4 com.google.android.calendar/10161} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3a255f3 com.google.android.documentsui/10096} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f40d2b0 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2eb8529 com.android.systemui.emulation.pixel_6_pro/10041} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79060ae com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a825e4f com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{25869dc com.android.systemui.emulation.pixel_9_pro/10023} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c0e4ae5 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f05d9ba com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{db0906b com.android.providers.partnerbookmarks/10113} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{df047c8 com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ddb061 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{327d786 com.android.phone.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{345c847 com.android.imsserviceentitlement/10137} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5a61874 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e3f19d com.google.android.healthconnect.controller/10206} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{119e612 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca1e3 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{74647e0 com.android.internal.emulation.pixel_4_xl/10037} BLOCKED
+01-13 19:50:27.905   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a130a99 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ac515e com.android.bookmarkprovider/10112} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dd793f com.google.android.overlay.pixelconfigcommon/10002} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ef8020c com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10044} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{180b755 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c68256a com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dba6a5b com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{22932f8 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ce273d1 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5b2e36 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ade4724 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ab5137 com.google.android.uwb.resources/10196} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{429728d com.android.cts.ctsshim/10200} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3a86a4 com.google.android.wifi.resources/10185} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc97c0d com.google.android.wifi.dialog/10187} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a3f7c2 com.android.wallpaper/10176} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e2b50df com.android.microdroid.empty_payload/10191} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a59c9d3 com.google.android.apps.wallpaper/10177} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{feb6910 com.google.android.odad/10133} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{39ecc09 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bdce0e com.android.systemui.emulation.pixel_9_pro_xl/10032} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66d302f com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{486063c com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{15f1fc5 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{88cbd1a com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a6a04b com.android.storagemanager.auto_generated_rro_product__/10019} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dcb4a28 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{316f341 com.android.phone.auto_generated_rro_product__/10017} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{42990e6 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7bcf627 android.auto_generated_rro_product__/10003} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79ee0d4 com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1e827d android.auto_generated_rro_vendor__/10085} BLOCKED
+01-13 19:50:27.907   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{56dd572 com.google.android.apps.restore/10138} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{559c8b6 com.android.cts.priv.ctsshim/10199} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52619b7 com.google.android.youtube/10166} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{798e524 com.android.internal.display.cutout.emulation.corner/10009} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{fc2b88d com.android.internal.display.cutout.emulation.double/10079} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{431ba42 com.google.android.googlequicksearchbox/10143} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f89a53 com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8112f90 com.google.android.ext.shared/10117} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52f5089 com.android.virtualmachine.res/10190} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2a5388e com.android.managedprovisioning.auto_generated_rro_product__/10030} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{36888af com.android.carrierconfig.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{381b4bc com.google.android.server.deviceconfig.resources/10205} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8b36c45 com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1c04f9a com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{23f00cb com.android.systemui.emulation.pixel_fold/10022} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1360a8 com.android.providers.telephony.auto_generated_characteristics_rro/10026} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca387c1 com.android.simappdialog.auto_generated_rro_product__/10010} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{543cb66 com.android.htmlviewer/10116} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cbadea7 com.google.android.health.connect.backuprestore/10207} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{791df54 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a3137f2 com.google.android.soundpicker/10164} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d2cbe43 com.google.android.marvin.talkbackoverlay/10087} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8d79cc0 com.google.android.configupdater/10135} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2106df9 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a16e13e com.android.internal.emulation.pixel_6_pro/10067} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{852fb9f com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ff9c4ec com.android.internal.emulation.pixel_8_pro/10047} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1e0f0b5 com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{71bd34a com.android.internal.emulation.pixel_3a/10014} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{675b2bb com.android.internal.emulation.pixel_4a/10039} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{43443d8 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fce331 com.android.internal.emulation.pixel_7a/10073} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ccbda16 com.android.internal.emulation.pixel_8a/10007} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{242bf97 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{295c584 com.google.android.apps.safetyhub/10129} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40b816d com.google.android.hotspot2.osulogin/10186} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a381a2 com.android.simappdialog/10120} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{969be33 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86bb5f0 com.android.internal.display.cutout.emulation.tall/10006} BLOCKED
+01-13 19:50:27.924   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eebc769 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{55c15ee com.android.camera2/10157} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{af80a8f com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86e411c com.android.systemui.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6707125 com.google.android.deskclock/10148} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7f7a2fa com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f74c0ab com.google.android.as/10136} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6ac5308 com.google.android.gm/10163} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8dbfaa1 com.android.compos.payload/10184} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{58cf4c6 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6bcbc87 com.android.systemui.emulation.pixel_4/10034} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{73797b4 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c1c9fdd com.android.systemui.emulation.pixel_6/10038} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2d39752 com.android.systemui.emulation.pixel_7/10035} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79e9a23 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{b907b20 com.android.systemui.emulation.pixel_9/10040} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cc85cd9 com.android.printspooler/10126} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66fd69e com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d36b57f com.android.dreams.basic/10114} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ad2294c com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d8ed95 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{afebeaa com.google.android.as.oss/10131} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e0b2a9b com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9e8e38 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a27ce11 com.google.android.devicelockcontroller/10208} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5e21b76 com.google.android.dialer/10130} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8e7d577 com.android.internal.emulation.pixel_3/10020} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eca55e4 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4aa3a4d com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ecc7902 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{37a5213 com.android.internal.emulation.pixel_7/10018} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc8ec50 com.android.internal.emulation.pixel_8/10036} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c6d2e49 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40d234e com.google.android.captiveportallogin/10119} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6adfc6f android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7d87d7c com.google.android.appsearch.apk/10192} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7516605 com.android.musicfx/10093} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79c265a com.google.android.apps.docs/10162} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{271db30 com.google.android.apps.maps/10152} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4c7f08b com.google.android.markup/10150} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{aedf568 com.google.android.webview/10151} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e875d81 com.google.android.rkpdapp/10197} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e64e26 com.google.android.contacts/10158} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5430a67 com.android.server.telecom.auto_generated_rro_product__/10045} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d610014 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3cb50bd com.google.android.overlay.googleconfig/10082} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f5926b2 com.android.chrome/10145} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{26be603 com.android.bips.auto_generated_rro_product__/10051} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1580980 com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e613bb9 com.google.android.tag/10099} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9aefbfe com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bcdf5f com.google.android.partnersetup/10132} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2f43dac com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{bd0da75 com.google.android.apps.nexuslauncher/10179} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5fada0a com.android.theme.font.notoserifsource/10050} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fa127b com.google.android.safetycenter.resources/10203} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3d8898 com.android.internal.display.cutout.emulation.waterfall/10031} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{61a8f1 com.android.internal.systemui.navbar.transparent/10066} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6748cd6 com.google.android.connectivity.resources/10198} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{60d5b57 com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ce9644 com.google.android.feedback/10172} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{356e32d com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{704a062 com.google.android.apps.photos/10168} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{da816c4 com.google.android.calendar/10161} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3a255f3 com.google.android.documentsui/10096} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f40d2b0 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2eb8529 com.android.systemui.emulation.pixel_6_pro/10041} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79060ae com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a825e4f com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{25869dc com.android.systemui.emulation.pixel_9_pro/10023} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c0e4ae5 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f05d9ba com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{db0906b com.android.providers.partnerbookmarks/10113} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{df047c8 com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ddb061 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{327d786 com.android.phone.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{345c847 com.android.imsserviceentitlement/10137} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5a61874 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e3f19d com.google.android.healthconnect.controller/10206} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{119e612 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca1e3 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{74647e0 com.android.internal.emulation.pixel_4_xl/10037} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a130a99 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ac515e com.android.bookmarkprovider/10112} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dd793f com.google.android.overlay.pixelconfigcommon/10002} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ef8020c com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10044} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{180b755 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c68256a com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+01-13 19:50:27.925   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a59c9d3 com.google.android.apps.wallpaper/10177} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{feb6910 com.google.android.odad/10133} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{39ecc09 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bdce0e com.android.systemui.emulation.pixel_9_pro_xl/10032} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66d302f com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{486063c com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{15f1fc5 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{88cbd1a com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a6a04b com.android.storagemanager.auto_generated_rro_product__/10019} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dcb4a28 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{316f341 com.android.phone.auto_generated_rro_product__/10017} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{42990e6 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7bcf627 android.auto_generated_rro_product__/10003} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79ee0d4 com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1e827d android.auto_generated_rro_vendor__/10085} BLOCKED
+01-13 19:50:27.926   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{56dd572 com.google.android.apps.restore/10138} BLOCKED
+01-13 19:50:27.926  4272  4272 D nativeloader: Configuring clns-8 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/lib/x86_64:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/lib/x86_64, permitted_path=/data:/mnt/expand
+01-13 19:50:27.929  4272  4272 D nativeloader: Configuring clns-9 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/lib/x86_64:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/lib/x86_64, permitted_path=/data:/mnt/expand
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{559c8b6 com.android.cts.priv.ctsshim/10199} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52619b7 com.google.android.youtube/10166} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{798e524 com.android.internal.display.cutout.emulation.corner/10009} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{fc2b88d com.android.internal.display.cutout.emulation.double/10079} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{431ba42 com.google.android.googlequicksearchbox/10143} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f89a53 com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8112f90 com.google.android.ext.shared/10117} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52f5089 com.android.virtualmachine.res/10190} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2a5388e com.android.managedprovisioning.auto_generated_rro_product__/10030} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{36888af com.android.carrierconfig.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{381b4bc com.google.android.server.deviceconfig.resources/10205} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8b36c45 com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1c04f9a com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{23f00cb com.android.systemui.emulation.pixel_fold/10022} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1360a8 com.android.providers.telephony.auto_generated_characteristics_rro/10026} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca387c1 com.android.simappdialog.auto_generated_rro_product__/10010} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{543cb66 com.android.htmlviewer/10116} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cbadea7 com.google.android.health.connect.backuprestore/10207} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{791df54 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a3137f2 com.google.android.soundpicker/10164} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d2cbe43 com.google.android.marvin.talkbackoverlay/10087} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8d79cc0 com.google.android.configupdater/10135} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2106df9 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a16e13e com.android.internal.emulation.pixel_6_pro/10067} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{852fb9f com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ff9c4ec com.android.internal.emulation.pixel_8_pro/10047} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1e0f0b5 com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{71bd34a com.android.internal.emulation.pixel_3a/10014} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{675b2bb com.android.internal.emulation.pixel_4a/10039} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{43443d8 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fce331 com.android.internal.emulation.pixel_7a/10073} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ccbda16 com.android.internal.emulation.pixel_8a/10007} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{242bf97 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{295c584 com.google.android.apps.safetyhub/10129} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40b816d com.google.android.hotspot2.osulogin/10186} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a381a2 com.android.simappdialog/10120} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{969be33 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86bb5f0 com.android.internal.display.cutout.emulation.tall/10006} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eebc769 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{55c15ee com.android.camera2/10157} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{af80a8f com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86e411c com.android.systemui.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6707125 com.google.android.deskclock/10148} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7f7a2fa com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f74c0ab com.google.android.as/10136} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6ac5308 com.google.android.gm/10163} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8dbfaa1 com.android.compos.payload/10184} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{58cf4c6 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6bcbc87 com.android.systemui.emulation.pixel_4/10034} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{73797b4 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c1c9fdd com.android.systemui.emulation.pixel_6/10038} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2d39752 com.android.systemui.emulation.pixel_7/10035} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79e9a23 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{b907b20 com.android.systemui.emulation.pixel_9/10040} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cc85cd9 com.android.printspooler/10126} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66fd69e com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d36b57f com.android.dreams.basic/10114} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ad2294c com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d8ed95 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{afebeaa com.google.android.as.oss/10131} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e0b2a9b com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9e8e38 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a27ce11 com.google.android.devicelockcontroller/10208} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5e21b76 com.google.android.dialer/10130} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8e7d577 com.android.internal.emulation.pixel_3/10020} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eca55e4 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4aa3a4d com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ecc7902 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{37a5213 com.android.internal.emulation.pixel_7/10018} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc8ec50 com.android.internal.emulation.pixel_8/10036} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c6d2e49 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 19:50:27.930  4272  4272 W app.lockin: ClassLoaderContext shared library size mismatch. Expected=2, found=3 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.apk*2732204121:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk*2201678465])
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40d234e com.google.android.captiveportallogin/10119} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6adfc6f android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7d87d7c com.google.android.appsearch.apk/10192} BLOCKED
+01-13 19:50:27.930   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7516605 com.android.musicfx/10093} BLOCKED
+01-13 19:50:27.932  4272  4272 W app.lockin: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.apk*2732204121:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk*2201678465])
+01-13 19:50:27.934  4272  4272 W app.lockin: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.apk*2732204121:/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk*2201678465])
+01-13 19:50:27.935  4272  4272 W ziparchive: Unable to open '/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.dm': No such file or directory
+01-13 19:50:27.935  4272  4272 W ziparchive: Unable to open '/data/app/~~8OhFOc5ssfhTIPAolm1tMQ==/app.lockin.test-QtVjbkZHpoRML0bwwuPBrg==/base.dm': No such file or directory
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79c265a com.google.android.apps.docs/10162} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{271db30 com.google.android.apps.maps/10152} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4c7f08b com.google.android.markup/10150} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{aedf568 com.google.android.webview/10151} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e875d81 com.google.android.rkpdapp/10197} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e64e26 com.google.android.contacts/10158} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5430a67 com.android.server.telecom.auto_generated_rro_product__/10045} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d610014 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3cb50bd com.google.android.overlay.googleconfig/10082} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f5926b2 com.android.chrome/10145} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{26be603 com.android.bips.auto_generated_rro_product__/10051} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1580980 com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e613bb9 com.google.android.tag/10099} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9aefbfe com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bcdf5f com.google.android.partnersetup/10132} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2f43dac com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{bd0da75 com.google.android.apps.nexuslauncher/10179} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5fada0a com.android.theme.font.notoserifsource/10050} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fa127b com.google.android.safetycenter.resources/10203} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3d8898 com.android.internal.display.cutout.emulation.waterfall/10031} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{61a8f1 com.android.internal.systemui.navbar.transparent/10066} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6748cd6 com.google.android.connectivity.resources/10198} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{60d5b57 com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ce9644 com.google.android.feedback/10172} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{356e32d com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{704a062 com.google.android.apps.photos/10168} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{da816c4 com.google.android.calendar/10161} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3a255f3 com.google.android.documentsui/10096} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f40d2b0 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2eb8529 com.android.systemui.emulation.pixel_6_pro/10041} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79060ae com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a825e4f com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{25869dc com.android.systemui.emulation.pixel_9_pro/10023} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c0e4ae5 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f05d9ba com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 19:50:27.939   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{db0906b com.android.providers.partnerbookmarks/10113} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{df047c8 com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ddb061 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{327d786 com.android.phone.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{345c847 com.android.imsserviceentitlement/10137} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5a61874 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e3f19d com.google.android.healthconnect.controller/10206} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{119e612 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca1e3 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{74647e0 com.android.internal.emulation.pixel_4_xl/10037} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a130a99 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ac515e com.android.bookmarkprovider/10112} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dd793f com.google.android.overlay.pixelconfigcommon/10002} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ef8020c com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10044} BLOCKED
+01-13 19:50:27.940   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{180b755 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c68256a com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dba6a5b com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{22932f8 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ce273d1 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5b2e36 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ade4724 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ab5137 com.google.android.uwb.resources/10196} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{429728d com.android.cts.ctsshim/10200} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3a86a4 com.google.android.wifi.resources/10185} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc97c0d com.google.android.wifi.dialog/10187} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a3f7c2 com.android.wallpaper/10176} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e2b50df com.android.microdroid.empty_payload/10191} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a59c9d3 com.google.android.apps.wallpaper/10177} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{feb6910 com.google.android.odad/10133} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{39ecc09 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bdce0e com.android.systemui.emulation.pixel_9_pro_xl/10032} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66d302f com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{486063c com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{15f1fc5 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{88cbd1a com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a6a04b com.android.storagemanager.auto_generated_rro_product__/10019} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dcb4a28 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{316f341 com.android.phone.auto_generated_rro_product__/10017} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{42990e6 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7bcf627 android.auto_generated_rro_product__/10003} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79ee0d4 com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1e827d android.auto_generated_rro_vendor__/10085} BLOCKED
+01-13 19:50:27.941   580  1884 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{56dd572 com.google.android.apps.restore/10138} BLOCKED
+01-13 19:50:27.970  4272  4272 W ziparchive: Unable to open '/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.dm': No such file or directory
+01-13 19:50:27.970  4272  4272 W ziparchive: Unable to open '/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.dm': No such file or directory
+01-13 19:50:28.339   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{559c8b6 com.android.cts.priv.ctsshim/10199} BLOCKED
+01-13 19:50:28.340   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52619b7 com.google.android.youtube/10166} BLOCKED
+01-13 19:50:28.341   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{798e524 com.android.internal.display.cutout.emulation.corner/10009} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{fc2b88d com.android.internal.display.cutout.emulation.double/10079} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{431ba42 com.google.android.googlequicksearchbox/10143} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f89a53 com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8112f90 com.google.android.ext.shared/10117} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{52f5089 com.android.virtualmachine.res/10190} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2a5388e com.android.managedprovisioning.auto_generated_rro_product__/10030} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{36888af com.android.carrierconfig.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{381b4bc com.google.android.server.deviceconfig.resources/10205} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8b36c45 com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1c04f9a com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{23f00cb com.android.systemui.emulation.pixel_fold/10022} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1360a8 com.android.providers.telephony.auto_generated_characteristics_rro/10026} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca387c1 com.android.simappdialog.auto_generated_rro_product__/10010} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{543cb66 com.android.htmlviewer/10116} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cbadea7 com.google.android.health.connect.backuprestore/10207} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{791df54 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a3137f2 com.google.android.soundpicker/10164} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d2cbe43 com.google.android.marvin.talkbackoverlay/10087} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8d79cc0 com.google.android.configupdater/10135} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2106df9 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a16e13e com.android.internal.emulation.pixel_6_pro/10067} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{852fb9f com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ff9c4ec com.android.internal.emulation.pixel_8_pro/10047} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1e0f0b5 com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{71bd34a com.android.internal.emulation.pixel_3a/10014} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{675b2bb com.android.internal.emulation.pixel_4a/10039} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{43443d8 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fce331 com.android.internal.emulation.pixel_7a/10073} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ccbda16 com.android.internal.emulation.pixel_8a/10007} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{242bf97 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{295c584 com.google.android.apps.safetyhub/10129} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40b816d com.google.android.hotspot2.osulogin/10186} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a381a2 com.android.simappdialog/10120} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{969be33 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86bb5f0 com.android.internal.display.cutout.emulation.tall/10006} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eebc769 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{55c15ee com.android.camera2/10157} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{af80a8f com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{86e411c com.android.systemui.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6707125 com.google.android.deskclock/10148} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7f7a2fa com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f74c0ab com.google.android.as/10136} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6ac5308 com.google.android.gm/10163} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8dbfaa1 com.android.compos.payload/10184} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{58cf4c6 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6bcbc87 com.android.systemui.emulation.pixel_4/10034} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{73797b4 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c1c9fdd com.android.systemui.emulation.pixel_6/10038} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2d39752 com.android.systemui.emulation.pixel_7/10035} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79e9a23 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{b907b20 com.android.systemui.emulation.pixel_9/10040} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{cc85cd9 com.android.printspooler/10126} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66fd69e com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d36b57f com.android.dreams.basic/10114} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ad2294c com.google.android.networkstack.tethering.emulator/10029} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d8ed95 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{afebeaa com.google.android.as.oss/10131} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e0b2a9b com.android.traceur.auto_generated_rro_product__/10028} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9e8e38 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a27ce11 com.google.android.devicelockcontroller/10208} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5e21b76 com.google.android.dialer/10130} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{8e7d577 com.android.internal.emulation.pixel_3/10020} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{eca55e4 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4aa3a4d com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ecc7902 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{37a5213 com.android.internal.emulation.pixel_7/10018} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc8ec50 com.android.internal.emulation.pixel_8/10036} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c6d2e49 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{40d234e com.google.android.captiveportallogin/10119} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6adfc6f android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7d87d7c com.google.android.appsearch.apk/10192} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7516605 com.android.musicfx/10093} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79c265a com.google.android.apps.docs/10162} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{271db30 com.google.android.apps.maps/10152} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4c7f08b com.google.android.markup/10150} BLOCKED
+01-13 19:50:28.343   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{aedf568 com.google.android.webview/10151} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e875d81 com.google.android.rkpdapp/10197} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e64e26 com.google.android.contacts/10158} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5430a67 com.android.server.telecom.auto_generated_rro_product__/10045} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d610014 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3cb50bd com.google.android.overlay.googleconfig/10082} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f5926b2 com.android.chrome/10145} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{26be603 com.android.bips.auto_generated_rro_product__/10051} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1580980 com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e613bb9 com.google.android.tag/10099} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{9aefbfe com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bcdf5f com.google.android.partnersetup/10132} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2f43dac com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{bd0da75 com.google.android.apps.nexuslauncher/10179} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5fada0a com.android.theme.font.notoserifsource/10050} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7fa127b com.google.android.safetycenter.resources/10203} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3d8898 com.android.internal.display.cutout.emulation.waterfall/10031} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{61a8f1 com.android.internal.systemui.navbar.transparent/10066} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{6748cd6 com.google.android.connectivity.resources/10198} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{60d5b57 com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ce9644 com.google.android.feedback/10172} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{356e32d com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{704a062 com.google.android.apps.photos/10168} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{da816c4 com.google.android.calendar/10161} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{3a255f3 com.google.android.documentsui/10096} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f40d2b0 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2eb8529 com.android.systemui.emulation.pixel_6_pro/10041} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79060ae com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a825e4f com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{25869dc com.android.systemui.emulation.pixel_9_pro/10023} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c0e4ae5 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f05d9ba com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{db0906b com.android.providers.partnerbookmarks/10113} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{df047c8 com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1ddb061 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{327d786 com.android.phone.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{345c847 com.android.imsserviceentitlement/10137} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5a61874 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e3f19d com.google.android.healthconnect.controller/10206} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{119e612 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ca1e3 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{74647e0 com.android.internal.emulation.pixel_4_xl/10037} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a130a99 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ac515e com.android.bookmarkprovider/10112} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dd793f com.google.android.overlay.pixelconfigcommon/10002} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ef8020c com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10044} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{180b755 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{c68256a com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dba6a5b com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{22932f8 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ce273d1 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5b2e36 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{ade4724 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{2ab5137 com.google.android.uwb.resources/10196} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{429728d com.android.cts.ctsshim/10200} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{d3a86a4 com.google.android.wifi.resources/10185} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dc97c0d com.google.android.wifi.dialog/10187} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a3f7c2 com.android.wallpaper/10176} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{e2b50df com.android.microdroid.empty_payload/10191} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a59c9d3 com.google.android.apps.wallpaper/10177} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{feb6910 com.google.android.odad/10133} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{39ecc09 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{4bdce0e com.android.systemui.emulation.pixel_9_pro_xl/10032} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{66d302f com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{486063c com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{15f1fc5 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{88cbd1a com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1a6a04b com.android.storagemanager.auto_generated_rro_product__/10019} BLOCKED
+01-13 19:50:28.344   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{dcb4a28 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{316f341 com.android.phone.auto_generated_rro_product__/10017} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{42990e6 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{7bcf627 android.auto_generated_rro_product__/10003} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{79ee0d4 com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{f1e827d android.auto_generated_rro_vendor__/10085} BLOCKED
+01-13 19:50:28.345   580  1982 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{56dd572 com.google.android.apps.restore/10138} BLOCKED
+01-13 19:50:28.360  4272  4272 I AndroidJUnitRunner: newApplication app.lockin.LockIn
+01-13 19:50:28.707   580   641 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:28.707   580   641 I AppsFilter: interaction: PackageSetting{68f912c app.lockin.test/10210} -> PackageSetting{a1fdefd com.google.android.apps.messaging/10139} BLOCKED
+01-13 19:50:28.707   580   641 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{5b2e36 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 19:50:28.707   580   641 I AppsFilter: interaction: PackageSetting{68f912c app.lockin.test/10210} -> PackageSetting{5b2e36 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 19:50:28.929  4272  4317 I TestRunner: started: t23_images_logicielles(app.lockin.TourTest)
+01-13 19:50:29.628   580  1080 V SplashScreenExceptionList: SplashScreen checking exception for package app.lockin (target sdk:35) -> false
+01-13 19:50:29.655   986  1023 V WindowManagerShell: Transition requested (#17): android.os.BinderProxy@29c0120 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=app.lockin/.MainActivity } baseActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} topActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} origActivity=null realActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} numActivities=1 lastActiveTime=72293 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3846ad9} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 83 - 0, 0) topActivityInfo=ActivityInfo{4c5cc9e app.lockin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1560 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+01-13 19:50:29.678   580  1080 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=app.lockin/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10209 (BAL_ALLOW_PERMISSION) result code=0
+01-13 19:50:29.688  4272  4317 D UiDevice: Waiting 20000ms for SearchCondition[hasObject=BySelector [PKG='\Qapp.lockin\E']].
+01-13 19:50:29.688  4272  4317 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.lockin\E'].
+01-13 19:50:29.800   580   601 D CoreBackPreview: Window{d72ba09 u0 Splash Screen app.lockin}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9baa141, mPriority=0, mIsAnimationCallback=false}
+01-13 19:50:29.922  1238  1238 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=8, baseIntent=Intent { flg=0x10008000 cmp=app.lockin/.MainActivity }
+01-13 19:50:29.953   580   605 V WindowManager: Sent Transition (#17) createdAt=01-13 19:50:29.609 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=app.lockin/.MainActivity } baseActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} topActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} origActivity=null realActivity=ComponentInfo{app.lockin/app.lockin.MainActivity} numActivities=1 lastActiveTime=72293 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a7cb358 Task{8b60555 #8 type=standard A=10209:app.lockin}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 83 - 0, 0) topActivityInfo=ActivityInfo{3cd5cb1 app.lockin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1560 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+01-13 19:50:29.956   580   605 V WindowManager:         {WCT{RemoteToken{a7cb358 Task{8b60555 #8 type=standard A=10209:app.lockin}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xd67d6ca sb=Rect(0, 0 - 720, 1560) eb=Rect(0, 0 - 720, 1560) d=0 taskParent=-1},
+01-13 19:50:30.023  4272  4272 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@15557b1 in: PRE_ON_CREATE
+01-13 19:50:30.207  4272  4272 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@15557b1 in: CREATED
+01-13 19:50:30.207  4272  4272 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@15557b1 in: STARTED
+01-13 19:50:30.225  4272  4272 D LifecycleMonitor: Lifecycle status change: app.lockin.MainActivity@15557b1 in: RESUMED
+01-13 19:50:30.705  4272  4317 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.lockin\E'].
+01-13 19:50:30.892  4272  4317 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.lockin\E'].
+01-13 19:50:30.907  4272  4272 W app.lockin: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 19:50:30.907  4272  4272 W app.lockin: Common causes for lock verification issues are non-optimized dex code
+01-13 19:50:30.907  4272  4272 W app.lockin: and incorrect proguard optimizations.
+01-13 19:50:30.907  4272  4272 W app.lockin: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+01-13 19:50:30.908  4272  4272 W app.lockin: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 19:50:30.908  4272  4272 W app.lockin: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 19:50:30.908  4272  4272 W app.lockin: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+01-13 19:50:30.937   580  1982 D CoreBackPreview: Window{513f701 u0 app.lockin/app.lockin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d00d8d5, mPriority=0, mIsAnimationCallback=false}
+01-13 19:50:31.021  4272  4317 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.lockin\E'].
+01-13 19:50:31.050  4272  4272 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+01-13 19:50:31.632  4272  4280 I app.lockin: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+01-13 19:50:32.800   580   605 W ziparchive: Unable to open '/data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.dm': No such file or directory
+01-13 19:50:32.801   580   605 I ActivityTaskManager: Displayed app.lockin/.MainActivity for user 0: +3s181ms
+01-13 19:50:34.122   986  1401 I HWUI    : Davey! duration=920ms; Flags=0, FrameTimelineVsyncId=13228, IntendedVsync=75453585559, Vsync=75470252225, InputEventId=0, HandleInputStart=75484244031, AnimationStart=75484244412, PerformTraversalsStart=75484495975, DrawStart=75484518909, FrameDeadline=75820252211, FrameInterval=75484241618, FrameStartTime=16666666, SyncQueued=75484587431, SyncStart=75797716892, IssueDrawCommandsStart=75797759695, SwapBuffers=76553317135, FrameCompleted=76687158859, DequeueBufferDuration=2754, QueueBufferDuration=186136, GpuCompleted=76687158859, SwapBuffersCompleted=76678927834, DisplayPresentTime=0, CommandSubmissionCompleted=76553317135, 
+01-13 19:50:34.177   580  1620 D CoreBackPreview: Window{d72ba09 u0 Splash Screen app.lockin EXITING}: Setting back callback null
+01-13 19:50:34.189   580  1875 W InputManager-JNI: Input channel object 'd72ba09 Splash Screen app.lockin (client)' was disposed without first being removed with the input manager!
+01-13 19:50:34.409  4272  4339 I HWUI    : Davey! duration=3332ms; Flags=1, FrameTimelineVsyncId=13183, IntendedVsync=73703585629, Vsync=73753585627, InputEventId=0, HandleInputStart=73760103676, AnimationStart=73760104898, PerformTraversalsStart=73922017504, DrawStart=74408393915, FrameDeadline=73720252295, FrameInterval=73760094212, FrameStartTime=16666666, SyncQueued=74440710405, SyncStart=74441834257, IssueDrawCommandsStart=74445380142, SwapBuffers=76808953642, FrameCompleted=77037122867, DequeueBufferDuration=2925, QueueBufferDuration=153458, GpuCompleted=77037122867, SwapBuffersCompleted=77023585450, DisplayPresentTime=72904454231359566, CommandSubmissionCompleted=76808953642, 
+01-13 19:50:34.433  4272  4272 I Choreographer: Skipped 189 frames!  The application may be doing too much work on its main thread.
+01-13 19:50:34.577  4272  4391 D ProfileInstaller: Installing profile for app.lockin
+01-13 19:50:34.614  4272  4289 I HWUI    : Davey! duration=3327ms; Flags=0, FrameTimelineVsyncId=13191, IntendedVsync=73920252287, Vsync=77070252161, InputEventId=0, HandleInputStart=77093197702, AnimationStart=77093199515, PerformTraversalsStart=77129902412, DrawStart=77129970593, FrameDeadline=77070252161, FrameInterval=77078346781, FrameStartTime=16666666, SyncQueued=77136968544, SyncStart=77142972190, IssueDrawCommandsStart=77143045209, SwapBuffers=77155146831, FrameCompleted=77253743065, DequeueBufferDuration=2443, QueueBufferDuration=277452, GpuCompleted=77253743065, SwapBuffersCompleted=77238781385, DisplayPresentTime=144115222452437076, CommandSubmissionCompleted=77155146831, 
+01-13 19:50:34.619   580   714 I ImeTracker: app.lockin:188309b8: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+01-13 19:50:34.619   580   714 I ImeTracker: app.lockin:188309b8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-13 19:50:34.656  1412  1412 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.lockin, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+01-13 19:50:34.739   580  1620 W PackageConfigPersister: App-specific configuration not found for packageName: app.lockin and userId: 0
+01-13 19:50:34.827  4272  4280 I app.lockin: Compiler allocated 5191KB to compile void app.lockin.ui.screens.DayKt$DayScreen$1.invoke(androidx.compose.foundation.layout.BoxWithConstraintsScope, androidx.compose.runtime.Composer, int)
+01-13 19:50:35.032   166   166 I lowmemorykiller: lmkd data connection established
+01-13 19:50:35.065   166   166 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-13 19:50:35.066   166   166 I lowmemorykiller: Properties reinitilized
+01-13 19:50:35.066  4433  4433 I lowmemorykiller: lmkd updated properties successfully
+01-13 19:50:35.066   166   166 I lowmemorykiller: lmkd data connection dropped
+01-13 19:50:35.066   166   166 I lowmemorykiller: closing lmkd data connection
+01-13 19:50:35.192  4272  4292 I HWUI    : Davey! duration=716ms; Flags=0, FrameTimelineVsyncId=13445, IntendedVsync=77103585493, Vsync=77253585487, InputEventId=0, HandleInputStart=77275043183, AnimationStart=77275044445, PerformTraversalsStart=77277375553, DrawStart=77277437785, FrameDeadline=77286918819, FrameInterval=77267450890, FrameStartTime=16666666, SyncQueued=77505175405, SyncStart=77505368972, IssueDrawCommandsStart=77506468713, SwapBuffers=77653931925, FrameCompleted=77820446182, DequeueBufferDuration=2243, QueueBufferDuration=153187, GpuCompleted=77820446182, SwapBuffersCompleted=77809574444, DisplayPresentTime=0, CommandSubmissionCompleted=77653931925, 
+01-13 19:50:35.753  4272  4289 I HWUI    : Davey! duration=831ms; Flags=0, FrameTimelineVsyncId=13483, IntendedVsync=77286918819, Vsync=77570252141, InputEventId=0, HandleInputStart=77577437448, AnimationStart=77577439011, PerformTraversalsStart=77580401525, DrawStart=77580451339, FrameDeadline=77853585463, FrameInterval=77575951023, FrameStartTime=16666666, SyncQueued=77584436151, SyncStart=77809601975, IssueDrawCommandsStart=77809778147, SwapBuffers=78138856106, FrameCompleted=78344083473, DequeueBufferDuration=3926, QueueBufferDuration=2893502, GpuCompleted=78343941482, SwapBuffersCompleted=78344083473, DisplayPresentTime=0, CommandSubmissionCompleted=78138856106, 
+01-13 19:50:36.535  4272  4272 I Choreographer: Skipped 46 frames!  The application may be doing too much work on its main thread.
+01-13 19:50:36.574  4272  4289 I HWUI    : Davey! duration=1203ms; Flags=0, FrameTimelineVsyncId=13521, IntendedVsync=77586918807, Vsync=77953585459, InputEventId=0, HandleInputStart=77958639987, AnimationStart=77958641359, PerformTraversalsStart=77960149827, DrawStart=77960202736, FrameDeadline=78370252109, FrameInterval=77958325160, FrameStartTime=16666666, SyncQueued=77961121308, SyncStart=78344110543, IssueDrawCommandsStart=78344219394, SwapBuffers=78994865713, FrameCompleted=79173235658, DequeueBufferDuration=2995, QueueBufferDuration=140178, GpuCompleted=79173182299, SwapBuffersCompleted=79173235658, DisplayPresentTime=0, CommandSubmissionCompleted=78994865713, 
+01-13 19:50:37.059  4272  4289 I HWUI    : Davey! duration=885ms; Flags=0, FrameTimelineVsyncId=13543, IntendedVsync=77970252125, Vsync=78386918775, InputEventId=0, HandleInputStart=78395596290, AnimationStart=78395597622, PerformTraversalsStart=78397028404, DrawStart=78397077187, FrameDeadline=79203585409, FrameInterval=78395443703, FrameStartTime=16666666, SyncQueued=78397497811, SyncStart=79177070336, IssueDrawCommandsStart=79177160130, SwapBuffers=79474739677, FrameCompleted=79635290494, DequeueBufferDuration=4437, QueueBufferDuration=3396930, GpuCompleted=79635192518, SwapBuffersCompleted=79635290494, DisplayPresentTime=72904454231491824, CommandSubmissionCompleted=79474739677, 
+01-13 19:50:37.076  4272  4272 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-13 19:50:37.182  4272  4289 I HWUI    : Davey! duration=1014ms; Flags=0, FrameTimelineVsyncId=13558, IntendedVsync=78403585441, Vsync=79170252077, InputEventId=0, HandleInputStart=79187282516, AnimationStart=79187284138, PerformTraversalsStart=79198555258, DrawStart=79198645753, FrameDeadline=79653585391, FrameInterval=79180758377, FrameStartTime=16666666, SyncQueued=79242427752, SyncStart=79635368810, IssueDrawCommandsStart=79693988194, SwapBuffers=79695323074, FrameCompleted=79811156073, DequeueBufferDuration=3175, QueueBufferDuration=553792, GpuCompleted=79811087011, SwapBuffersCompleted=79811156073, DisplayPresentTime=72057628414509167, CommandSubmissionCompleted=79695323074, 
+01-13 19:50:38.020   986  1000 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk' with 2 weak references
+01-13 19:50:38.070  4272  4281 I app.lockin: NativeAlloc concurrent mark compact GC freed 6138KB AllocSpace bytes, 8(180KB) LOS objects, 49% free, 6244KB/12MB, paused 346us,10.437ms total 536.897ms
+01-13 19:50:38.385  1480  1486 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk' with 1 weak references
+01-13 19:50:42.724   580   641 I AppsFilter: interaction: PackageSetting{d8436ce app.lockin/10209} -> PackageSetting{1c381a9 com.google.android.as/10136} BLOCKED
+01-13 19:50:42.724   580   641 I AppsFilter: interaction: PackageSetting{68f912c app.lockin.test/10210} -> PackageSetting{1c381a9 com.google.android.as/10136} BLOCKED
+01-13 19:50:47.414  4272  4317 W app.lockin: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (blocked,test-api, reflection, allowed)
+01-13 19:50:49.171  4272  4272 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+01-13 19:50:49.182  4272  4289 I HWUI    : Davey! duration=948ms; Flags=0, FrameTimelineVsyncId=15004, IntendedVsync=90803584945, Vsync=91036918269, InputEventId=0, HandleInputStart=91040093838, AnimationStart=91040094840, PerformTraversalsStart=91055524099, DrawStart=91055582766, FrameDeadline=91170251597, FrameInterval=91039873461, FrameStartTime=16666666, SyncQueued=91060252954, SyncStart=91130732332, IssueDrawCommandsStart=91138538352, SwapBuffers=91585256811, FrameCompleted=91822538965, DequeueBufferDuration=2805, QueueBufferDuration=158936, GpuCompleted=91822538965, SwapBuffersCompleted=91811117011, DisplayPresentTime=0, CommandSubmissionCompleted=91585256811, 
+01-13 19:50:49.556  4272  4289 I HWUI    : Davey! duration=945ms; Flags=0, FrameTimelineVsyncId=15027, IntendedVsync=91153584931, Vsync=91803584905, InputEventId=0, HandleInputStart=91833353278, AnimationStart=91833354931, PerformTraversalsStart=91834263378, DrawStart=91834311289, FrameDeadline=91953584899, FrameInterval=91816748325, FrameStartTime=16666666, SyncQueued=91835238715, SyncStart=91919808211, IssueDrawCommandsStart=91920177739, SwapBuffers=91977178547, FrameCompleted=92183261203, DequeueBufferDuration=2914, QueueBufferDuration=152787, GpuCompleted=92183185070, SwapBuffersCompleted=92183261203, DisplayPresentTime=0, CommandSubmissionCompleted=91977178547, 
+01-13 19:50:50.854  1480  1486 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~pwCHRWd7mwL4Sj5IR1j_VQ==/app.lockin-lB57CHIbQpvvsNSlTFrrLg==/base.apk' with 1 weak references
