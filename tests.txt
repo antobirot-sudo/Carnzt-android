@@ -1,0 +1,40 @@
+++ head -1
+++ which -a adb
++ timeout 660 /usr/local/lib/android/sdk/platform-tools/adb shell am instrument -w -r -e class app.lockin.TourTest#t01_ouverture,app.lockin.TourTest#t02_lancement app.lockin.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+app.lockin.TourTest:
+INSTRUMENTATION_STATUS: test=t01_ouverture
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t01_ouverture
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t02_lancement
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.lockin.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t02_lancement
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 466.461
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1
