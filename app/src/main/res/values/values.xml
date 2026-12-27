@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIVAL</string>
+    <string name="w_eau">Eau</string>
+    <string name="w_eau_texte">Le total du jour et un verre en un appui.</string>
+    <string name="w_nuit">Sommeil</string>
+    <string name="w_nuit_texte">Ta dernière nuit notée.</string>
+    <string name="w_sport">Sport</string>
+    <string name="w_sport_texte">La prochaine séance, prête à partir.</string>
+    <string name="w_minuteur">Minuteur</string>
+    <string name="w_minuteur_texte">Le temps restant, sans ouvrir l’app.</string>
+    <string name="w_jour">Journée</string>
+    <string name="w_jour_texte">Sommeil, eau et sport du jour.</string>
+    <string name="w_nival">NIVAL</string>
+    <string name="w_nival_texte">Le paysage, la journée et la prochaine séance.</string>
+    <color name="profond">#650C29</color>
+    <color name="encre">#2B2F45</color>
+    <color name="brume">#DDE5F2</color>
+    <style name="Theme.Nival" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brume</item>
+        <item name="android:colorPrimary">#810E32</item>
+        <item name="android:colorAccent">#810E32</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <style name="Theme.Nival.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brume</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nival</item>
+    </style>
+</resources>

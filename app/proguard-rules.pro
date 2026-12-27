@@ -1,0 +1,3 @@
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers class app.nival.** { *** Companion; }
+-keepclasseswithmembers class app.nival.** { kotlinx.serialization.KSerializer serializer(...); }

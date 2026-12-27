@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="280dp" android:minHeight="300dp" android:minResizeWidth="280dp" android:minResizeHeight="300dp" android:targetCellWidth="4" android:targetCellHeight="4" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" android:initialLayout="@layout/glance_default_loading_layout" android:description="@string/w_nival_texte" android:previewImage="@drawable/p_nival" />
