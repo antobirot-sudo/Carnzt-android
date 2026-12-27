@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nival.StatsTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T14:28:32.561Z" hostname="ip-10-0-134-83" time="0.117">
+  <properties/>
+  <testcase name="31 minutes a 5 min par km font 6,20 km" classname="app.nival.StatsTest" time="0.017"/>
+  <testcase name="la nuit du changement d'heure compte les heures reelles" classname="app.nival.StatsTest" time="0.009"/>
+  <testcase name="le tableau protege les separateurs" classname="app.nival.StatsTest" time="0.015"/>
+  <testcase name="aucune charge de depart ne depasse la barre a vide" classname="app.nival.StatsTest" time="0.001"/>
+  <testcase name="une sauvegarde se relit a l'identique et tolere des champs inconnus" classname="app.nival.StatsTest" time="0.018"/>
+  <testcase name="la comparaison a quatorze jours demande des conditions comparables" classname="app.nival.StatsTest" time="0.007"/>
+  <testcase name="le total de la semaine egale la somme des seances" classname="app.nival.StatsTest" time="0.004"/>
+  <testcase name="le record garde sa premiere date" classname="app.nival.StatsTest" time="0.006"/>
+  <testcase name="deux siestes n'entrent pas dans la moyenne des nuits" classname="app.nival.StatsTest" time="0.0"/>
+  <testcase name="une absence de donnee n'est jamais un zero" classname="app.nival.StatsTest" time="0.004"/>
+  <testcase name="le repere de sommeil suit l'age" classname="app.nival.StatsTest" time="0.001"/>
+  <testcase name="une seance a cheval sur minuit reste entiere le jour du depart" classname="app.nival.StatsTest" time="0.0"/>
+  <testcase name="de 22 h 06 a 6 h 30 la nuit dure 8 h 24 et appartient au reveil" classname="app.nival.StatsTest" time="0.0"/>
+  <testcase name="l'heure moyenne passe minuit sans se tromper" classname="app.nival.StatsTest" time="0.0"/>
+  <testcase name="la distance nagee vient des longueurs" classname="app.nival.StatsTest" time="0.002"/>
+  <testcase name="les periodes couvrent exactement leurs jours" classname="app.nival.StatsTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
