@@ -1,0 +1,28 @@
+Starting: Intent { cmp=app.nival/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.nival/.MainActivity
+TotalTime: 1619
+WaitTime: 1625
+Complete
+Starting: Intent { cmp=app.nival/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.nival/.MainActivity
+TotalTime: 1255
+WaitTime: 1279
+Complete
+Starting: Intent { cmp=app.nival/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.nival/.MainActivity
+TotalTime: 1551
+WaitTime: 1553
+Complete
+Starting: Intent { cmp=app.nival/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.nival/.MainActivity
+TotalTime: 1764
+WaitTime: 1772
+Complete

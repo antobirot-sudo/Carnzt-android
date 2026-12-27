@@ -1,0 +1,858 @@
+01-13 08:20:11.227   571   592 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:11.287   977  1041 W Looper  : Slow delivery took 39ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1cf2bd m=0
+01-13 08:20:11.322   571   934 D ShortcutService: changing package: app.nival.test userId0
+01-13 08:20:11.322   571   934 D ShortcutService: handlePackageChanged: app.nival.test user=0
+01-13 08:20:11.322   571   934 D ShortcutService: rescanPackageIfNeeded 0@app.nival.test, forceRescan=true , isNewApp=true
+01-13 08:20:11.322   571   934 D ShortcutService: Package app.nival.test has 0 manifest shortcut(s), and 0 share target(s)
+01-13 08:20:11.365  3520  3520 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-13 08:20:11.370  3520  3520 I AndroidRuntime: Using default boot image
+01-13 08:20:11.370  3520  3520 I AndroidRuntime: Leaving lock profiling enabled
+01-13 08:20:11.404  1164  1164 D CarrierSvcBindHelper: onPackageAdded: app.nival.test
+01-13 08:20:11.510  1518  1518 I AiAiEcho: AppFetcherImpl onPackageChanged app.nival.test.
+01-13 08:20:11.512  1518  2127 I AiAiEcho: AppIndexer Package:[app.nival.test] UserProfile:[0] Enabled:[true].
+01-13 08:20:11.512  1518  2127 I AiAiEcho: AppFetcherImplV2 updateApps package:[app.nival.test], userId:[0], reason:[package is updated.].
+01-13 08:20:11.524  1296  1627 I FontLog : Package app.nival has no metadata [CONTEXT service_id=132 ]
+01-13 08:20:11.588  1164  1384 D ImsResolver: maybeAddedImsService, packageName: app.nival.test
+01-13 08:20:11.651  3520  3520 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+01-13 08:20:11.654  1474  1857 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package app.nival [CONTEXT service_id=258 ]
+01-13 08:20:11.661   571  1100 I ActivityManager: Force stopping app.nival appid=10209 user=0: start instr
+01-13 08:20:11.674  1164  1164 D CarrierSvcBindHelper: onPackageModified: app.nival.test
+01-13 08:20:11.687   571  1100 I AppsFilter: interaction: PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} -> PackageSetting{d960b0 app.nival/10209} BLOCKED
+01-13 08:20:11.749   571   922 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10209 package app.nival isStopped false
+01-13 08:20:11.777   571   611 I ActivityManager: Start proc 3557:app.nival/u0a209 for added application app.nival
+01-13 08:20:11.846  1164  1384 D ImsResolver: maybeAddedImsService, packageName: app.nival.test
+01-13 08:20:11.880  3557  3557 I app.nival: Late-enabling -Xcheck:jni
+01-13 08:20:11.912  3557  3557 I app.nival: Using CollectorTypeCMC GC.
+01-13 08:20:11.913  3557  3557 W app.nival: Unexpected CPU variant for x86: x86_64.
+01-13 08:20:11.913  3557  3557 W app.nival: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+01-13 08:20:12.145  1167  1188 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:12.167  1167  3479 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:12.175  3557  3557 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[app.nival]: x86_64, null instrumentation[app.nival.test]: null, null
+01-13 08:20:12.186  3557  3557 W app.nival: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+01-13 08:20:12.193  3557  3557 W app.nival: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986])
+01-13 08:20:12.194  3557  3557 W app.nival: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902])
+01-13 08:20:12.195  3557  3557 W ziparchive: Unable to open '/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.dm': No such file or directory
+01-13 08:20:12.195  3557  3557 W ziparchive: Unable to open '/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.dm': No such file or directory
+01-13 08:20:12.207  3557  3557 W ziparchive: Unable to open '/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.dm': No such file or directory
+01-13 08:20:12.207  3557  3557 W ziparchive: Unable to open '/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.dm': No such file or directory
+01-13 08:20:12.221  1296  3226 I FontLog : Package app.nival.test has no metadata [CONTEXT service_id=132 ]
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4e2d01 com.android.cts.priv.ctsshim/10196} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5a125e7 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6d3b594 com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{def983d com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b949832 com.google.android.ext.shared/10117} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d503983 com.android.virtualmachine.res/10185} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b009700 com.android.managedprovisioning.auto_generated_rro_product__/10022} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7427b39 com.android.carrierconfig.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 08:20:12.405   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff0057e com.google.android.server.deviceconfig.resources/10201} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{852eadf com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{658232c com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4691f5 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d02fb8a com.android.providers.telephony.auto_generated_characteristics_rro/10020} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9a555fb com.android.simappdialog.auto_generated_rro_product__/10009} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6ba4618 com.android.htmlviewer/10116} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d3b5871 com.google.android.health.connect.backuprestore/10199} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f9d4656 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{de956d7 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{619abc4 com.google.android.soundpicker/10164} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8dc0aad com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fbf71e2 com.google.android.configupdater/10135} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{28973 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8e7c030 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c5ba4a9 com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e6ca2e com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b7249cf com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{740af5c com.android.internal.emulation.pixel_3a/10007} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{920e265 com.android.internal.emulation.pixel_4a/10045} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7195b3a com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{873b3eb com.android.internal.emulation.pixel_7a/10076} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{cd76548 com.android.internal.emulation.pixel_8a/10013} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6423fe1 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 08:20:12.406  3557  3557 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar:/system/framework/android.test.mock.jar:/system/framework/android.test.base.jar:/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.apk:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/lib/x86_64:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/lib/x86_64:/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.apk!/lib/x86_64:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.nival
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b1f106 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dd7a3c7 com.google.android.hotspot2.osulogin/10189} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ba18df4 com.android.simappdialog/10120} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc1f91d com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4ec1792 com.android.internal.display.cutout.emulation.tall/10003} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4a0b563 com.android.internal.systemui.navbar.threebutton/10067} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{58a0a19 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3301ade com.android.systemui.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f3ca78c com.android.internal.systemui.navbar.twobutton/10002} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f1f06ea com.android.compos.payload/10208} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{74d6ddb com.android.systemui.emulation.pixel_3/10030} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5d2b078 com.android.systemui.emulation.pixel_4/10032} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{149e351 com.android.systemui.emulation.pixel_5/10074} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15ea7b6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{92b0cb7 com.android.systemui.emulation.pixel_7/10033} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1be5c24 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5f8638d com.android.systemui.emulation.pixel_9/10036} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5258942 com.android.printspooler/10124} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bd9bd53 com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4971690 com.android.dreams.basic/10113} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{94ab89 com.google.android.networkstack.tethering.emulator/10038} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{86f78e com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eb8dbaf com.google.android.as.oss/10132} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fff0bbc com.android.traceur.auto_generated_rro_product__/10029} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4937745 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{57efe9a com.google.android.devicelockcontroller/10184} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dc183cb com.google.android.dialer/10129} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b8f27a8 com.android.internal.emulation.pixel_3/10026} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{df942c1 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7be6a66 com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{16291a7 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d831654 com.android.internal.emulation.pixel_7/10016} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a9649fd com.android.internal.emulation.pixel_8/10031} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{336c6f2 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ca143 com.google.android.captiveportallogin/10119} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{22543c0 android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b0288f9 com.google.android.appsearch.apk/10200} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f66603e com.android.musicfx/10095} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dfadbec com.google.android.markup/10150} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{759bbb5 com.google.android.webview/10151} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6afcad8 com.android.server.telecom.auto_generated_rro_product__/10041} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3b75e31 com.android.phone.auto_generated_characteristics_rro/10018} BLOCKED
+01-13 08:20:12.406   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eac3916 com.google.android.overlay.googleconfig/10079} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ec2bc84 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{72ac6d com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aaad0a2 com.google.android.tag/10099} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5986133 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff11cf0 com.google.android.partnersetup/10131} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{21aa269 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f793f11 com.google.android.apps.nexuslauncher/10178} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{90954ee com.android.theme.font.notoserifsource/10047} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eeddd8f com.google.android.safetycenter.resources/10206} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{63181c com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d31fc25 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b9d1fa com.google.android.connectivity.resources/10205} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{874c3ab com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e979a08 com.google.android.feedback/10173} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ab35a1 com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{339ef87 com.google.android.documentsui/10096} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{104eb4 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2248add com.android.systemui.emulation.pixel_6_pro/10037} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fcca652 com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a3bfd23 com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebda220 com.android.systemui.emulation.pixel_9_pro/10025} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e3f7d9 com.android.carrierconfig.auto_generated_rro_product__/10010} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b6ad59e com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fc7487f com.android.providers.partnerbookmarks/10114} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{12ac04c com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c933895 com.android.providers.telephony.auto_generated_rro_product__/10035} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e2aadaa com.android.phone.auto_generated_rro_vendor__/10087} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{491ed9b com.android.imsserviceentitlement/10138} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9699538 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebbc911 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15dfa76 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{497c877 com.android.internal.emulation.pixel_4_xl/10039} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6becce4 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e02e54d com.android.bookmarkprovider/10112} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fa74802 com.google.android.overlay.pixelconfigcommon/10005} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b67513 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10042} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{60dd350 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a258949 com.android.systemui.emulation.pixel_4a/10044} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{945e24e com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4094f6f com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d04d47c com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c7dd869 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{121d55a com.google.android.uwb.resources/10187} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3bb52ee com.android.cts.ctsshim/10197} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{805738b com.google.android.wifi.resources/10188} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c08bc68 com.google.android.wifi.dialog/10190} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9901881 com.android.wallpaper/10177} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e97ed26 com.google.android.apps.wallpaper/10176} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{255bd67 com.google.android.odad/10133} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e13714 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{624bbbd com.android.systemui.emulation.pixel_9_pro_xl/10028} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b5b2 com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{976c903 com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{46656b9 com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a157afe com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{512f25f com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{36454ac com.android.phone.auto_generated_rro_product__/10008} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c8ca575 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fca490a android.auto_generated_rro_product__/10004} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{31e557b com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a180f98 android.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 08:20:12.407   571  1324 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{88f23f1 com.google.android.apps.restore/10139} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4e2d01 com.android.cts.priv.ctsshim/10196} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5a125e7 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6d3b594 com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{def983d com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b949832 com.google.android.ext.shared/10117} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d503983 com.android.virtualmachine.res/10185} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b009700 com.android.managedprovisioning.auto_generated_rro_product__/10022} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7427b39 com.android.carrierconfig.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff0057e com.google.android.server.deviceconfig.resources/10201} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{852eadf com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{658232c com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4691f5 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d02fb8a com.android.providers.telephony.auto_generated_characteristics_rro/10020} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9a555fb com.android.simappdialog.auto_generated_rro_product__/10009} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6ba4618 com.android.htmlviewer/10116} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d3b5871 com.google.android.health.connect.backuprestore/10199} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f9d4656 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{de956d7 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{619abc4 com.google.android.soundpicker/10164} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8dc0aad com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fbf71e2 com.google.android.configupdater/10135} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{28973 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8e7c030 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c5ba4a9 com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e6ca2e com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b7249cf com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{740af5c com.android.internal.emulation.pixel_3a/10007} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{920e265 com.android.internal.emulation.pixel_4a/10045} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7195b3a com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{873b3eb com.android.internal.emulation.pixel_7a/10076} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{cd76548 com.android.internal.emulation.pixel_8a/10013} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6423fe1 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b1f106 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dd7a3c7 com.google.android.hotspot2.osulogin/10189} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ba18df4 com.android.simappdialog/10120} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc1f91d com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4ec1792 com.android.internal.display.cutout.emulation.tall/10003} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4a0b563 com.android.internal.systemui.navbar.threebutton/10067} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{58a0a19 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3301ade com.android.systemui.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f3ca78c com.android.internal.systemui.navbar.twobutton/10002} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f1f06ea com.android.compos.payload/10208} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{74d6ddb com.android.systemui.emulation.pixel_3/10030} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5d2b078 com.android.systemui.emulation.pixel_4/10032} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{149e351 com.android.systemui.emulation.pixel_5/10074} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15ea7b6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{92b0cb7 com.android.systemui.emulation.pixel_7/10033} BLOCKED
+01-13 08:20:12.436   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1be5c24 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5f8638d com.android.systemui.emulation.pixel_9/10036} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5258942 com.android.printspooler/10124} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bd9bd53 com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4971690 com.android.dreams.basic/10113} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{94ab89 com.google.android.networkstack.tethering.emulator/10038} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{86f78e com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eb8dbaf com.google.android.as.oss/10132} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fff0bbc com.android.traceur.auto_generated_rro_product__/10029} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4937745 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{57efe9a com.google.android.devicelockcontroller/10184} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dc183cb com.google.android.dialer/10129} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b8f27a8 com.android.internal.emulation.pixel_3/10026} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{df942c1 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7be6a66 com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{16291a7 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d831654 com.android.internal.emulation.pixel_7/10016} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a9649fd com.android.internal.emulation.pixel_8/10031} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{336c6f2 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ca143 com.google.android.captiveportallogin/10119} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{22543c0 android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b0288f9 com.google.android.appsearch.apk/10200} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f66603e com.android.musicfx/10095} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dfadbec com.google.android.markup/10150} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{759bbb5 com.google.android.webview/10151} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6afcad8 com.android.server.telecom.auto_generated_rro_product__/10041} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3b75e31 com.android.phone.auto_generated_characteristics_rro/10018} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eac3916 com.google.android.overlay.googleconfig/10079} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ec2bc84 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{72ac6d com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aaad0a2 com.google.android.tag/10099} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5986133 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff11cf0 com.google.android.partnersetup/10131} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{21aa269 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f793f11 com.google.android.apps.nexuslauncher/10178} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{90954ee com.android.theme.font.notoserifsource/10047} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eeddd8f com.google.android.safetycenter.resources/10206} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{63181c com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d31fc25 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b9d1fa com.google.android.connectivity.resources/10205} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{874c3ab com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e979a08 com.google.android.feedback/10173} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ab35a1 com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{339ef87 com.google.android.documentsui/10096} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{104eb4 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2248add com.android.systemui.emulation.pixel_6_pro/10037} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fcca652 com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a3bfd23 com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebda220 com.android.systemui.emulation.pixel_9_pro/10025} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e3f7d9 com.android.carrierconfig.auto_generated_rro_product__/10010} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b6ad59e com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fc7487f com.android.providers.partnerbookmarks/10114} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{12ac04c com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c933895 com.android.providers.telephony.auto_generated_rro_product__/10035} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e2aadaa com.android.phone.auto_generated_rro_vendor__/10087} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{491ed9b com.android.imsserviceentitlement/10138} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9699538 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebbc911 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15dfa76 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{497c877 com.android.internal.emulation.pixel_4_xl/10039} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6becce4 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e02e54d com.android.bookmarkprovider/10112} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fa74802 com.google.android.overlay.pixelconfigcommon/10005} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b67513 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10042} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{60dd350 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a258949 com.android.systemui.emulation.pixel_4a/10044} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{945e24e com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4094f6f com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d04d47c com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c7dd869 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{121d55a com.google.android.uwb.resources/10187} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3bb52ee com.android.cts.ctsshim/10197} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{805738b com.google.android.wifi.resources/10188} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c08bc68 com.google.android.wifi.dialog/10190} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9901881 com.android.wallpaper/10177} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e97ed26 com.google.android.apps.wallpaper/10176} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{255bd67 com.google.android.odad/10133} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e13714 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{624bbbd com.android.systemui.emulation.pixel_9_pro_xl/10028} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b5b2 com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{976c903 com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{46656b9 com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a157afe com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{512f25f com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{36454ac com.android.phone.auto_generated_rro_product__/10008} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c8ca575 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fca490a android.auto_generated_rro_product__/10004} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{31e557b com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a180f98 android.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 08:20:12.437   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{88f23f1 com.google.android.apps.restore/10139} BLOCKED
+01-13 08:20:12.444  3557  3557 D nativeloader: Configuring clns-8 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/lib/x86_64:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/lib/x86_64, permitted_path=/data:/mnt/expand
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4e2d01 com.android.cts.priv.ctsshim/10196} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5a125e7 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6d3b594 com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{def983d com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b949832 com.google.android.ext.shared/10117} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d503983 com.android.virtualmachine.res/10185} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b009700 com.android.managedprovisioning.auto_generated_rro_product__/10022} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7427b39 com.android.carrierconfig.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff0057e com.google.android.server.deviceconfig.resources/10201} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{852eadf com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{658232c com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4691f5 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d02fb8a com.android.providers.telephony.auto_generated_characteristics_rro/10020} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9a555fb com.android.simappdialog.auto_generated_rro_product__/10009} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6ba4618 com.android.htmlviewer/10116} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d3b5871 com.google.android.health.connect.backuprestore/10199} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f9d4656 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{de956d7 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{619abc4 com.google.android.soundpicker/10164} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8dc0aad com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fbf71e2 com.google.android.configupdater/10135} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{28973 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8e7c030 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c5ba4a9 com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e6ca2e com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b7249cf com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{740af5c com.android.internal.emulation.pixel_3a/10007} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{920e265 com.android.internal.emulation.pixel_4a/10045} BLOCKED
+01-13 08:20:12.451   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7195b3a com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{873b3eb com.android.internal.emulation.pixel_7a/10076} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{cd76548 com.android.internal.emulation.pixel_8a/10013} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6423fe1 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b1f106 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dd7a3c7 com.google.android.hotspot2.osulogin/10189} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ba18df4 com.android.simappdialog/10120} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc1f91d com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4ec1792 com.android.internal.display.cutout.emulation.tall/10003} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4a0b563 com.android.internal.systemui.navbar.threebutton/10067} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{58a0a19 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3301ade com.android.systemui.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f3ca78c com.android.internal.systemui.navbar.twobutton/10002} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f1f06ea com.android.compos.payload/10208} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{74d6ddb com.android.systemui.emulation.pixel_3/10030} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5d2b078 com.android.systemui.emulation.pixel_4/10032} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{149e351 com.android.systemui.emulation.pixel_5/10074} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15ea7b6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{92b0cb7 com.android.systemui.emulation.pixel_7/10033} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1be5c24 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5f8638d com.android.systemui.emulation.pixel_9/10036} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5258942 com.android.printspooler/10124} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bd9bd53 com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4971690 com.android.dreams.basic/10113} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{94ab89 com.google.android.networkstack.tethering.emulator/10038} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{86f78e com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eb8dbaf com.google.android.as.oss/10132} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fff0bbc com.android.traceur.auto_generated_rro_product__/10029} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4937745 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{57efe9a com.google.android.devicelockcontroller/10184} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dc183cb com.google.android.dialer/10129} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b8f27a8 com.android.internal.emulation.pixel_3/10026} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{df942c1 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7be6a66 com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{16291a7 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d831654 com.android.internal.emulation.pixel_7/10016} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a9649fd com.android.internal.emulation.pixel_8/10031} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{336c6f2 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ca143 com.google.android.captiveportallogin/10119} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{22543c0 android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b0288f9 com.google.android.appsearch.apk/10200} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f66603e com.android.musicfx/10095} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dfadbec com.google.android.markup/10150} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{759bbb5 com.google.android.webview/10151} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6afcad8 com.android.server.telecom.auto_generated_rro_product__/10041} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3b75e31 com.android.phone.auto_generated_characteristics_rro/10018} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eac3916 com.google.android.overlay.googleconfig/10079} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ec2bc84 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{72ac6d com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aaad0a2 com.google.android.tag/10099} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5986133 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff11cf0 com.google.android.partnersetup/10131} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{21aa269 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
+01-13 08:20:12.452   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f793f11 com.google.android.apps.nexuslauncher/10178} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{90954ee com.android.theme.font.notoserifsource/10047} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eeddd8f com.google.android.safetycenter.resources/10206} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{63181c com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d31fc25 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b9d1fa com.google.android.connectivity.resources/10205} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{874c3ab com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e979a08 com.google.android.feedback/10173} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ab35a1 com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{339ef87 com.google.android.documentsui/10096} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{104eb4 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2248add com.android.systemui.emulation.pixel_6_pro/10037} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fcca652 com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a3bfd23 com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebda220 com.android.systemui.emulation.pixel_9_pro/10025} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e3f7d9 com.android.carrierconfig.auto_generated_rro_product__/10010} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b6ad59e com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fc7487f com.android.providers.partnerbookmarks/10114} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{12ac04c com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c933895 com.android.providers.telephony.auto_generated_rro_product__/10035} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e2aadaa com.android.phone.auto_generated_rro_vendor__/10087} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{491ed9b com.android.imsserviceentitlement/10138} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9699538 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebbc911 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15dfa76 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{497c877 com.android.internal.emulation.pixel_4_xl/10039} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6becce4 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e02e54d com.android.bookmarkprovider/10112} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fa74802 com.google.android.overlay.pixelconfigcommon/10005} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b67513 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10042} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{60dd350 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a258949 com.android.systemui.emulation.pixel_4a/10044} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{945e24e com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4094f6f com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d04d47c com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c7dd869 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{121d55a com.google.android.uwb.resources/10187} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3bb52ee com.android.cts.ctsshim/10197} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{805738b com.google.android.wifi.resources/10188} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c08bc68 com.google.android.wifi.dialog/10190} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9901881 com.android.wallpaper/10177} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e97ed26 com.google.android.apps.wallpaper/10176} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{255bd67 com.google.android.odad/10133} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e13714 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{624bbbd com.android.systemui.emulation.pixel_9_pro_xl/10028} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b5b2 com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{976c903 com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{46656b9 com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a157afe com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{512f25f com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{36454ac com.android.phone.auto_generated_rro_product__/10008} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c8ca575 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fca490a android.auto_generated_rro_product__/10004} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{31e557b com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a180f98 android.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 08:20:12.453   571  1628 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{88f23f1 com.google.android.apps.restore/10139} BLOCKED
+01-13 08:20:12.454  3557  3557 D nativeloader: Configuring clns-9 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/lib/x86_64:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/lib/x86_64, permitted_path=/data:/mnt/expand
+01-13 08:20:12.459  3557  3557 W app.nival: ClassLoaderContext shared library size mismatch. Expected=2, found=3 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.apk*1619334491:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk*4266386069])
+01-13 08:20:12.466  3557  3557 W app.nival: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.apk*1619334491:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk*4266386069])
+01-13 08:20:12.471  3557  3557 W app.nival: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.apk*1619334491:/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk*4266386069])
+01-13 08:20:12.472  3557  3557 W ziparchive: Unable to open '/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.dm': No such file or directory
+01-13 08:20:12.472  3557  3557 W ziparchive: Unable to open '/data/app/~~imvvirVpRzvNZRHqGZ0HWw==/app.nival.test-fCelLGotc8wm17qIkg78Qw==/base.dm': No such file or directory
+01-13 08:20:12.496  3557  3557 W ziparchive: Unable to open '/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.dm': No such file or directory
+01-13 08:20:12.496  3557  3557 W ziparchive: Unable to open '/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.dm': No such file or directory
+01-13 08:20:12.708   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4e2d01 com.android.cts.priv.ctsshim/10196} BLOCKED
+01-13 08:20:12.709   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.709   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5a125e7 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+01-13 08:20:12.709   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6d3b594 com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+01-13 08:20:12.710   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{def983d com.google.android.onetimeinitializer/10128} BLOCKED
+01-13 08:20:12.710   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b949832 com.google.android.ext.shared/10117} BLOCKED
+01-13 08:20:12.710   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d503983 com.android.virtualmachine.res/10185} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b009700 com.android.managedprovisioning.auto_generated_rro_product__/10022} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7427b39 com.android.carrierconfig.auto_generated_rro_vendor__/10089} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff0057e com.google.android.server.deviceconfig.resources/10201} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{852eadf com.android.systemui.emulation.pixel_3_xl/10046} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{658232c com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e4691f5 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d02fb8a com.android.providers.telephony.auto_generated_characteristics_rro/10020} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9a555fb com.android.simappdialog.auto_generated_rro_product__/10009} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6ba4618 com.android.htmlviewer/10116} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d3b5871 com.google.android.health.connect.backuprestore/10199} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f9d4656 com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{de956d7 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{619abc4 com.google.android.soundpicker/10164} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8dc0aad com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fbf71e2 com.google.android.configupdater/10135} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{28973 com.android.internal.emulation.pixel_3a_xl/10021} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8e7c030 com.android.internal.emulation.pixel_6_pro/10064} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c5ba4a9 com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e6ca2e com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b7249cf com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{740af5c com.android.internal.emulation.pixel_3a/10007} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{920e265 com.android.internal.emulation.pixel_4a/10045} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7195b3a com.android.internal.emulation.pixel_6a/10078} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{873b3eb com.android.internal.emulation.pixel_7a/10076} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{cd76548 com.android.internal.emulation.pixel_8a/10013} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6423fe1 com.google.android.overlay.googlewebview/10049} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b1f106 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dd7a3c7 com.google.android.hotspot2.osulogin/10189} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ba18df4 com.android.simappdialog/10120} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc1f91d com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4ec1792 com.android.internal.display.cutout.emulation.tall/10003} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4a0b563 com.android.internal.systemui.navbar.threebutton/10067} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{58a0a19 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3301ade com.android.systemui.auto_generated_rro_vendor__/10090} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f3ca78c com.android.internal.systemui.navbar.twobutton/10002} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f1f06ea com.android.compos.payload/10208} BLOCKED
+01-13 08:20:12.711   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{74d6ddb com.android.systemui.emulation.pixel_3/10030} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5d2b078 com.android.systemui.emulation.pixel_4/10032} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{149e351 com.android.systemui.emulation.pixel_5/10074} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15ea7b6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{92b0cb7 com.android.systemui.emulation.pixel_7/10033} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1be5c24 com.android.systemui.emulation.pixel_8/10055} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5f8638d com.android.systemui.emulation.pixel_9/10036} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5258942 com.android.printspooler/10124} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bd9bd53 com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4971690 com.android.dreams.basic/10113} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{94ab89 com.google.android.networkstack.tethering.emulator/10038} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{86f78e com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eb8dbaf com.google.android.as.oss/10132} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fff0bbc com.android.traceur.auto_generated_rro_product__/10029} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4937745 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{57efe9a com.google.android.devicelockcontroller/10184} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dc183cb com.google.android.dialer/10129} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b8f27a8 com.android.internal.emulation.pixel_3/10026} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{df942c1 com.android.internal.emulation.pixel_4/10058} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7be6a66 com.android.internal.emulation.pixel_5/10061} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{16291a7 com.android.internal.emulation.pixel_6/10024} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d831654 com.android.internal.emulation.pixel_7/10016} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a9649fd com.android.internal.emulation.pixel_8/10031} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{336c6f2 com.android.internal.emulation.pixel_9/10059} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ca143 com.google.android.captiveportallogin/10119} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{22543c0 android.auto_generated_characteristics_rro/10053} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b0288f9 com.google.android.appsearch.apk/10200} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f66603e com.android.musicfx/10095} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{dfadbec com.google.android.markup/10150} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{759bbb5 com.google.android.webview/10151} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6afcad8 com.android.server.telecom.auto_generated_rro_product__/10041} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3b75e31 com.android.phone.auto_generated_characteristics_rro/10018} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eac3916 com.google.android.overlay.googleconfig/10079} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ec2bc84 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{72ac6d com.google.android.apps.customization.pixel/10149} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aaad0a2 com.google.android.tag/10099} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5986133 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ff11cf0 com.google.android.partnersetup/10131} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{21aa269 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{f793f11 com.google.android.apps.nexuslauncher/10178} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{90954ee com.android.theme.font.notoserifsource/10047} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{eeddd8f com.google.android.safetycenter.resources/10206} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{63181c com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d31fc25 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2b9d1fa com.google.android.connectivity.resources/10205} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{874c3ab com.android.providers.contacts.auto_generated_rro_product__/10017} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e979a08 com.google.android.feedback/10173} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{1ab35a1 com.google.android.printservice.recommendation/10121} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{339ef87 com.google.android.documentsui/10096} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{104eb4 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2248add com.android.systemui.emulation.pixel_6_pro/10037} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fcca652 com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+01-13 08:20:12.712   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a3bfd23 com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebda220 com.android.systemui.emulation.pixel_9_pro/10025} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e3f7d9 com.android.carrierconfig.auto_generated_rro_product__/10010} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b6ad59e com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fc7487f com.android.providers.partnerbookmarks/10114} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{12ac04c com.android.wallpaper.livepicker/10097} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c933895 com.android.providers.telephony.auto_generated_rro_product__/10035} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e2aadaa com.android.phone.auto_generated_rro_vendor__/10087} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{491ed9b com.android.imsserviceentitlement/10138} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9699538 com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ebbc911 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{15dfa76 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{497c877 com.android.internal.emulation.pixel_4_xl/10039} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{6becce4 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e02e54d com.android.bookmarkprovider/10112} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fa74802 com.google.android.overlay.pixelconfigcommon/10005} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b67513 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10042} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{60dd350 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a258949 com.android.systemui.emulation.pixel_4a/10044} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{945e24e com.android.systemui.emulation.pixel_6a/10073} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{4094f6f com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d04d47c com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c7dd869 com.google.android.projection.gearhead/10134} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{121d55a com.google.android.uwb.resources/10187} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{3bb52ee com.android.cts.ctsshim/10197} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{805738b com.google.android.wifi.resources/10188} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c08bc68 com.google.android.wifi.dialog/10190} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{9901881 com.android.wallpaper/10177} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e97ed26 com.google.android.apps.wallpaper/10176} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{255bd67 com.google.android.odad/10133} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{2e13714 com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{624bbbd com.android.systemui.emulation.pixel_9_pro_xl/10028} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{5b5b2 com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{976c903 com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{46656b9 com.android.bluetoothmidiservice/10115} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a157afe com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{512f25f com.google.android.cellbroadcastreceiver/10202} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{36454ac com.android.phone.auto_generated_rro_product__/10008} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{c8ca575 com.android.systemui.emulation.pixel_9_pro_fold/10027} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{fca490a android.auto_generated_rro_product__/10004} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{31e557b com.google.android.inputmethod.latin/10154} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{a180f98 android.auto_generated_rro_vendor__/10088} BLOCKED
+01-13 08:20:12.713   571  1099 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{88f23f1 com.google.android.apps.restore/10139} BLOCKED
+01-13 08:20:12.770  3557  3557 I AndroidJUnitRunner: newApplication app.nival.Nival
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{d439560 com.android.camera2/10157} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{b64424a com.google.android.rkpdapp/10191} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.849   571   635 I AppsFilter: interaction: PackageSetting{d960b0 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:12.913  3557  3557 W app.nival: Verification of kotlin.coroutines.CoroutineContext$Element kotlin.coroutines.ContinuationInterceptor$DefaultImpls.get(kotlin.coroutines.ContinuationInterceptor, kotlin.coroutines.CoroutineContext$Key) took 103.746ms (501.22 bytecodes/s) (3192B approximate peak alloc)
+01-13 08:20:13.190  1167  1177 W ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:13.236  1167  1183 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:13.611   571  1628 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{9e9da72 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:13.611   571  1628 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{9e9da72 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:13.624   571  1100 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{44b0f21 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:13.624   571  1100 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{44b0f21 com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:13.865  3557  3557 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:14.121  3557  3588 I TestRunner: started: t01_accueil(app.nival.TourTest)
+01-13 08:20:14.618   571  1100 V SplashScreenExceptionList: SplashScreen checking exception for package app.nival (target sdk:35) -> false
+01-13 08:20:14.622   571  1100 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=app.nival/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10209 (BAL_ALLOW_PERMISSION) result code=0
+01-13 08:20:14.634   977  1033 V WindowManagerShell: Transition requested (#18): android.os.BinderProxy@61aaf1 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=app.nival/.MainActivity } baseActivity=ComponentInfo{app.nival/app.nival.MainActivity} topActivity=ComponentInfo{app.nival/app.nival.MainActivity} origActivity=null realActivity=ComponentInfo{app.nival/app.nival.MainActivity} numActivities=1 lastActiveTime=51881 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@31166d6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 67 - 0, 0) topActivityInfo=ActivityInfo{b422d57 app.nival.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=576 topActivityLetterboxHeight=1248 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 18 }
+01-13 08:20:14.645  3557  3588 D UiDevice: Waiting 25000ms for SearchCondition[hasObject=BySelector [PKG='\Qapp.nival\E']].
+01-13 08:20:14.645  3557  3588 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.nival\E'].
+01-13 08:20:14.649  3557  3622 W app.nival: Verification of void kotlin.SafePublicationLazyImpl.<clinit>() took 132.271ms (181.45 bytecodes/s) (2608B approximate peak alloc)
+01-13 08:20:14.791   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:14.791   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:14.791   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:14.791   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{5bd3297 com.android.chrome/10145} BLOCKED
+01-13 08:20:14.792   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:14.792   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{dde0e9f com.google.android.apps.docs/10158} BLOCKED
+01-13 08:20:14.836  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: PRE_ON_CREATE
+01-13 08:20:15.044   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:15.045   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{e710d45 com.google.android.apps.maps/10152} BLOCKED
+01-13 08:20:15.045   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:15.045   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{bc313c6 com.google.android.apps.photos/10168} BLOCKED
+01-13 08:20:15.115  3557  3557 W app.nival: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 08:20:15.115  3557  3557 W app.nival: Common causes for lock verification issues are non-optimized dex code
+01-13 08:20:15.115  3557  3557 W app.nival: and incorrect proguard optimizations.
+01-13 08:20:15.115  3557  3557 W app.nival: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+01-13 08:20:15.115  3557  3557 W app.nival: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 08:20:15.116  3557  3557 W app.nival: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+01-13 08:20:15.116  3557  3557 W app.nival: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+01-13 08:20:15.119  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: CREATED
+01-13 08:20:15.125  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: STARTED
+01-13 08:20:15.128  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: RESUMED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{424b080 com.google.android.apps.youtube.music/10156} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{aa4e189 com.google.android.calendar/10163} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{51ef5bb com.google.android.contacts/10159} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{95f44bf com.google.android.deskclock/10148} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{a282ed5 com.google.android.gm/10160} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{7b47105 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:15.161   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:15.163   571   662 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{8c5a7a6 com.google.android.youtube/10166} BLOCKED
+01-13 08:20:15.267   571   599 V WindowManager: Sent Transition (#18) createdAt=01-13 07:20:14.609 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10008000 cmp=app.nival/.MainActivity } baseActivity=ComponentInfo{app.nival/app.nival.MainActivity} topActivity=ComponentInfo{app.nival/app.nival.MainActivity} origActivity=null realActivity=ComponentInfo{app.nival/app.nival.MainActivity} numActivities=1 lastActiveTime=51881 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{936d063 Task{b26463c #9 type=standard A=10209:app.nival}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 67 - 0, 0) topActivityInfo=ActivityInfo{f671460 app.nival.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=576 topActivityLetterboxHeight=1248 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 18 }
+01-13 08:20:15.268   571   599 V WindowManager:         {WCT{RemoteToken{936d063 Task{b26463c #9 type=standard A=10209:app.nival}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xbaa1b2 sb=Rect(0, 0 - 576, 1248) eb=Rect(0, 0 - 576, 1248) d=0 taskParent=-1},
+01-13 08:20:15.278   571  1020 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f59ab24, mPriority=-1, mIsAnimationCallback=false}
+01-13 08:20:15.345   977  1041 W Looper  : Slow delivery took 36ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1cf2bd m=0
+01-13 08:20:15.450  3557  3588 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.nival\E'].
+01-13 08:20:15.923  3557  3557 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:15.953  1474  1497 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:16.407  3557  3588 D UiDevice: Searching for node with selector: BySelector [PKG='\Qapp.nival\E'].
+01-13 08:20:16.517   571   599 W ziparchive: Unable to open '/data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.dm': No such file or directory
+01-13 08:20:16.518   571   599 I ActivityTaskManager: Displayed app.nival/.MainActivity for user 0: +1s918ms
+01-13 08:20:16.590  3557  3692 I HWUI    : Davey! duration=1131ms; Flags=1, FrameTimelineVsyncId=12215, IntendedVsync=52619420131, Vsync=53169420109, InputEventId=0, HandleInputStart=53185479725, AnimationStart=53185480982, PerformTraversalsStart=53461617462, DrawStart=53660664190, FrameDeadline=52636086797, FrameInterval=53185095059, FrameStartTime=16666666, SyncQueued=53691796599, SyncStart=53708624419, IssueDrawCommandsStart=53709893226, SwapBuffers=53741683964, FrameCompleted=53767528602, DequeueBufferDuration=3685, QueueBufferDuration=19545049, GpuCompleted=53757419999, SwapBuffersCompleted=53767528602, DisplayPresentTime=0, CommandSubmissionCompleted=53741683964, 
+01-13 08:20:16.929   571   704 I ImeTracker: app.nival:b0ab7682: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+01-13 08:20:16.929   571   704 I ImeTracker: app.nival:b0ab7682: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-13 08:20:16.962  1396  1396 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.nival, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+01-13 08:20:16.970   571  1096 W PackageConfigPersister: App-specific configuration not found for packageName: app.nival and userId: 0
+01-13 08:20:17.341   571  1099 W InputManager-JNI: Input channel object '4d25ab4 Splash Screen app.nival (client)' was disposed without first being removed with the input manager!
+01-13 08:20:17.698  3557  3557 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:17.849  3557  3561 I app.nival: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+01-13 08:20:17.862  3557  3567 I HWUI    : Davey! duration=953ms; Flags=0, FrameTimelineVsyncId=12520, IntendedVsync=54019420075, Vsync=54202753401, InputEventId=0, HandleInputStart=54218780292, AnimationStart=54218781439, PerformTraversalsStart=54219675120, DrawStart=54219767769, FrameDeadline=54319420063, FrameInterval=54218696520, FrameStartTime=16666666, SyncQueued=54224982121, SyncStart=54233865121, IssueDrawCommandsStart=54242523589, SwapBuffers=54945917068, FrameCompleted=54981535044, DequeueBufferDuration=3201, QueueBufferDuration=128733, GpuCompleted=54981535044, SwapBuffersCompleted=54947522281, DisplayPresentTime=0, CommandSubmissionCompleted=54945917068, 
+01-13 08:20:17.983  3557  3567 I HWUI    : Davey! duration=853ms; Flags=0, FrameTimelineVsyncId=12576, IntendedVsync=54319420063, Vsync=54952753371, InputEventId=0, HandleInputStart=54960991683, AnimationStart=54960994259, PerformTraversalsStart=55008316504, DrawStart=55008454285, FrameDeadline=55152753363, FrameInterval=54960607447, FrameStartTime=16666666, SyncQueued=55009943907, SyncStart=55057498089, IssueDrawCommandsStart=55057546078, SwapBuffers=55188586973, FrameCompleted=55220965133, DequeueBufferDuration=4518, QueueBufferDuration=266681, GpuCompleted=55220965133, SwapBuffersCompleted=55193885327, DisplayPresentTime=0, CommandSubmissionCompleted=55188586973, 
+01-13 08:20:19.424  3557  3844 D ProfileInstaller: Installing profile for app.nival
+01-13 08:20:21.105  1474  3555 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package app.nival.test [CONTEXT service_id=258 ]
+01-13 08:20:22.374  1474  1497 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:22.467  3557  3562 I app.nival: Background concurrent mark compact GC freed 4898KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 5317KB/10MB, paused 193us,5.980ms total 147.722ms
+01-13 08:20:22.859   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{f2b5dec com.google.android.googlequicksearchbox/10144} BLOCKED
+01-13 08:20:22.859   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{c9d15b5 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:22.860   571   635 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{c9d15b5 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:22.860   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{a7d944a com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:22.860   571   635 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{a7d944a com.google.android.apps.safetyhub/10130} BLOCKED
+01-13 08:20:22.860   571   635 I AppsFilter: interaction: PackageSetting{ffd3876 com.android.microdroid.empty_payload/10186} -> PackageSetting{f4ceec3 app.nival/10209} BLOCKED
+01-13 08:20:23.111  1164  1164 D CarrierSvcBindHelper: onPackageModified: app.nival
+01-13 08:20:23.114  1164  1384 D ImsResolver: maybeAddedImsService, packageName: app.nival
+01-13 08:20:23.788   571   934 D ShortcutService: changing package: app.nival userId0
+01-13 08:20:23.788   571   934 D ShortcutService: handlePackageChanged: app.nival user=0
+01-13 08:20:23.788   571   934 D ShortcutService: rescanPackageIfNeeded 0@app.nival, forceRescan=true , isNewApp=true
+01-13 08:20:23.788   571   934 D ShortcutService: Package app.nival has 0 manifest shortcut(s), and 0 share target(s)
+01-13 08:20:24.065  1518  1518 I AiAiEcho: AppFetcherImpl onPackageChanged app.nival.
+01-13 08:20:24.065  1518  2124 I AiAiEcho: AppIndexer Package:[app.nival] UserProfile:[0] Enabled:[true].
+01-13 08:20:24.065  1518  2124 I AiAiEcho: AppFetcherImplV2 updateApps package:[app.nival], userId:[0], reason:[package is updated.].
+01-13 08:20:25.832  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/01-brume.png.
+01-13 08:20:27.296  3557  3588 W app.nival: Accessing hidden method Landroid/view/MotionEvent;->setDisplayId(I)V (blocked,test-api, reflection, allowed)
+01-13 08:20:27.369  1474  1497 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:29.589   571  1323 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@76bffad, mPriority=0, mIsAnimationCallback=true}
+01-13 08:20:30.311  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/02-prenom.png.
+01-13 08:20:32.991   571  1872 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{5cd9b97 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:32.991   571  1872 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{5cd9b97 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:33.185  1396  1396 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.nival, inputType=8001, inputTypeString=Normal, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[mParcelledData.dataSize=404], hintText=null, hintLocales=[]}}, false)
+01-13 08:20:33.206   571  1872 W PackageConfigPersister: App-specific configuration not found for packageName: app.nival and userId: 0
+01-13 08:20:33.209  3557  3557 I ImeTracker: app.nival:967b97a6: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT_BY_INSETS_API fromUser false
+01-13 08:20:33.225  1396  1396 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.nival, inputType=8001, inputTypeString=Normal, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[mParcelledData.dataSize=404], hintText=null, hintLocales=[]}}, true)
+01-13 08:20:33.240  3557  3557 I ImeTracker: app.nival:f721160c: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+01-13 08:20:33.261   571  1096 W PackageConfigPersister: App-specific configuration not found for packageName: app.nival and userId: 0
+01-13 08:20:33.306  1396  1396 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=app.nival, inputType=8001, inputTypeString=Normal, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], hintText=null, hintLocales=[]}}, false)
+01-13 08:20:33.405   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{18a9c72 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:33.405   571   635 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{18a9c72 com.google.android.apps.messaging/10136} BLOCKED
+01-13 08:20:33.405   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{5db88c3 com.google.android.as/10137} BLOCKED
+01-13 08:20:33.406   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{bf6d540 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:33.406   571   635 I AppsFilter: interaction: PackageSetting{f4ceec3 app.nival/10209} -> PackageSetting{bf6d540 com.google.android.settings.intelligence/10140} BLOCKED
+01-13 08:20:33.672  1167  1177 W ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 1 weak references
+01-13 08:20:33.780  1396  1396 I AndroidIME: AbstractIme.onActivate():89 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=app.nival, inputType=8001, inputTypeString=Normal, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+01-13 08:20:33.817  1167  3481 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:33.893  1167  1185 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:34.790  1396  1396 I Choreographer: Skipped 91 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:34.791   571  2018 D ImeInsetsSourceProvider: showImePostLayout cancelled, isScheduledAndReadyToShowIme: false, mImeRequester: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}, serverVisible: false, frozen: false, mWindowContainer is: non-null, windowState: Window{c699d17 u0 InputMethod}, isDrawn: false, mGivenInsetsPending: false, dcTarget: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}, controlTarget: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}
+01-13 08:20:34.791   571  2018 I ImeTracker: app.nival:967b97a6: onCancelled at PHASE_WM_SHOW_IME_RUNNER
+01-13 08:20:35.092   571  1873 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d6bcc20, mPriority=0, mIsAnimationCallback=true}
+01-13 08:20:35.689  1167  3494 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.communal.GlanceableHubTogglePreferenceController
+01-13 08:20:35.949  3557  3557 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=app.nival
+01-13 08:20:36.436  3557  3557 I ImeTracker: app.nival:f721160c: onShown
+01-13 08:20:36.989  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 15168, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nival>
+01-13 08:20:36.989  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 15202, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nival>
+01-13 08:20:36.989  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 15220, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nival>
+01-13 08:20:36.990  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 65, 15229, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nival>
+01-13 08:20:37.793   571   696 I InputDispatcher: ceff7a9 app.nival/app.nival.MainActivity (server) spent 2962ms processing KeyEvent(deviceId=-1, eventTime=71436199337, source=KEYBOARD, displayId=-1, action=DOWN, flags=0x00000000, keyCode=A(29), scanCode=0, metaState=0x00000041, repeatCount=0), policyFlags=0x6b000000
+01-13 08:20:38.295   571   696 W InputDispatcher: Dispatching key to ceff7a9 app.nival/app.nival.MainActivity even though there are other unprocessed events
+01-13 08:20:39.164  1396  1396 I Choreographer: Skipped 260 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:39.918  1396  2578 I HWUI    : Davey! duration=4860ms; Flags=0, FrameTimelineVsyncId=14957, IntendedVsync=72086086019, Vsync=76419419179, InputEventId=0, HandleInputStart=76426937277, AnimationStart=76426938722, PerformTraversalsStart=76427150442, DrawStart=76431218305, FrameDeadline=72102752685, FrameInterval=76426733117, FrameStartTime=16666666, SyncQueued=76435398016, SyncStart=76435797197, IssueDrawCommandsStart=76436266236, SwapBuffers=76813290979, FrameCompleted=76947452579, DequeueBufferDuration=3322, QueueBufferDuration=7155599, GpuCompleted=76947452579, SwapBuffersCompleted=76922033971, DisplayPresentTime=144115222452437076, CommandSubmissionCompleted=76813290979, 
+01-13 08:20:40.131  1396  2578 I HWUI    : Davey! duration=751ms; Flags=0, FrameTimelineVsyncId=15612, IntendedVsync=76436085845, Vsync=76752752499, InputEventId=0, HandleInputStart=76761175977, AnimationStart=76761177189, PerformTraversalsStart=76761386161, DrawStart=76922091751, FrameDeadline=76969419157, FrameInterval=76761126832, FrameStartTime=16666666, SyncQueued=76922378011, SyncStart=76922387845, IssueDrawCommandsStart=76922587181, SwapBuffers=77056634491, FrameCompleted=77187453331, DequeueBufferDuration=209549, QueueBufferDuration=114037, GpuCompleted=77187453331, SwapBuffersCompleted=77180698519, DisplayPresentTime=0, CommandSubmissionCompleted=77056634491, 
+01-13 08:20:40.403  1396  2578 I HWUI    : Davey! duration=733ms; Flags=0, FrameTimelineVsyncId=15676, IntendedVsync=76769419165, Vsync=77186085815, InputEventId=0, HandleInputStart=77203200694, AnimationStart=77203201521, PerformTraversalsStart=77203284727, DrawStart=77204330251, FrameDeadline=77219419147, FrameInterval=77199269261, FrameStartTime=16666666, SyncQueued=77207504193, SyncStart=77210267118, IssueDrawCommandsStart=77210524031, SwapBuffers=77300565680, FrameCompleted=77505680197, DequeueBufferDuration=54508486, QueueBufferDuration=859117, GpuCompleted=77505680197, SwapBuffersCompleted=77393919248, DisplayPresentTime=0, CommandSubmissionCompleted=77300565680, 
+01-13 08:20:40.747  1396  1396 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:41.015  3557  3557 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:41.335  1396  1410 I HWUI    : Davey! duration=1304ms; Flags=0, FrameTimelineVsyncId=15731, IntendedVsync=77219419147, Vsync=78002752449, InputEventId=0, HandleInputStart=78011396665, AnimationStart=78011397750, PerformTraversalsStart=78011681375, DrawStart=78012186934, FrameDeadline=77536085801, FrameInterval=78009935296, FrameStartTime=16666666, SyncQueued=78012482616, SyncStart=78016686485, IssueDrawCommandsStart=78097999277, SwapBuffers=78381224989, FrameCompleted=78527974980, DequeueBufferDuration=5933, QueueBufferDuration=156946, GpuCompleted=78527974980, SwapBuffersCompleted=78496958710, DisplayPresentTime=0, CommandSubmissionCompleted=78381224989, 
+01-13 08:20:41.429  1396  1396 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:42.075  1396  1396 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+01-13 08:20:42.111  1396  2578 I HWUI    : Davey! duration=1317ms; Flags=0, FrameTimelineVsyncId=15841, IntendedVsync=78019419115, Vsync=78686085755, InputEventId=0, HandleInputStart=78721489862, AnimationStart=78721491155, PerformTraversalsStart=78721556670, DrawStart=78733887043, FrameDeadline=78552752427, FrameInterval=78691575730, FrameStartTime=16666666, SyncQueued=78750749165, SyncStart=78760974129, IssueDrawCommandsStart=78761566496, SwapBuffers=79321273213, FrameCompleted=79347593698, DequeueBufferDuration=3022, QueueBufferDuration=107453, GpuCompleted=79347593698, SwapBuffersCompleted=79322199700, DisplayPresentTime=72904454231491824, CommandSubmissionCompleted=79321273213, 
+01-13 08:20:42.444  1396  1410 I HWUI    : Davey! duration=747ms; Flags=0, FrameTimelineVsyncId=15932, IntendedVsync=78752752419, Vsync=79336085729, InputEventId=0, HandleInputStart=79337625096, AnimationStart=79337626661, PerformTraversalsStart=79337730113, DrawStart=79338216361, FrameDeadline=79369419061, FrameInterval=79337483519, FrameStartTime=16666666, SyncQueued=79338482196, SyncStart=79338642641, IssueDrawCommandsStart=79339268201, SwapBuffers=79356753117, FrameCompleted=79500188732, DequeueBufferDuration=2683, QueueBufferDuration=121214, GpuCompleted=79500188732, SwapBuffersCompleted=79396104697, DisplayPresentTime=72057628414509167, CommandSubmissionCompleted=79356753117, 
+01-13 08:20:42.754  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/02b-saisie.png.
+01-13 08:20:45.079   159   159 I lowmemorykiller: lmkd data connection established
+01-13 08:20:45.114   159   159 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-13 08:20:45.114   159   159 I lowmemorykiller: Properties reinitilized
+01-13 08:20:45.114  4300  4300 I lowmemorykiller: lmkd updated properties successfully
+01-13 08:20:45.115   159   159 I lowmemorykiller: lmkd data connection dropped
+01-13 08:20:45.115   159   159 I lowmemorykiller: closing lmkd data connection
+01-13 08:20:46.800  3557  3562 I app.nival: Background concurrent mark compact GC freed 3629KB AllocSpace bytes, 6(536KB) LOS objects, 49% free, 6709KB/13MB, paused 286us,86.150ms total 544.315ms
+01-13 08:20:47.024   571   635 I AppsFilter: interaction: PackageSetting{57b2338 app.nival.test/10210} -> PackageSetting{4a0c434 com.google.android.as/10137} BLOCKED
+01-13 08:20:47.876   571  1922 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6da844f, mPriority=0, mIsAnimationCallback=true}
+01-13 08:20:48.487  3557  3557 I ImeTracker: app.nival:c287d58e: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+01-13 08:20:48.488   571   704 I ImeTracker: app.nival:c287d58e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-13 08:20:49.130  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 80, 16722, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@app.nival>
+01-13 08:20:49.130  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 16777, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@app.nival>
+01-13 08:20:49.130  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 16800, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@app.nival>
+01-13 08:20:49.130  3557  3557 W FrameTracker: Missed SF frame:UNKNOWN: 66, 16810, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@app.nival>
+01-13 08:20:50.767  3557  3562 I app.nival: NativeAlloc concurrent mark compact GC freed 1940KB AllocSpace bytes, 4(4952KB) LOS objects, 49% free, 6341KB/12MB, paused 223us,11.511ms total 243.674ms
+01-13 08:20:51.259  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/03-sports.png.
+01-13 08:20:51.342  3557  3557 I ImeTracker: app.nival:89862adc: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+01-13 08:20:51.342  3557  3557 I ImeTracker: app.nival:89862adc: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+01-13 08:20:51.354  1396  1396 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.nival, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+01-13 08:20:51.356   571  1869 W PackageConfigPersister: App-specific configuration not found for packageName: app.nival and userId: 0
+01-13 08:20:54.923  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/04-sports-choisis.png.
+01-13 08:21:02.453  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/05-nuits.png.
+01-13 08:21:04.639  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/06-eau.png.
+01-13 08:21:06.715  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/07-sensations.png.
+01-13 08:21:07.882  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/08-ouverture.png.
+01-13 08:21:08.609  3557  3561 I app.nival: Compiler allocated 4399KB to compile void app.nival.ui.RootKt.Main(app.nival.ui.Model, app.nival.data.UserPreferences, app.nival.ui.theme.Motion, androidx.compose.runtime.Composer, int)
+01-13 08:21:09.475   571  1774 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ce2f17, mPriority=-1, mIsAnimationCallback=false}
+01-13 08:21:10.883  3557  3562 I app.nival: NativeAlloc concurrent mark compact GC freed 2188KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8425KB/16MB, paused 286us,12.564ms total 160.414ms
+01-13 08:21:12.075  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/09-jour-vide.png.
+01-13 08:21:12.391   977  1002 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BSoKMjrXjc-erbqK2YhhJw==/app.nival--Tj-x6kqjVI98sphCUyqhA==/base.apk' with 2 weak references
+01-13 08:21:12.766   571  1867 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@176a2ec, mPriority=0, mIsAnimationCallback=true}
+01-13 08:21:14.365  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/10-sport-vide.png.
+01-13 08:21:15.353  3557  3566 I HWUI    : Davey! duration=775ms; Flags=0, FrameTimelineVsyncId=19602, IntendedVsync=111819417763, Vsync=112186084415, InputEventId=0, HandleInputStart=112195380286, AnimationStart=112195381317, PerformTraversalsStart=112197155261, DrawStart=112197201261, FrameDeadline=112402751073, FrameInterval=112193055648, FrameStartTime=16666666, SyncQueued=112197691991, SyncStart=112214063775, IssueDrawCommandsStart=112214244343, SwapBuffers=112453225986, FrameCompleted=112611404628, DequeueBufferDuration=3700, QueueBufferDuration=358280, GpuCompleted=112611404628, SwapBuffersCompleted=112454283419, DisplayPresentTime=0, CommandSubmissionCompleted=112453225986, 
+01-13 08:21:18.658  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/11-sommeil-vide.png.
+01-13 08:21:22.695  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/12-eau-vide.png.
+01-13 08:21:23.760  3557  3854 I HWUI    : Davey! duration=766ms; Flags=0, FrameTimelineVsyncId=20444, IntendedVsync=120202750761, Vsync=120519417415, InputEventId=0, HandleInputStart=120530025509, AnimationStart=120530026350, PerformTraversalsStart=120534973145, DrawStart=120535029121, FrameDeadline=120752750739, FrameInterval=120522807711, FrameStartTime=16666666, SyncQueued=120535741829, SyncStart=120577860416, IssueDrawCommandsStart=120579721828, SwapBuffers=120808547064, FrameCompleted=121011593564, DequeueBufferDuration=3822, QueueBufferDuration=165895, GpuCompleted=121011593564, SwapBuffersCompleted=120809352561, DisplayPresentTime=0, CommandSubmissionCompleted=120808547064, 
+01-13 08:21:27.566  3557  3588 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /storage/emulated/0/Android/data/app.nival/files/shots/13-bilan-vide.png.
+01-13 08:21:28.480  3557  3588 D UiDevice: Executing shell command: dumpsys gfxinfo app.nival
+01-13 08:21:29.176  3557  3588 I TestRunner: finished: t01_accueil(app.nival.TourTest)
+01-13 08:21:29.421  3557  4178 I HWUI    : Davey! duration=728ms; Flags=0, FrameTimelineVsyncId=20876, IntendedVsync=125952750531, Vsync=126386083847, InputEventId=0, HandleInputStart=126393376784, AnimationStart=126393378469, PerformTraversalsStart=126398744360, DrawStart=126398787353, FrameDeadline=126569417173, FrameInterval=126393084143, FrameStartTime=16666666, SyncQueued=126413951820, SyncStart=126413976798, IssueDrawCommandsStart=126414164878, SwapBuffers=126591624562, FrameCompleted=126681529841, DequeueBufferDuration=3411, QueueBufferDuration=399413, GpuCompleted=126681529841, SwapBuffersCompleted=126597673179, DisplayPresentTime=0, CommandSubmissionCompleted=126591624562, 
+01-13 08:21:29.469  3557  3557 I MonitoringInstr: Finishing activity: app.nival.MainActivity@9c2b599
+01-13 08:21:29.484   977  1033 V WindowManagerShell: Transition requested (#19): android.os.BinderProxy@631bad5 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { flg=0x10008000 cmp=app.nival/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.nival/app.nival.MainActivity} numActivities=0 lastActiveTime=51892 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@fd7a2ea} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 19 }
+01-13 08:21:29.823  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: PAUSED
+01-13 08:21:30.305   571   599 V WindowManager: Sent Transition (#19) createdAt=01-13 07:21:29.470 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { flg=0x10008000 cmp=app.nival/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.nival/app.nival.MainActivity} numActivities=0 lastActiveTime=51892 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{936d063 Task{b26463c #9 type=standard A=10209:app.nival}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 19 }
+01-13 08:21:30.305   571   599 V WindowManager:         {WCT{RemoteToken{936d063 Task{b26463c #9 type=standard A=10209:app.nival}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xbaa1b2 sb=Rect(0, 0 - 576, 1248) eb=Rect(0, 0 - 576, 1248) d=0 taskParent=-1},
+01-13 08:21:30.346   977  1041 W Looper  : Slow dispatch took 39ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@1cf2bd m=0
+01-13 08:21:30.571   571   663 D CoreBackPreview: Window{ceff7a9 u0 app.nival/app.nival.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ed45a2a, mPriority=-1, mIsAnimationCallback=false}
+01-13 08:21:30.653  3557  3557 D LifecycleMonitor: Lifecycle status change: app.nival.MainActivity@9c2b599 in: STOPPED
+01-13 08:21:30.684   571  1101 I ActivityManager: Force stopping app.nival appid=10209 user=0: finished inst
+01-13 08:21:30.694  3520  3520 I AndroidRuntime: VM exiting with result code 0.
+01-13 08:21:30.699   571  1101 I ActivityManager: Killing 3557:app.nival/u0a209 (adj 0): stop app.nival due to finished inst
+01-13 08:21:30.700   571  1101 W ActivityTaskManager: Force removing ActivityRecord{93f09d3 u0 app.nival/.MainActivity t9 f}}: app died, no saved state
+01-13 08:21:30.701   571  1101 W InputManager-JNI: Input channel object 'ceff7a9 app.nival/app.nival.MainActivity (client)' was disposed without first being removed with the input manager!
+01-13 08:21:30.730   571  4631 I ActivityManager: Failure reporting to instrumentation watcher: comp=ComponentInfo{app.nival.test/androidx.test.runner.AndroidJUnitRunner} results=Bundle[mParcelledData.dataSize=92]
+01-13 08:21:31.198   571  1873 V ActivityManager: Got obituary of 3557:app.nival
