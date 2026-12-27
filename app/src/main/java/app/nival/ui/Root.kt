@@ -254,7 +254,7 @@ private fun Main(m: Model, prefs: UserPreferences, motion: Motion) {
             (sheet ?: held)?.let { s -> key(s) { Panel(panel, sheet != null, { m.close() }) { CompositionLocalProvider(LocalOpen provides (sheet != null)) { SheetContent(m, data, prefs, s) } } } }
             // Sur Jour, le message se range à gauche : le bouton d'eau reste libre pour un second verre.
             val day = sheet == null && !overlay && m.tab == 0
-            ToastHost(m.toast, if (m.immersed && sheet == null) Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 20.dp, end = 20.dp) else Modifier.align(if (day) Alignment.BottomStart else Alignment.BottomCenter).padding(horizontal = 20.dp).padding(bottom = bottom + if (sheet == null && !overlay) BarHeight + (if (day) 20.dp else 12.dp) else 12.dp).widthIn(max = if (day) 246.dp else 440.dp)) { if (m.toast == it) m.toast = null }
+            ToastHost(m.toast, if (m.immersed || sheet != null) Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (sheet != null) 8.dp else 64.dp, start = 20.dp, end = 20.dp) else Modifier.align(if (day) Alignment.BottomStart else Alignment.BottomCenter).padding(horizontal = 20.dp).padding(bottom = bottom + if (sheet == null && !overlay) BarHeight + (if (day) 20.dp else 12.dp) else 12.dp).widthIn(max = if (day) 246.dp else 440.dp)) { if (m.toast == it) m.toast = null }
         }
     }
     BackHandler(m.sheets.isEmpty() && !overlay && m.tab != 0) { m.tab = 0 }

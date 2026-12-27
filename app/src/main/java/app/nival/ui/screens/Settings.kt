@@ -61,7 +61,6 @@ fun SettingsSheet(m: Model, d: Everything, prefs: UserPreferences) {
     Switch("Écran allumé en séance", prefs.keepScreenOn, icon = Ic.Sun) { v -> m.set { it.copy(keepScreenOn = v) } }
     Gap(8.dp); Txt("Qualité visuelle", T.Body); Gap(8.dp); Segments(listOf("Auto", "Élevée", "Économie"), prefs.quality.ordinal) { i -> m.set { it.copy(quality = Quality.entries[i]) } }
     Note(if (prefs.quality == Quality.AUTO && m.heavy) "Le verre est allégé en ce moment : ce téléphone affichait les images en retard." else "Auto allège le verre en économie de batterie, ou si les images prennent du retard.", Modifier.padding(top = 8.dp))
-    Note("Auto passe en économie quand Android active l’économiseur de batterie.", Modifier.padding(top = 6.dp))
 
     Section("Repère de sport"); Stepper(if (p.weekMinutesGoal == 0) "Aucun" else "${p.weekMinutesGoal}", if (p.weekMinutesGoal == 0) "" else "min par semaine", "le repère", Modifier.fillMaxWidth(), 60.dp, { m.profile { p -> p.copy(weekMinutesGoal = (p.weekMinutesGoal - 30).coerceAtLeast(0)) } }) { m.profile { p -> p.copy(weekMinutesGoal = (p.weekMinutesGoal + 30).coerceAtMost(840)) } }
     Note("L’OMS recommande aux 5 à 17 ans une moyenne de 60 minutes par jour d’activité modérée à soutenue, trajets et jeux compris.", Modifier.padding(top = 6.dp))

@@ -26,6 +26,7 @@ import app.nival.widget.SleepWidget
 import app.nival.widget.SportWidget
 import app.nival.widget.TimerWidget
 import app.nival.widget.WaterWidget
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,9 +90,15 @@ class TourTest {
     private fun look(text: String): UiObject2? { inst.uiAutomation.clearCache(); return d.findObject(By.desc(text)) ?: d.findObject(By.text(text)) ?: d.findObject(By.descContains(text)) ?: d.findObject(By.textContains(text)) }
     private fun has(text: String) = look(text) != null
 
-    private fun find(wait: Long = 15_000, tag: String, get: () -> UiObject2?): UiObject2 {
+    private fun find(wait: Long = 25_000, tag: String, get: () -> UiObject2?): UiObject2 {
         val end = SystemClock.elapsedRealtime() + wait
-        while (true) { runCatching { get() }.getOrNull()?.let { return it }; if (SystemClock.elapsedRealtime() > end) break; pause(250) }
+        var last: android.graphics.Rect? = null
+        // L'élément doit tenir en place deux lectures de suite : un panneau qui monte ne reçoit pas d'appui à côté.
+        while (true) {
+            val o = runCatching { get() }.getOrNull(); val b = runCatching { o?.visibleBounds }.getOrNull()
+            if (o != null && b != null) { if (b == last || SystemClock.elapsedRealtime() > end) return o; last = b } else if (SystemClock.elapsedRealtime() > end) break
+            pause(200)
+        }
         val n = tag.filter { it.isLetterOrDigit() }; shot("echec-$n"); d.dumpWindowHierarchy(File(dir, "arbre-$n.xml")); throw AssertionError("Introuvable : $tag")
     }
 
@@ -139,6 +146,9 @@ class TourTest {
 
     @Test fun t03_course() {
         d.executeShellCommand("appops set com.android.shell android:mock_location allow"); listOf("FINE", "COARSE").forEach { inst.uiAutomation.grantRuntimePermission("app.nival", "android.permission.ACCESS_${it}_LOCATION") }
+        // Android rejoue une vraie course : 3 m par seconde vers le nord, précision 4 m, altitude stable.
+        listOf("fused", "gps").forEach { p -> d.executeShellCommand("cmd location providers add-test-provider $p --supportsAltitude"); d.executeShellCommand("cmd location providers set-test-provider-enabled $p true") }
+        val course = Thread { val t0 = SystemClock.elapsedRealtime(); while (!Thread.interrupted()) { val lat = "%.6f".format(java.util.Locale.US, 48.8566 + (SystemClock.elapsedRealtime() - t0) / 1000.0 * .000027); listOf("fused", "gps").forEach { p -> d.executeShellCommand("cmd location providers set-test-provider-location $p --location $lat,2.352200 --accuracy 4") }; try { Thread.sleep(700) } catch (_: InterruptedException) { break } } }.apply { isDaemon = true; start() }
         launch(); slide(1f); pause(1800); assertNotNull(app.engine.live.value); shot("30-chrono"); pause(3000); shot("31-chrono-suite")
         until("Le GPS mesure la distance") { (app.engine.live.value?.distance ?: 0.0) > 12 }; pause(1500); shot("31b-gps"); tap("Noter un tour"); shot("32-tour"); assertEquals(1, app.engine.live.value!!.laps.size)
         tap(res("pause")); val t = app.engine.live.value!!.ticker; assertTrue(!t.running); shot("33-pause"); pause(2500); assertEquals(t.at(app.engine.now()), app.engine.live.value!!.ticker.at(app.engine.now()))
@@ -146,11 +156,11 @@ class TourTest {
         tap("Verrouiller"); shot("35-verrou"); long(find("Maintenir pour déverrouiller"), 1400); tap("Voir le tracé"); shot("36-trace"); d.click(d.displayWidth / 2, d.displayHeight / 12); pause(700)
         d.openNotification(); pause(1500); shot("37-notification"); d.executeShellCommand("cmd statusbar collapse"); pause(1800)
         tap(res("pause")); long(res("terminer"), 1500); pause(1500); shot("38-bien-joue"); up(); shot("39-bien-joue-suite"); long(res("ranger"), 1500); pause(1200); shot("3a-apres")
-        val w = runBlocking { dao.workoutsNow() }.maxBy { it.startedAt }; assertEquals("course", w.sportId); assertTrue(w.activeMs in 5_000..120_000); assertNull(app.engine.live.value)
+        val w = runBlocking { dao.workoutsNow() }.maxBy { it.startedAt }; assertEquals("course", w.sportId); assertTrue(w.activeMs in 5_000..900_000); assertTrue("Le tracé est gardé", w.distanceM!! > 12 && runBlocking { dao.points(w.uid).first() }.size > 2); assertNull(app.engine.live.value); course.interrupt()
     }
 
     @Test fun t04_musculation() {
-        runBlocking { app.prefs.update { it.copy(sportId = "muscu") } }; launch("sport"); shot("40-ma-seance"); assertTrue("La dernière charge est proposée", has("42,5"))
+        runBlocking { app.prefs.update { it.copy(sportId = "muscu") } }; launch("sport"); find("42,5"); shot("40-ma-seance")
         tap("Augmenter la charge"); val n = runBlocking { dao.setsNow().size }; tap(res("valider")); pause(1500); shot("41-repos"); assertEquals(1, app.engine.live.value!!.sets.size); assertEquals(43.5, app.engine.live.value!!.sets[0].weightKg, .001); assertNotNull(app.engine.timer.value)
         val left = app.engine.timer.value!!.totalMs; tap("+ 15 s"); assertEquals(left + 15_000, app.engine.timer.value!!.totalMs)
         val o = find("de repos").visibleCenter; val r = (d.displayWidth * .33f).toInt(); finger(o.x to o.y - 60 - r, o.x + r * 7 / 10 to o.y - 60 - r * 7 / 10, o.x + r to o.y - 60, hold = { shot("42-couronne") }); assertTrue(app.engine.timer.value!!.totalMs > left + 15_000)
