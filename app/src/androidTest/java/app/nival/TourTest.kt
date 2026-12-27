@@ -19,6 +19,12 @@ import app.nival.data.Stats
 import app.nival.data.WaterEntry
 import app.nival.data.Workout
 import app.nival.data.ms
+import app.nival.widget.DayWidget
+import app.nival.widget.NivalWidget
+import app.nival.widget.SleepWidget
+import app.nival.widget.SportWidget
+import app.nival.widget.TimerWidget
+import app.nival.widget.WaterWidget
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -210,7 +216,7 @@ class TourTest {
         val c = inst.targetContext; val m = android.appwidget.AppWidgetManager.getInstance(c); val all = m.getInstalledProvidersForPackage("app.nival", null); assertEquals(6, all.size)
         // Chaque widget est composé pour de vrai puis dessiné, comme le ferait l'écran d'accueil.
         val sizes = mapOf("Water" to (170 to 170), "Sleep" to (170 to 170), "Timer" to (170 to 170), "Sport" to (350 to 170), "Day" to (350 to 165), "Nival" to (350 to 360))
-        val list = listOf(app.nival.widget.WaterWidget() to "Water", app.nival.widget.SleepWidget() to "Sleep", app.nival.widget.SportWidget() to "Sport", app.nival.widget.TimerWidget() to "Timer", app.nival.widget.DayWidget() to "Day", app.nival.widget.NivalWidget() to "Nival")
+        val list = listOf(WaterWidget() to "Water", SleepWidget() to "Sleep", SportWidget() to "Sport", TimerWidget() to "Timer", DayWidget() to "Day", NivalWidget() to "Nival")
         fun paint(suffix: String) = list.forEach { (w, n) ->
             val rv = runBlocking { kotlinx.coroutines.withTimeout(30_000) { w.compose(c, size = sizes.getValue(n).let { androidx.compose.ui.unit.DpSize(androidx.compose.ui.unit.Dp(it.first.toFloat()), androidx.compose.ui.unit.Dp(it.second.toFloat())) }) } }
             val k = c.resources.displayMetrics.density; val (a, b) = sizes.getValue(n).let { (it.first * k).toInt() to (it.second * k).toInt() }
