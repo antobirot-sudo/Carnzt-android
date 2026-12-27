@@ -1,3 +1,8 @@
+NIVAL embarque deux familles de caractères libres, réduites aux signes utiles au français :
+- Newsreader, Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+- Manrope, Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Les deux sont distribuées sous la licence ci-dessous.
+
 Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
