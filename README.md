@@ -12,6 +12,18 @@ Tout reste sur le téléphone : ni compte, ni serveur, ni publicité, ni mesure 
 
 Compatible Android 10 et plus. La réfraction du verre demande Android 13 ; en dessous, un verre peint la remplace.
 
+## État réel
+
+**Vérifié automatiquement à chaque version** : 34 tests de calcul (allure, nuits à cheval sur minuit, totaux, comparaison à 14 jours, chrono,
+commandes de l'assistant) et 13 parcours rejoués sur un émulateur Android 15 au format du Galaxy A36 (accueil, cinq onglets, eau et annulation, glisser complet
+et incomplet, chrono, pause, reprise, fermeture et réouverture, tours, GPS simulé, séries et repos, minuteur, nuit, bilan, assistant,
+sauvegarde puis restauration, animations réduites, six widgets). L'APK de production est lancé quatre fois de suite.
+
+**Fait, jamais essayé sur un vrai téléphone** : fluidité, vibrations, GPS en extérieur, reconnaissance vocale, lecture de Health Connect,
+minuteur pendant une longue veille avec l'économie de batterie Samsung, pose des widgets sur l'écran d'accueil One UI, mise à jour par-dessus une version précédente.
+
+**À brancher** : une IA distante (relais décrit plus bas). **Absent** : fond de carte sous le tracé GPS, version ordinateur.
+
 ## Compiler
 
 ```
