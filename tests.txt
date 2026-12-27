@@ -1,0 +1,64 @@
+++ which -a adb
+++ head -1
++ timeout 800 /usr/local/lib/android/sdk/platform-tools/adb shell am instrument -w -r -e class app.nival.TourTest#t06_sommeil,app.nival.TourTest#t07_eau app.nival.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+app.nival.TourTest:
+INSTRUMENTATION_STATUS: test=t06_sommeil
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t06_sommeil
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t07_eau
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Introuvable : Annuler
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.find(TourTest.kt:91)
+	at app.nival.TourTest.tap(TourTest.kt:94)
+	at app.nival.TourTest.t07_eau(TourTest.kt:174)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t07_eau(app.nival.TourTest):
+java.lang.AssertionError: Introuvable : Annuler
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.find(TourTest.kt:91)
+	at app.nival.TourTest.tap(TourTest.kt:94)
+	at app.nival.TourTest.t07_eau(TourTest.kt:174)
+
+INSTRUMENTATION_STATUS: test=t07_eau
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 199.022
+There was 1 failure:
+1) t07_eau(app.nival.TourTest)
+java.lang.AssertionError: Introuvable : Annuler
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.find(TourTest.kt:91)
+	at app.nival.TourTest.tap(TourTest.kt:94)
+	at app.nival.TourTest.t07_eau(TourTest.kt:174)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
