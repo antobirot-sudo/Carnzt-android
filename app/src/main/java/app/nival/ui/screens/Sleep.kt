@@ -106,7 +106,7 @@ private fun Running(m: Model, n: SleepSession) {
     val now by produceState(System.currentTimeMillis()) { while (true) { delay(20_000); value = System.currentTimeMillis() } }
     Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) { Icon(Ic.Moon, 46.dp, tone.title, stroke = 1.2f); Spacer(Modifier.width(14.dp)); Rolling(F.hm(((now - n.bedAt) / 60_000).toInt()), T.Big) }
     Txt("Au lit depuis ${F.clock(n.bedAt)}. Tu peux fermer l’app : seule l’heure est retenue.", T.Label, tone.soft, Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 8.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
-    Box(Modifier.fillMaxWidth(), Alignment.Center) { Soft("Corriger l’heure", icon = Ic.Pencil, height = 44.dp) { m.open(Sheet.Night(n, n.nap)) } }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) { Soft("Corriger l’heure", icon = Ic.Pencil, height = 44.dp) { m.open(Sheet.Night(n, n.nap)) }; Soft("Annuler", icon = Ic.Undo, height = 44.dp) { m.removeNight(n) } }
 }
 
 @Composable

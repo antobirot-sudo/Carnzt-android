@@ -16,10 +16,9 @@ adb logcat -c
 L=""; for t in $GROUPE; do L="$L,app.nival.TourTest#$t"; done
 DELAI=800 adb shell am instrument -w -r -e class "${L#,}" app.nival.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
 adb pull /sdcard/Android/data/app.nival/files/shots/. shots/ || true
-adb pull /sdcard/Android/data/app.nival/files/film.mp4 shots/ || true
+adb pull /sdcard/film.mp4 shots/ || true
 grep -E "app.nival|AndroidRuntime|Choreographer|Davey|lowmemory|ANR|DEBUG  |RuntimeShader|Glance" shots/direct.txt > shots/logcat.txt; rm shots/direct.txt
 grep -A40 "FATAL EXCEPTION" shots/logcat.txt > shots/crash.txt || true
-adb shell dumpsys gfxinfo app.nival | head -40 > shots/gfx.txt
 # L'APK livré est celui de production : il doit démarrer lui aussi.
 if [[ "$GROUPE" == *t01* ]]; then
   adb uninstall app.nival; adb install -r $(find apks -name 'app-release.apk')

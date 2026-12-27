@@ -111,9 +111,9 @@ private fun Key(text: String, action: Action, modifier: GlanceModifier = GlanceM
 }
 
 @Composable
-private fun Clock(ms: Long, running: Boolean, down: Boolean, layout: Int) {
+private fun Clock(ms: Long, running: Boolean, down: Boolean, layout: Int, modifier: GlanceModifier) {
     val c = LocalContext.current; val base = SystemClock.elapsedRealtime() + if (down) ms else -ms
-    AndroidRemoteViews(RemoteViews(c.packageName, layout).apply { setChronometerCountDown(R.id.temps, down); setChronometer(R.id.temps, base, null, running) })
+    AndroidRemoteViews(RemoteViews(c.packageName, layout).apply { setChronometerCountDown(R.id.temps, down); setChronometer(R.id.temps, base, null, running) }, modifier)
 }
 
 private fun sportArt(c: Context, name: String): Bitmap = Art.of(name).let { id -> BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false; inSampleSize = 2 }) }
@@ -146,7 +146,7 @@ class SportWidget : Base(R.drawable.w_sport, "sport") {
         Row(GlanceModifier.fillMaxSize().padding(start = 18.dp, top = 16.dp, bottom = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.width(172.dp)) {
                 Words(if (l != null) "En cours" else "Prochaine séance", 13, DEEP, R.font.texte_fort); Spacer(GlanceModifier.height(2.dp)); Big(l?.sportName ?: s.name, 28, max = 170.dp)
-                if (l != null) Clock(l.ticker.at((g.c.applicationContext as Nival).engine.now()), l.ticker.running, false, R.layout.w_temps) else Words("${s.type} · ${F.dur(s.minutes)}", 13, max = 170.dp)
+                if (l != null) Clock(l.ticker.at((g.c.applicationContext as Nival).engine.now()), l.ticker.running, false, R.layout.w_temps, GlanceModifier.fillMaxWidth().height(22.dp)) else Words("${s.type} · ${F.dur(s.minutes)}", 13, max = 170.dp)
                 Spacer(GlanceModifier.height(12.dp)); Key(if (l != null) "Reprendre l’écran" else "Démarrer", go(if (l != null) "seance" else "lancer"), GlanceModifier.width(152.dp))
             }
             Image(ImageProvider(sportArt(g.c, art)), null, GlanceModifier.defaultWeight().height(130.dp), ContentScale.Fit)
@@ -159,7 +159,7 @@ class TimerWidget : Base(R.drawable.w_temps, "minuteur") {
         val t = g.timer
         Column(GlanceModifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(GlanceModifier.fillMaxWidth()) { Words(if (t == null) "Minuteur" else if (t.rest) "Repos" else "Minuteur", 14, DEEP, R.font.texte_fort) }; Spacer(GlanceModifier.defaultWeight())
-            if (t != null) { Clock(t.left((g.c.applicationContext as Nival).engine.now()), t.ticker.running, true, R.layout.w_repos); Words(if (t.ticker.running) "restant" else "en pause", 12); Spacer(GlanceModifier.defaultWeight()); Key(if (t.ticker.running) "Pause" else "Reprendre", actionRunCallback<ToggleTimer>(), GlanceModifier.fillMaxWidth()) }
+            if (t != null) { Clock(t.left((g.c.applicationContext as Nival).engine.now()), t.ticker.running, true, R.layout.w_repos, GlanceModifier.fillMaxWidth().height(50.dp)); Words(if (t.ticker.running) "restant" else "en pause", 12); Spacer(GlanceModifier.defaultWeight()); Key(if (t.ticker.running) "Pause" else "Reprendre", actionRunCallback<ToggleTimer>(), GlanceModifier.fillMaxWidth()) }
             else { Big("1:30", 38); Spacer(GlanceModifier.defaultWeight()); Row(GlanceModifier.fillMaxWidth()) { Key("1:00", actionRunCallback<StartTimer>(actionParametersOf(SEC to 60)), GlanceModifier.defaultWeight(), false); Spacer(GlanceModifier.width(8.dp)); Key("1:30", actionRunCallback<StartTimer>(actionParametersOf(SEC to 90)), GlanceModifier.defaultWeight()) } }
         }
     }
@@ -167,7 +167,7 @@ class TimerWidget : Base(R.drawable.w_temps, "minuteur") {
 
 @Composable
 private fun Cell(modifier: GlanceModifier, label: String, value: String, detail: String, open: String, size: Int = 24) {
-    Column(modifier.clickable(go(open))) { Words(label, 12, DEEP, R.font.texte_fort, max = 104.dp); Big(value, size, max = 104.dp); Words(detail, 12, max = 104.dp) }
+    Column(modifier.clickable(go(open))) { Words(label, 12, DEEP, R.font.texte_fort, max = 104.dp); Spacer(GlanceModifier.height(2.dp)); Big(value, size, max = 104.dp); Words(detail, 12, max = 104.dp) }
 }
 
 private class Today(g: Glimpse) {

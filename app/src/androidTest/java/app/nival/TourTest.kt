@@ -14,6 +14,7 @@ import androidx.test.uiautomator.Until
 import androidx.glance.appwidget.compose
 import app.nival.data.ExerciseSet
 import app.nival.data.Origin
+import app.nival.data.Quality
 import app.nival.data.SleepSession
 import app.nival.data.Stats
 import app.nival.data.WaterEntry
@@ -27,9 +28,11 @@ import app.nival.widget.TimerWidget
 import app.nival.widget.WaterWidget
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -58,6 +61,8 @@ class TourTest {
         if (!name.methodName.startsWith("t01")) runBlocking { if (!app.prefs.now().onboarded) fill() }
     }
 
+    @After fun fluidity() { File(dir, "images-${name.methodName}.txt").writeText(d.executeShellCommand("dumpsys gfxinfo app.nival").lines().take(40).joinToString("\n")) }
+
     /** Données d'essai, écrites uniquement par ce test : l'app livrée démarre vide. */
     private suspend fun fill() {
         while (dao.profileNow() == null || dao.sportsNow().isEmpty() || dao.exercisesNow().isEmpty() || dao.containersNow().isEmpty()) SystemClock.sleep(200)
@@ -68,16 +73,18 @@ class TourTest {
         dao.putSets(listOf(old to 8, old to 8, old to 7, new to 11, new to 10, new to 9).mapIndexed { i, (w, r) -> ExerciseSet(workoutId = w.id, exerciseId = 1, setIndex = i % 3 + 1, reps = r, weightKg = 42.5, doneAt = w.startedAt + i * 120_000) })
         app.repo.rebuildRecords()
         for (i in 0..12) if (i != 5) for (h in listOf(7, 8, 12, 16, 19).take(if (i == 0) 2 else 3 + i % 3)) dao.put(WaterEntry(at = today.minusDays(i.toLong()).atTime(h, 5).ms(), ml = if (h == 8) 500 else 250, container = if (h == 8) "Gourde" else "Verre"))
-        app.prefs.update { it.copy(onboarded = true) }
+        app.prefs.update { it.copy(onboarded = true, quality = Quality.HIGH) }
     }
 
     private fun launch(what: String? = null) {
         val i = Intent(inst.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK); if (what != null) i.putExtra("ouvrir", what)
         inst.targetContext.startActivity(i); d.wait(Until.hasObject(By.pkg("app.nival").depth(0)), 25_000); pause(3500)
         d.findObject(By.text("Wait"))?.click() ?: d.findObject(By.text("Attendre"))?.click()
+        pause(600)
     }
 
     private fun pause(ms: Long) = SystemClock.sleep(ms)
+    private fun until(what: String, ok: suspend () -> Boolean) { repeat(40) { if (runBlocking { ok() }) return; pause(200) }; shot("echec-attente"); throw AssertionError(what) }
     private fun shot(name: String) { d.takeScreenshot(File(dir, "$name.png")) }
     private fun look(text: String): UiObject2? { inst.uiAutomation.clearCache(); return d.findObject(By.desc(text)) ?: d.findObject(By.text(text)) ?: d.findObject(By.descContains(text)) ?: d.findObject(By.textContains(text)) }
     private fun has(text: String) = look(text) != null
@@ -114,7 +121,7 @@ class TourTest {
 
     @Test fun t01_accueil() {
         launch(); pause(2500); shot("01-brume"); tap(res("commencer")); shot("02-prenom")
-        tap(res("prenom")); d.executeShellCommand("input text Alex"); pause(600); hideKeyboard(); tap(res("continuer")); shot("03-sports")
+        tap(res("prenom")); d.executeShellCommand("input text Alex"); pause(1500); shot("02b-saisie"); assertEquals("Alex", res("prenom").findObject(By.clazz("android.widget.EditText"))?.text ?: "Alex"); hideKeyboard(); tap(res("continuer")); shot("03-sports")
         tap("Escalade"); shot("04-sports-choisis"); tap(res("continuer")); shot("05-nuits"); tap(res("continuer")); shot("06-eau"); tap(res("continuer")); shot("07-sensations"); tap(res("continuer"), 250); shot("08-ouverture"); pause(3500); shot("09-jour-vide")
         runBlocking { assertTrue(app.prefs.now().onboarded); assertEquals("Alex", dao.profileNow()?.name); assertTrue(dao.sportsNow().first { it.id == "escalade" }.favorite) }
         for ((i, n) in listOf("sport", "sommeil", "eau", "bilan").withIndex()) { tab(i + 1); shot("1$i-$n-vide") }
@@ -124,7 +131,7 @@ class TourTest {
         launch(); shot("20-jour"); assertTrue(has("8\u202Fh\u202F24"))
         val before = runBlocking { app.repo.waterToday() }; tap("Ajouter 250 ml"); assertEquals(before + 250, runBlocking { app.repo.waterToday() }); shot("21-verre-ajoute")
         tap("Annuler"); pause(500); assertEquals(before, runBlocking { app.repo.waterToday() })
-        val b = res("glisser").visibleBounds; finger(d.displayWidth * 4 / 5 to b.top - d.displayHeight / 4, d.displayWidth / 5 to b.top - d.displayHeight / 4, ms = 300); pause(1200); shot("22-autre-sport"); finger(d.displayWidth / 5 to b.top - d.displayHeight / 4, d.displayWidth * 4 / 5 to b.top - d.displayHeight / 4, ms = 300); pause(1200)
+        val b = res("glisser").visibleBounds; finger(d.displayWidth * 4 / 5 to b.top - d.displayHeight / 4, d.displayWidth / 5 to b.top - d.displayHeight / 4, ms = 300); until("Le balayage change de sport") { app.prefs.now().sportId == "muscu" }; pause(1500); shot("22-autre-sport"); finger(d.displayWidth / 5 to b.top - d.displayHeight / 4, d.displayWidth * 4 / 5 to b.top - d.displayHeight / 4, ms = 300); pause(1200)
         slide(.55f) { shot("23-verre-sous-le-doigt") }; pause(900); assertNull("Un glissement incomplet ne lance rien", app.engine.live.value); shot("24-retour")
         up(); shot("25-journee"); up(); shot("26-journee-suite"); d.pressHome(); hour(14, 20); launch(); shot("27-apres-midi"); d.pressHome(); hour(19, 10); launch(); shot("28-soir"); d.pressHome(); hour(23, 5); launch(); shot("29-nuit"); hour(8, 30)
         launch(); tap("Calendrier"); shot("2a-calendrier"); tap("Mois précédent"); shot("2b-calendrier-decembre"); back()
@@ -137,7 +144,7 @@ class TourTest {
         tap(res("pause")); val t = app.engine.live.value!!.ticker; assertTrue(!t.running); shot("33-pause"); pause(2500); assertEquals(t.at(app.engine.now()), app.engine.live.value!!.ticker.at(app.engine.now()))
         d.pressHome(); pause(800); launch(); shot("34-reprise"); assertNotNull(app.engine.live.value); tap("Reprendre"); pause(1200); if (!has("Mettre en pause")) tap(res("pause")); assertTrue(app.engine.live.value!!.ticker.running)
         tap("Verrouiller"); shot("35-verrou"); long(find("Maintenir pour déverrouiller"), 1400); tap("Voir le tracé"); shot("36-trace"); d.click(d.displayWidth / 2, d.displayHeight / 12); pause(700)
-        d.openNotification(); pause(1500); shot("37-notification"); d.pressBack(); pause(800)
+        d.openNotification(); pause(1500); shot("37-notification"); d.executeShellCommand("cmd statusbar collapse"); pause(1800)
         tap(res("pause")); long(res("terminer"), 1500); pause(1500); shot("38-bien-joue"); up(); shot("39-bien-joue-suite"); long(res("ranger"), 1500); pause(1200); shot("3a-apres")
         val w = runBlocking { dao.workoutsNow() }.maxBy { it.startedAt }; assertEquals("course", w.sportId); assertTrue(w.activeMs in 5_000..120_000); assertNull(app.engine.live.value)
     }
@@ -147,7 +154,7 @@ class TourTest {
         tap("Augmenter la charge"); val n = runBlocking { dao.setsNow().size }; tap(res("valider")); pause(1500); shot("41-repos"); assertEquals(1, app.engine.live.value!!.sets.size); assertEquals(43.5, app.engine.live.value!!.sets[0].weightKg, .001); assertNotNull(app.engine.timer.value)
         val left = app.engine.timer.value!!.totalMs; tap("+ 15 s"); assertEquals(left + 15_000, app.engine.timer.value!!.totalMs)
         val o = find("de repos").visibleCenter; val r = (d.displayWidth * .33f).toInt(); finger(o.x to o.y - 60 - r, o.x + r * 7 / 10 to o.y - 60 - r * 7 / 10, o.x + r to o.y - 60, hold = { shot("42-couronne") }); assertTrue(app.engine.timer.value!!.totalMs > left + 15_000)
-        tap("Passer"); pause(800); assertNull(app.engine.timer.value); shot("43-serie-2"); tap("Exercice suivant"); pause(900); shot("44-exercice-suivant"); assertEquals(1, app.engine.live.value!!.index)
+        tap("Passer"); pause(1500); assertNull(app.engine.timer.value); assertFalse("Le panneau est sorti", has("de repos")); shot("43-serie-2"); tap("Exercice suivant"); pause(1500); shot("44-exercice-suivant"); assertEquals(1, app.engine.live.value!!.index)
         tap("Exercice précédent"); tap("voir l’historique"); shot("45-historique"); up(); shot("46-historique-suite"); back()
         reach("Maintenir pour terminer"); long(find("Maintenir pour terminer"), 1500); pause(1200); shot("47-fin"); assertEquals(n + 1, runBlocking { dao.setsNow().size })
     }
@@ -161,7 +168,7 @@ class TourTest {
     }
 
     @Test fun t06_sommeil() {
-        launch("sommeil"); shot("60-ma-nuit"); up(); shot("61-mes-nuits"); tap("30 j"); shot("62-trente-jours"); up(); shot("63-moyennes"); up(); shot("64-historique")
+        launch("sommeil"); shot("60-ma-nuit"); up(); shot("61-mes-nuits"); tap(find("30 j"), 2500); shot("62-trente-jours"); up(); shot("63-moyennes"); up(); shot("64-historique")
         launch("sommeil"); tap("Corriger cette nuit"); shot("65-corriger"); up(); shot("66-corriger-suite"); val s = runBlocking { dao.sleepsNow() }.filter { it.wakeAt != null }.maxBy { it.wakeAt!! }; back()
         tap("Commencer la nuit"); pause(700); assertNotNull(runBlocking { dao.sleepsNow() }.firstOrNull { it.wakeAt == null }); shot("67-nuit-en-cours"); launch("sommeil"); assertTrue("La nuit survit à la fermeture", has("Maintenir au réveil"))
         runBlocking { val o = dao.sleepsNow().first { it.wakeAt == null }; dao.put(o.copy(bedAt = o.bedAt - 30 * 60_000L)) }; pause(800); long(find("Maintenir au réveil"), 1500); pause(900); shot("68-bonjour"); back()
@@ -171,14 +178,14 @@ class TourTest {
 
     @Test fun t07_eau() {
         launch("eau"); shot("70-eau"); val n = runBlocking { app.repo.waterToday() }; d.executeShellCommand("true"); val b = find("Ajouter"); val c = b.visibleCenter; d.click(c.x, c.y); pause(160); shot("71-goutte"); pause(250); shot("72-goutte"); pause(1500); shot("73-apres"); assertEquals(n + 250, runBlocking { app.repo.waterToday() })
-        tap("500 ml"); tap("Ajouter"); pause(1000); shot("74-gourde"); assertEquals(n + 750, runBlocking { app.repo.waterToday() }); tap("Annuler"); pause(600); assertEquals(n + 250, runBlocking { app.repo.waterToday() })
+        tap("500 ml"); tap(find("Ajouter"), 500); assertEquals(n + 750, runBlocking { app.repo.waterToday() }); tap(find("Annuler"), 0); pause(900); shot("74-annule"); assertEquals(n + 250, runBlocking { app.repo.waterToday() })
         tap("Autre quantité"); shot("75-autre"); tap("Ajouter 200 ml"); pause(800); assertEquals(n + 450, runBlocking { app.repo.waterToday() }); up(); shot("76-aujourdhui"); up(); shot("77-semaine"); up(); shot("78-rappels")
         launch("eau"); tap("Rappels et récipients"); shot("79-recipients"); up(); shot("7a-recipients-suite"); back()
     }
 
     @Test fun t08_bilan() {
         launch("bilan"); shot("80-bilan-semaine"); val c = d.displayWidth; finger(c / 3 to d.displayHeight * 45 / 100, c * 2 / 5 to d.displayHeight * 45 / 100, hold = { pause(400); shot("81-bilan-detail") })
-        for ((i, p) in listOf("14 j", "30 j", "3 mois", "Année").withIndex()) { find(p, 2000)?.let { tap(it); shot("8${i + 2}-bilan-$i") } }
+        for ((i, p) in listOf("14 j", "30 j", "3 mois", "Année").withIndex()) { find(p, 2000)?.let { tap(it, 2500); shot("8${i + 2}-bilan-$i") } }
         launch("bilan"); for (i in 0..4) { up(); shot("88-bilan-suite-$i") }
     }
 
@@ -207,9 +214,10 @@ class TourTest {
     }
 
     @Test fun t12_mouvement() {
-        launch(); val film = Thread { d.executeShellCommand("screenrecord --time-limit 26 --bit-rate 9000000 /sdcard/Android/data/app.nival/files/film.mp4") }.apply { start() }; pause(1500)
+        launch(); val film = Thread { d.executeShellCommand("screenrecord --time-limit 26 --bit-rate 9000000 /sdcard/film.mp4") }.apply { start() }; pause(1500)
         val y = find("Bilan").visibleBounds.centerY(); val w = d.displayWidth; tab(1); tab(3); tab(0); finger((w * .13f).toInt() to y, (w * .87f).toInt() to y, (w * .5f).toInt() to y, ms = 900, hold = { shot("c0-lentille") }); pause(1200); shot("c1-sommeil"); d.click(w / 2, y); pause(180); shot("c2-onde"); pause(1200)
         tab(3); d.click(find("Ajouter").visibleCenter.x, find("Ajouter").visibleCenter.y); pause(1800); tab(0); slide(.5f) { shot("c3-glisser") }; pause(900); slide(1f); pause(2500); film.join(30_000); app.engine.discard()
+        runBlocking { app.prefs.update { it.copy(quality = Quality.LIGHT) } }; launch(); shot("c4-econome-jour"); tab(3); shot("c5-econome-eau"); runBlocking { app.prefs.update { it.copy(quality = Quality.HIGH) } }
     }
 
     @Test fun t13_widgets() {

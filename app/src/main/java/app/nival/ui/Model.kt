@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.nival.Nival
+import app.nival.data.DailyFeeling
 import app.nival.data.Everything
 import app.nival.data.Exercise
 import app.nival.data.F
@@ -16,10 +17,13 @@ import app.nival.data.Json
 import app.nival.data.Period
 import app.nival.data.PlanItem
 import app.nival.data.SleepSession
+import app.nival.data.Reminder
 import app.nival.data.Sport
 import app.nival.data.SportKind
 import app.nival.data.Stats
 import app.nival.data.UserPreferences
+import app.nival.data.UserProfile
+import app.nival.data.WaterContainer
 import app.nival.data.WaterEntry
 import app.nival.data.Workout
 import app.nival.data.WorkoutTemplate
@@ -33,6 +37,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import java.time.LocalDate
 
@@ -80,6 +86,8 @@ class Model(application: Application) : AndroidViewModel(application) {
     /** Le widget Sport demande un départ immédiat du sport prévu. */
     var launchFromWidget by mutableStateOf(false)
     var toast by mutableStateOf<Toast?>(null)
+    /** Les images tombent en retard depuis plusieurs secondes : la qualité automatique allège le rendu. */
+    var heavy by mutableStateOf(false)
     var day by mutableStateOf(LocalDate.now())
     var today by mutableStateOf(LocalDate.now()); private set
     var period by mutableStateOf(Period.WEEK)
@@ -102,7 +110,7 @@ class Model(application: Application) : AndroidViewModel(application) {
     fun addWater(ml: Int, name: String, at: Long = System.currentTimeMillis()) = go {
         if (ml !in 10..3000) { haptics.error(); say("Entre 10 et 3 000 ml."); return@go }
         val e = WaterEntry(at = at, ml = ml, container = name); val id = dao.put(e); haptics.water(); pours++
-        say("${F.ml(ml)} notés") { go { dao.remove(e.copy(id = id)); widgets() } }; widgets()
+        say(if (tab == 0 && sheets.isEmpty()) "${F.ml(ml)} · ${F.liters(repo.waterToday())} L" else "${F.ml(ml)} notés") { go { dao.remove(e.copy(id = id)); widgets() } }; widgets()
     }
 
     fun removeWater(e: WaterEntry) = go { dao.remove(e); say("Verre supprimé") { go { dao.put(e); widgets() } }; widgets() }
@@ -113,7 +121,7 @@ class Model(application: Application) : AndroidViewModel(application) {
     fun startNight(nap: Boolean = false) = go {
         if (data.value.openNight != null) return@go
         val s = SleepSession(bedAt = System.currentTimeMillis(), nap = nap); val id = dao.put(s); haptics.start()
-        say(if (nap) "Sieste commencée" else "Bonne nuit") { go { dao.remove(s.copy(id = id)) } }; widgets()
+        widgets()
     }
 
     fun endNight(s: SleepSession) = go {
@@ -149,6 +157,18 @@ class Model(application: Application) : AndroidViewModel(application) {
 
     fun removeWorkout(w: Workout) = go { val r = repo.removeWorkout(w); say("Séance supprimée") { go { repo.restore(r); widgets() } }; widgets() }
     fun saveWorkout(w: Workout) = go { repo.saveWorkout(w); haptics.confirm(); widgets() }
+
+    /**
+     * Réglages : chaque changement part de la dernière valeur enregistrée, l'un après l'autre. Un appui long ou une
+     * frappe rapide ne peut donc ni sauter un pas ni effacer le réglage voisin.
+     */
+    private val turn = Mutex()
+    private fun edit(block: suspend () -> Unit) = go { turn.withLock { block() } }
+    fun profile(change: (UserProfile) -> UserProfile) = edit { dao.put(change(dao.profileNow() ?: UserProfile())) }
+    fun sport(id: String, change: (Sport) -> Sport) = edit { dao.sportsNow().firstOrNull { it.id == id }?.let { dao.put(change(it)); widgets() } }
+    fun vessel(id: Long, change: (WaterContainer) -> WaterContainer) = edit { dao.containersNow().firstOrNull { it.id == id }?.let { dao.put(change(it)) } }
+    fun feel(day: String, change: (DailyFeeling) -> DailyFeeling) = edit { dao.put(change(dao.feelingsNow().firstOrNull { it.day == day } ?: DailyFeeling(day))) }
+    fun reminder(id: String, change: (Reminder) -> Reminder) = edit { dao.remindersNow().firstOrNull { it.id == id }?.let { dao.put(change(it)); Reminders.plan(app, dao.remindersNow()) } }
 
     fun saveSport(s: Sport) = go { dao.put(s); widgets() }
     fun pickSport(id: String) = set { it.copy(sportId = id) }

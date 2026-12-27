@@ -53,6 +53,7 @@ import app.nival.ui.kit.Gap
 import app.nival.ui.kit.Ic
 import app.nival.ui.kit.Icon
 import app.nival.ui.kit.Line
+import app.nival.ui.kit.LocalOpen
 import app.nival.ui.kit.Note
 import app.nival.ui.kit.Primary
 import app.nival.ui.kit.RestDial
@@ -74,10 +75,10 @@ import app.nival.ui.theme.LocalHaptics
 import app.nival.ui.theme.LocalMotion
 import app.nival.ui.theme.LocalTone
 import app.nival.ui.theme.T
-import kotlinx.coroutines.delay
-import kotlinx.serialization.encodeToString
 import java.time.LocalTime
 import java.time.YearMonth
+import kotlinx.coroutines.delay
+import kotlinx.serialization.encodeToString
 
 @Composable
 fun ColumnScope.SheetContent(m: Model, d: Everything, prefs: UserPreferences, s: Sheet) {
@@ -147,13 +148,13 @@ private fun CalendarSheet(m: Model, d: Everything) {
 
 @Composable
 private fun TimerSheet(m: Model) {
-    val tone = LocalTone.current; val h = LocalHaptics.current; val motion = LocalMotion.current; val timer by m.engine.timer.collectAsStateWithLifecycle(); val live by m.engine.live.collectAsStateWithLifecycle()
+    val tone = LocalTone.current; val h = LocalHaptics.current; val motion = LocalMotion.current; val now by m.engine.timer.collectAsStateWithLifecycle(); val open = LocalOpen.current; val last = remember { arrayOf(now) }; if (open) last[0] = now; val timer = last[0]; val live by m.engine.live.collectAsStateWithLifecycle()
     var set by remember { mutableLongStateOf(90_000L) }; val t = timer; val running = t?.ticker?.running == true; val beat = ambientTime(running, if (motion.light) 4 else 24); var was by remember { mutableStateOf(false) }
     val sec = if (t != null) { val l by remaining(m, t); (l + 999) / 1000 } else set / 1000
     LaunchedEffect(t == null) { if (t != null) was = true else if (was) { was = false; if (live?.kind == SportKind.STRENGTH) { delay(650); m.close() } } }
     // Les cinq dernières secondes montent en présence, du souffle à la vibration nette.
     LaunchedEffect(sec, running) { if (running && sec in 1..5) h.charge((6 - sec) / 6f) }
-    fun left(): Float { beat.value; val x = m.engine.timer.value ?: return set.toFloat(); return x.left(m.engine.now()).toFloat() }
+    fun left(): Float { beat.value; val x = m.engine.timer.value ?: return if (t != null) 0f else set.toFloat(); return x.left(m.engine.now()).toFloat() }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Title(if (t == null) "Minuteur" else if (t.rest) "Repos" else "Minuteur", Modifier.weight(1f), T.Head); if (t != null) Soft(if (t.rest) "Passer" else "Arrêter", height = 44.dp) { was = false; m.engine.stopTimer(); m.close() } }
     Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), Alignment.Center) {
         val u = if (running && sec <= 5) (6 - sec) / 5f else 0f; val swell by androidx.compose.animation.core.animateFloatAsState(1f + .018f * u, androidx.compose.animation.core.spring(.4f, 500f), label = "fin")
@@ -218,9 +219,9 @@ private fun Vessels(m: Model, d: Everything) {
     if (edit?.id == 0L) VesselForm(m, edit!!, false) { edit = null } else if (d.containers.size < 5) Line("Ajouter un récipient", icon = Ic.Plus, onClick = { edit = WaterContainer(name = "", ml = 300, icon = "glass", position = d.containers.size) })
     Section("Repère personnel"); Note("Facultatif. Il trace une ligne sur le graphique, rien d’autre. Tes besoins varient avec la chaleur, l’effort et l’alimentation.")
     Gap(10.dp); val g = d.profile.waterGoalMl
-    Stepper(if (g == 0) "Aucun" else F.liters(g), if (g == 0) "" else "L", "le repère", Modifier.fillMaxWidth(), 60.dp, { m.go { m.dao.put(d.profile.copy(waterGoalMl = if (g <= 500) 0 else g - 100)) } }) { m.go { m.dao.put(d.profile.copy(waterGoalMl = if (g == 0) 1000 else (g + 100).coerceAtMost(3000))) } }
+    Stepper(if (g == 0) "Aucun" else F.liters(g), if (g == 0) "" else "L", "le repère", Modifier.fillMaxWidth(), 60.dp, { m.profile { p -> p.copy(waterGoalMl = if (p.waterGoalMl <= 1000) 0 else p.waterGoalMl - 100) } }) { m.profile { p -> p.copy(waterGoalMl = if (p.waterGoalMl == 0) 1000 else (p.waterGoalMl + 100).coerceAtMost(3000)) } }
     Section("Heures des rappels")
-    d.reminders.filter { it.id.startsWith("eau") }.sortedBy { it.id }.forEach { r -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Txt(r.label, T.Body, modifier = Modifier.weight(1f)); TimeWheel(r.minute, r.label, step = 15) { v -> m.go { m.dao.put(r.copy(minute = v)); m.planReminders() } } }; Rule() }
+    d.reminders.filter { it.id.startsWith("eau") }.sortedBy { it.id }.forEach { r -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Txt(r.label, T.Body, modifier = Modifier.weight(1f)); TimeWheel(r.minute, r.label, step = 15) { v -> m.reminder(r.id) { r -> r.copy(minute = v) } } }; Rule() }
     Note("Un rappel se tait si tu as noté un verre dans les deux dernières heures.", Modifier.padding(top = 8.dp))
 }
 

@@ -110,11 +110,11 @@ fun DayPage(m: Model, d: Everything, prefs: UserPreferences, live: Live?, part: 
         if (day <= today) {
             Section("Comment je me sens")
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Txt("Énergie", T.Body); Txt(feel.energy?.let { ENERGY[it - 1] } ?: "Non renseigné", T.Label, LocalTone.current.soft) }
-            Scale(feel.energy, 5, "Énergie") { v -> m.go { m.dao.put(feel.copy(energy = v)) } }
+            Scale(feel.energy, 5, "Énergie") { v -> m.feel(feel.day) { feel -> feel.copy(energy = v) } }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Txt("Courbatures", T.Body); Txt(feel.soreness?.let { SORE[it - 1] } ?: "Non renseigné", T.Label, LocalTone.current.soft) }
-            Scale(feel.soreness, 5, "Courbatures") { v -> m.go { m.dao.put(feel.copy(soreness = v)) } }
+            Scale(feel.soreness, 5, "Courbatures") { v -> m.feel(feel.day) { feel -> feel.copy(soreness = v) } }
             if ((feel.soreness ?: 0) >= 4) Note("Courbatures fortes : repos ou mobilité douce aujourd’hui. Une douleur vive ou localisée mérite l’avis d’un adulte ou d’un médecin.", Modifier.padding(bottom = 8.dp))
-            Line("Jour de repos", icon = Ic.Leaf, detail = "Le corps progresse pendant la récupération") { Toggle(feel.rest, "Jour de repos") { v -> m.go { m.dao.put(feel.copy(rest = v)) } } }
+            Line("Jour de repos", icon = Ic.Leaf, detail = "Le corps progresse pendant la récupération") { Toggle(feel.rest, "Jour de repos") { v -> m.feel(feel.day) { feel -> feel.copy(rest = v) } } }
         }
         if (here) { Rule(); val bed = feel.bedPlanMin ?: d.profile.usualBedMin; Line("Coucher prévu", icon = Ic.Moon, detail = "Pour ${F.dur(((d.profile.usualWakeMin - bed) + 1440) % 1440)} au lit, réveil à ${F.clock(d.profile.usualWakeMin)}", value = F.clock(bed), chevron = true, onClick = { m.open(Sheet.SleepGoal) }) }
     }

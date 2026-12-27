@@ -66,7 +66,7 @@ data class Fortnight(
         else "${now.reps} reps · ${F.kg(before.weightKg)} → ${F.kg(now.weightKg)} kg"
 
     fun sentence(): String = when {
-        sameLoad && repsGain > 0 -> "$repsGain ${if (repsGain > 1) "répétitions supplémentaires" else "répétition supplémentaire"}"
+        sameLoad && repsGain > 0 -> "$repsGain ${if (repsGain > 1) "répétitions de plus" else "répétition de plus"}"
         sameLoad && repsGain == 0 -> "Performance identique"
         sameLoad -> "${-repsGain} ${if (repsGain < -1) "répétitions" else "répétition"} de moins"
         kgGain > 0 -> "+${F.kg(kgGain)} kg à répétitions égales"

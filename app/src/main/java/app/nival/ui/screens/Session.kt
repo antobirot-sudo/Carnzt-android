@@ -244,7 +244,7 @@ private fun Rounds(m: Model, l: Live, t: Long, total: Long) {
 /** Écran verrouillé contre les appuis involontaires : seul un maintien le libère. */
 @Composable
 private fun Lock(time: String, onOpen: () -> Unit) {
-    Column(Modifier.fillMaxSize().drawBehind { drawRect(Color(0xE6240A1B)) }.pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); while (true) { val e = awaitPointerEvent(); e.changes.forEach { it.consume() }; if (e.changes.none { it.pressed }) break } } }.statusBarsPadding().navigationBarsPadding().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().drawBehind { drawRect(Color(0xFA240A1B)) }.pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume(); while (true) { val e = awaitPointerEvent(); e.changes.forEach { it.consume() }; if (e.changes.none { it.pressed }) break } } }.statusBarsPadding().navigationBarsPadding().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         Icon(Ic.Lock, 34.dp, C.Peach); Gap(18.dp); Txt(time, T.Huge.copy(fontFeatureSettings = "tnum,lnum"), C.Peach); Gap(8.dp); Txt("Écran verrouillé, la séance continue", T.Label, Color(0xFFDCC3C6)); Gap(40.dp)
         HoldButton("Maintenir pour déverrouiller", warm = true, onDone = onOpen)
     }
@@ -254,7 +254,7 @@ private fun Lock(time: String, onOpen: () -> Unit) {
 private fun MapPanel(m: Model, uid: String, gps: Boolean, onClose: () -> Unit) {
     val pts by remember(uid) { m.dao.points(uid) }.collectAsStateWithLifecycle(emptyList())
     Box(Modifier.fillMaxSize().tap(depth = 0f, haptic = false, onClick = onClose).drawBehind { drawRect(Color(0x66313B5A)) }, Alignment.Center) {
-        Column(Modifier.padding(24.dp).fillMaxWidth().pane(30.dp, Color(0xF2F2F4FA)).padding(20.dp)) {
+        Column(Modifier.padding(24.dp).fillMaxWidth().pane(30.dp, Color(0xFFF2F4FA)).background(Color(0xFFF2F4FA), androidx.compose.foundation.shape.RoundedCornerShape(30.dp)).padding(20.dp)) {
             Title("Mon tracé", style = T.Item); Gap(10.dp)
             if (pts.size < 2) Txt(if (gps) "Le tracé se dessine dès les premiers mètres captés." else "Le GPS est coupé pour cette séance.", T.Label, LocalTone.current.soft, Modifier.padding(vertical = 40.dp)) else Route(pts, Modifier.fillMaxWidth().height(320.dp))
             Txt("Tracé seul, sans fond de carte : aucune position ne quitte le téléphone.", T.Tiny, LocalTone.current.soft)

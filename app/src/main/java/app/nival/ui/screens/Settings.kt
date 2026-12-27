@@ -27,7 +27,6 @@ import app.nival.data.Everything
 import app.nival.data.F
 import app.nival.data.Quality
 import app.nival.data.UserPreferences
-import app.nival.data.UserProfile
 import app.nival.ui.LocalAsk
 import app.nival.ui.Model
 import app.nival.ui.Sheet
@@ -51,9 +50,8 @@ import java.time.LocalDate
 @Composable
 fun SettingsSheet(m: Model, d: Everything, prefs: UserPreferences) {
     val p = d.profile; var name by remember { mutableStateOf(p.name) }; val ask = LocalAsk.current
-    fun save(x: UserProfile) = m.go { m.dao.put(x) }
-    Head("Réglages"); Field(name, "Prénom", hint = "Facultatif") { name = it.take(24); save(p.copy(name = it.take(24).trim())) }; Gap(10.dp)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Txt("Âge", T.Body, modifier = Modifier.weight(1f)); Stepper("${p.age}", "ans", "l’âge", Modifier.width(186.dp), 54.dp, { save(p.copy(age = (p.age - 1).coerceAtLeast(8))) }) { save(p.copy(age = (p.age + 1).coerceAtMost(99))) } }
+    Head("Réglages"); Field(name, "Prénom", hint = "Facultatif") { name = it.take(24); m.profile { p -> p.copy(name = it.take(24).trim()) } }; Gap(10.dp)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Txt("Âge", T.Body, modifier = Modifier.weight(1f)); Stepper("${p.age}", "ans", "l’âge", Modifier.width(186.dp), 54.dp, { m.profile { p -> p.copy(age = (p.age - 1).coerceAtLeast(8)) } }) { m.profile { p -> p.copy(age = (p.age + 1).coerceAtMost(99)) } } }
     Note("Il sert seulement à choisir les bons repères de sommeil.", Modifier.padding(top = 4.dp))
 
     Section("Sensations")
@@ -62,14 +60,15 @@ fun SettingsSheet(m: Model, d: Everything, prefs: UserPreferences) {
     Switch("Démarrer d’un appui", prefs.tapToStart, "Remplace le geste « glisser pour démarrer »", Ic.Arrow) { v -> m.set { it.copy(tapToStart = v) } }; Rule()
     Switch("Écran allumé en séance", prefs.keepScreenOn, icon = Ic.Sun) { v -> m.set { it.copy(keepScreenOn = v) } }
     Gap(8.dp); Txt("Qualité visuelle", T.Body); Gap(8.dp); Segments(listOf("Auto", "Élevée", "Économie"), prefs.quality.ordinal) { i -> m.set { it.copy(quality = Quality.entries[i]) } }
+    Note(if (prefs.quality == Quality.AUTO && m.heavy) "Le verre est allégé en ce moment : ce téléphone affichait les images en retard." else "Auto allège le verre en économie de batterie, ou si les images prennent du retard.", Modifier.padding(top = 8.dp))
     Note("Auto passe en économie quand Android active l’économiseur de batterie.", Modifier.padding(top = 6.dp))
 
-    Section("Repère de sport"); Stepper(if (p.weekMinutesGoal == 0) "Aucun" else "${p.weekMinutesGoal}", if (p.weekMinutesGoal == 0) "" else "min par semaine", "le repère", Modifier.fillMaxWidth(), 60.dp, { save(p.copy(weekMinutesGoal = (p.weekMinutesGoal - 30).coerceAtLeast(0))) }) { save(p.copy(weekMinutesGoal = (p.weekMinutesGoal + 30).coerceAtMost(840))) }
+    Section("Repère de sport"); Stepper(if (p.weekMinutesGoal == 0) "Aucun" else "${p.weekMinutesGoal}", if (p.weekMinutesGoal == 0) "" else "min par semaine", "le repère", Modifier.fillMaxWidth(), 60.dp, { m.profile { p -> p.copy(weekMinutesGoal = (p.weekMinutesGoal - 30).coerceAtLeast(0)) } }) { m.profile { p -> p.copy(weekMinutesGoal = (p.weekMinutesGoal + 30).coerceAtMost(840)) } }
     Note("L’OMS recommande aux 5 à 17 ans une moyenne de 60 minutes par jour d’activité modérée à soutenue, trajets et jeux compris.", Modifier.padding(top = 6.dp))
     d.reminders.firstOrNull { it.id == "sport" }?.let { r ->
-        Section("Rappel de séance"); Switch("Séance prévue", r.enabled, "À ${F.clock(r.minute)}, les jours choisis", Ic.Bell) { on -> if (on) ask(listOf(Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.go { m.dao.put(r.copy(enabled = true)); m.planReminders() } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.go { m.dao.put(r.copy(enabled = false)); m.planReminders() } }
-        if (r.enabled) { Row(verticalAlignment = Alignment.CenterVertically) { Txt("Heure", T.Body, modifier = Modifier.weight(1f)); TimeWheel(r.minute, "Rappel de séance", step = 15) { v -> m.go { m.dao.put(r.copy(minute = v)); m.planReminders() } } }
-            Row(Modifier.fillMaxWidth(), androidx.compose.foundation.layout.Arrangement.SpaceBetween) { "LMMJVSD".forEachIndexed { i, c -> app.nival.ui.kit.Chip(c.toString(), r.days shr i and 1 == 1) { m.go { m.dao.put(r.copy(days = r.days xor (1 shl i))); m.planReminders() } } } } }
+        Section("Rappel de séance"); Switch("Séance prévue", r.enabled, "À ${F.clock(r.minute)}, les jours choisis", Ic.Bell) { on -> if (on) ask(listOf(Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.reminder(r.id) { r -> r.copy(enabled = true) } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.reminder(r.id) { r -> r.copy(enabled = false) } }
+        if (r.enabled) { Row(verticalAlignment = Alignment.CenterVertically) { Txt("Heure", T.Body, modifier = Modifier.weight(1f)); TimeWheel(r.minute, "Rappel de séance", step = 15) { v -> m.reminder(r.id) { r -> r.copy(minute = v) } } }
+            Row(Modifier.fillMaxWidth(), androidx.compose.foundation.layout.Arrangement.SpaceBetween) { "LMMJVSD".forEachIndexed { i, c -> app.nival.ui.kit.Chip(c.toString(), r.days shr i and 1 == 1) { m.reminder(r.id) { r -> r.copy(days = r.days xor (1 shl i)) } } } } }
     }
     Section("Le reste")
     Line("Mes horaires de sommeil", icon = Ic.Moon, chevron = true, onClick = { m.open(Sheet.SleepGoal) }); Rule(); Line("Eau, récipients et rappels", icon = Ic.Drop, chevron = true, onClick = { m.open(Sheet.Vessels) }); Rule(); Line("Mes sports", icon = Ic.Run, chevron = true, onClick = { m.open(Sheet.Sports) }); Rule()

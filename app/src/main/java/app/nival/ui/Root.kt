@@ -1,8 +1,8 @@
 package app.nival.ui
 
 import android.os.PowerManager
-import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,6 +15,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +84,7 @@ import app.nival.ui.kit.Icon
 import app.nival.ui.kit.LensBar
 import app.nival.ui.kit.LensState
 import app.nival.ui.kit.LocalBackdrop
+import app.nival.ui.kit.LocalOpen
 import app.nival.ui.kit.Panel
 import app.nival.ui.kit.PanelState
 import app.nival.ui.kit.Round
@@ -113,13 +117,13 @@ import app.nival.ui.theme.Motion
 import app.nival.ui.theme.NivalTheme
 import app.nival.ui.theme.T
 import app.nival.ui.theme.Tone
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 typealias Ask = (List<String>, (Map<String, Boolean>) -> Unit) -> Unit
 
@@ -149,7 +153,7 @@ fun App(m: Model, still: Boolean, ask: Ask) {
     if (!data.loaded) return
     val context = LocalContext.current
     val saver by produceState(false) { val pm = context.getSystemService(PowerManager::class.java); while (true) { value = pm.isPowerSaveMode; delay(20_000) } }
-    val motion = remember(p, saver, still) { Motion(p.reduceMotion || still, p.quality == Quality.LIGHT || (p.quality == Quality.AUTO && saver)) }
+    val motion = remember(p, saver, still, m.heavy) { Motion(p.reduceMotion || still, p.quality == Quality.LIGHT || (p.quality == Quality.AUTO && (saver || m.heavy))) }
     CompositionLocalProvider(LocalAsk provides ask) {
         Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
             Crossfade(p.onboarded, animationSpec = tween(700), label = "accueil") { ready -> if (!ready) NivalTheme(Light, motion, m.haptics) { Bars(false); Box(Modifier.fillMaxSize()) { Onboarding(m, data); ToastHost(m.toast, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp).padding(bottom = 130.dp)) { if (m.toast == it) m.toast = null } } } else Main(m, p, motion) }
@@ -215,13 +219,12 @@ private fun Main(m: Model, prefs: UserPreferences, motion: Motion) {
                         Box(Modifier.fillMaxSize().zIndex(if (i == above) 1f else 0f).graphicsLayer {
                             val f = presence(i); alpha = if (f <= .001f) 0f else if (i == above) f else 1f
                             if (f <= .001f) translationX = size.width * 2
-                            else if (!motion.reduced) { translationX = (i - lens.position).coerceIn(-1f, 1f) * 26.dp.toPx() * (1f - f) }
                         }) {
                             val scroll = scrolls[i]
-                            when (i) {
+                            CompositionLocalProvider(LocalPassage provides remember(motion) { Passage({ presence(i) }, { if (motion.reduced) 0f else (i - lens.position).coerceIn(-1f, 1f) }) }) { when (i) {
                                 0 -> DayPage(m, data, prefs, live, part, scroll, on); 1 -> SportPage(m, data, prefs, live, scroll, on); 2 -> SleepPage(m, data, scroll, on)
                                 3 -> WaterPage(m, data, scroll, on); else -> ReportPage(m, data, scroll, on)
-                            }
+                            } }
                         }
                     }
                 }
@@ -243,10 +246,14 @@ private fun Main(m: Model, prefs: UserPreferences, motion: Motion) {
         AnimatedVisibility(m.finished != null, enter = fadeIn(tween(320)) + slideInVertically { it / 12 }, exit = fadeOut(tween(260))) {
             val w = remember { m.finished }; if (w != null) NivalTheme(Dark, motion, m.haptics) { Bars(true); SummaryScreen(m, data, w) }
         }
-        val sheet = m.sheets.lastOrNull()
+        // Le dernier panneau reste affiché le temps de sa sortie, quel que soit le bouton qui l'a fermé.
+        val sheet = m.sheets.lastOrNull(); var held by remember { mutableStateOf<Sheet?>(null) }
+        LaunchedEffect(sheet) { if (sheet != null) held = sheet else if (held != null) { panel.open.animateTo(0f, if (motion.reduced) tween(90) else spring(1f, 520f)); panel.pull = 0f; held = null } }
         NivalTheme(if (overlay && m.finished != null) Dark else if (overlay) Light else tone(m.tab), motion, m.haptics) {
-            if (sheet != null) key(sheet) { Panel(panel, { m.close() }) { SheetContent(m, data, prefs, sheet) } }
-            ToastHost(m.toast, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp).padding(bottom = bottom + if (sheet == null && !overlay) BarHeight + 12.dp else 12.dp)) { if (m.toast == it) m.toast = null }
+            (sheet ?: held)?.let { s -> key(s) { Panel(panel, sheet != null, { m.close() }) { CompositionLocalProvider(LocalOpen provides (sheet != null)) { SheetContent(m, data, prefs, s) } } } }
+            // Sur Jour, le message se range à gauche : le bouton d'eau reste libre pour un second verre.
+            val day = sheet == null && !overlay && m.tab == 0
+            ToastHost(m.toast, if (m.immersed && sheet == null) Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp, start = 20.dp, end = 20.dp) else Modifier.align(if (day) Alignment.BottomStart else Alignment.BottomCenter).padding(horizontal = 20.dp).padding(bottom = bottom + if (sheet == null && !overlay) BarHeight + (if (day) 20.dp else 12.dp) else 12.dp).widthIn(max = if (day) 246.dp else 440.dp)) { if (m.toast == it) m.toast = null }
         }
     }
     BackHandler(m.sheets.isEmpty() && !overlay && m.tab != 0) { m.tab = 0 }
@@ -266,7 +273,8 @@ fun start(m: Model, sportId: String, ask: Ask) {
 /** Rappel discret d'une séance ou d'un repos en cours, au-dessus du menu. */
 @Composable
 private fun MiniLive(m: Model, live: Live?, timer: Countdown?) {
-    val show = timer != null || live != null && !(live.kind == SportKind.STRENGTH && m.tab == 1)
+    // Jour montre déjà « Reprendre » avec le temps : la pastille n'y sert que pour un repos.
+    val show = timer != null || live != null && m.tab != 0 && !(live.kind == SportKind.STRENGTH && m.tab == 1)
     AnimatedVisibility(show && !m.immersed, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
         Row(Modifier.padding(bottom = 10.dp).height(46.dp).tap("Revenir à la séance") { if (timer != null) m.open(Sheet.Timer) else if (live?.kind == SportKind.STRENGTH) m.tab = 1 else m.immersed = true }
             .pane(23.dp, if (LocalTone.current.dark) Color(0xD9401A30) else Color(0xE6F6F3F8)).padding(horizontal = 18.dp), Arrangement.Center, Alignment.CenterVertically) {
@@ -275,6 +283,10 @@ private fun MiniLive(m: Model, live: Live?, timer: Countdown?) {
         }
     }
 }
+
+/** Passage d'un onglet à l'autre : les paysages se fondent, les textes se relaient sans jamais se superposer. */
+class Passage(val presence: () -> Float, val offset: () -> Float)
+val LocalPassage = staticCompositionLocalOf { Passage({ 1f }, { 0f }) }
 
 /** Ce que reçoit une scène de fond : défilement, horloge d'ambiance et inclinaison. */
 class Air(val scroll: () -> Float, val time: () -> Float, val tilt: () -> Offset, val veil: () -> Float)
@@ -285,18 +297,20 @@ class Air(val scroll: () -> Float, val time: () -> Float, val tilt: () -> Offset
  */
 @Composable
 fun PageFrame(active: Boolean, scroll: ScrollState, scene: @Composable (Air) -> Unit, first: @Composable ColumnScope.(Air) -> Unit, more: @Composable ColumnScope.() -> Unit) {
-    val motion = LocalMotion.current; val run = active && motion.ambient; val time = ambientTime(run); val lean = tilt(run); val back = rememberBackdrop()
-    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(); val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(12.dp) + BarHeight + 12.dp
+    val motion = LocalMotion.current; val run = active && motion.ambient; val time = ambientTime(run); val lean = tilt(run); val back = rememberBackdrop(); val pass = LocalPassage.current
+    val fog = if (LocalTone.current.dark) Color(0xFF2A1024) else Color(0xFFE6EBF5); val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(); val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(12.dp) + BarHeight + 12.dp
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val full = maxHeight; val air = remember { Air({ scroll.value.toFloat() }, { time.value }, { lean.value }, { (scroll.value / 900f).coerceIn(0f, .80f) }) }
         Box(Modifier.fillMaxSize().backdrop(back)) { scene(air) }
         CompositionLocalProvider(LocalBackdrop provides back) {
-            Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Column(Modifier.fillMaxSize().graphicsLayer { val f = ((pass.presence() - .46f) / .5f).coerceIn(0f, 1f); alpha = f * f * (3f - 2f * f); translationX = pass.offset() * 44.dp.toPx() }.verticalScroll(scroll)) {
                 // Sur un écran très court ou avec une grande police, la première vue s'allonge au lieu de se tasser.
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 Column(Modifier.fillMaxWidth().height(maxOf(full, 700.dp * maxOf(1f, scale))).padding(top = top, bottom = foot)) { first(air) }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = foot + 28.dp)) { more() }
             }
+            // L'heure et la batterie restent lisibles quand le contenu passe dessous.
+            Spacer(Modifier.fillMaxWidth().height(top + 22.dp).graphicsLayer { alpha = (scroll.value / (72.dp.toPx())).coerceIn(0f, 1f) * pass.presence() }.background(Brush.verticalGradient(0f to fog, .55f to fog.copy(alpha = .88f), 1f to fog.copy(alpha = 0f))))
         }
     }
 }

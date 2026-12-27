@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.nival.data.Everything
 import app.nival.data.F
@@ -67,7 +68,9 @@ fun WaterPage(m: Model, d: Everything, scroll: ScrollState, active: Boolean) {
         Segments(vessels.map { "${it.ml} ml" }, at, Modifier.padding(horizontal = 20.dp), pane = false, style = T.Body) { m.vessel = d.containers.indexOf(vessels[it]) }
         Gap(14.dp)
         Primary("Ajouter", Modifier.padding(horizontal = 24.dp)) { if (v != null) m.addWater(v.ml, v.name) }
-        Box(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 24.dp), Alignment.Center) { app.nival.ui.kit.Soft("Autre quantité", height = 44.dp, icon = Ic.Tune) { m.open(Sheet.WaterOther) } }
+        // Le message « Annuler » prend la place de ce bouton le temps qu'il est affiché.
+        val clear by androidx.compose.animation.core.animateFloatAsState(if (m.toast == null) 1f else 0f, label = "place")
+        Box(Modifier.fillMaxWidth().height(58.dp).graphicsLayer { alpha = clear }.padding(horizontal = 24.dp), Alignment.Center) { app.nival.ui.kit.Soft("Autre quantité", height = 44.dp, icon = Ic.Tune) { m.open(Sheet.WaterOther) } }
         Gap(10.dp)
     }) {
         Section("Aujourd’hui", action = if (list.isNotEmpty()) "Ajouter" else null) { m.open(Sheet.WaterOther) }
@@ -87,7 +90,7 @@ fun WaterPage(m: Model, d: Everything, scroll: ScrollState, active: Boolean) {
         Section("Rappels")
         d.reminders.filter { it.id.startsWith("eau") }.sortedBy { it.minute }.forEach { q ->
             Line(F.clock(q.minute), icon = Ic.Bell, detail = "Silencieux si un verre a été noté depuis ${q.quietHours} h") {
-                Toggle(q.enabled, "Rappel de ${F.clock(q.minute)}") { on -> if (on) ask(listOf(android.Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.go { m.dao.put(q.copy(enabled = true)); m.planReminders() } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.go { m.dao.put(q.copy(enabled = false)); m.planReminders() } }
+                Toggle(q.enabled, "Rappel de ${F.clock(q.minute)}") { on -> if (on) ask(listOf(android.Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.reminder(q.id) { q -> q.copy(enabled = true) } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.reminder(q.id) { q -> q.copy(enabled = false) } }
             }; Rule()
         }
         Line("Récipients, horaires et repère", icon = Ic.Tune, chevron = true, onClick = { m.open(Sheet.Vessels) })

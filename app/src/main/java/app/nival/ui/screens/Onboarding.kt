@@ -156,8 +156,8 @@ private fun Who(m: Model, d: Everything) {
     val p = d.profile; var name by remember { mutableStateOf(p.name) }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Top("Faisons\nconnaissance", "Le prénom est facultatif. L’âge choisit les bons repères de sommeil.")
-        Field(name, "Prénom", Modifier.testTag("prenom"), hint = "Facultatif") { name = it.take(24); m.go { m.dao.put(p.copy(name = it.take(24).trim())) } }; Gap(18.dp)
-        Stepper("${p.age}", "ans", "l’âge", Modifier.fillMaxWidth(), 72.dp, { m.go { m.dao.put(p.copy(age = (p.age - 1).coerceAtLeast(8))) } }) { m.go { m.dao.put(p.copy(age = (p.age + 1).coerceAtMost(99))) } }
+        Field(name, "Prénom", Modifier.testTag("prenom"), hint = "Facultatif") { name = it.take(24); m.profile { p -> p.copy(name = it.take(24).trim()) } }; Gap(18.dp)
+        Stepper("${p.age}", "ans", "l’âge", Modifier.fillMaxWidth(), 72.dp, { m.profile { p -> p.copy(age = (p.age - 1).coerceAtLeast(8)) } }) { m.profile { p -> p.copy(age = (p.age + 1).coerceAtMost(99)) } }
         val r = Stats.sleepRange(p.age); Note("Repère à cet âge : ${r.first / 60} à ${r.last / 60} h de sommeil par 24 heures.", Modifier.padding(top = 10.dp, bottom = 20.dp))
     }
 }
@@ -166,9 +166,9 @@ private fun Who(m: Model, d: Everything) {
 private fun Favorites(m: Model, d: Everything) {
     val fav = d.sports.filter { it.favorite }.sortedBy { it.position }; val haptics = m.haptics
     fun pick(s: Sport) {
-        if (s.favorite) { if (fav.size > 1) { haptics.select(); m.saveSport(s.copy(favorite = false)); if (fav.first().id == s.id) m.pickSport(fav[1].id) } else haptics.error() }
+        if (s.favorite) { if (fav.size > 1) { haptics.select(); m.sport(s.id) { s -> s.copy(favorite = false) }; if (fav.first().id == s.id) m.pickSport(fav[1].id) } else haptics.error() }
         else if (fav.size >= 3) { haptics.error(); m.say("Trois favoris ici. Tu pourras en ajouter dans Mes sports.") }
-        else { haptics.select(); m.saveSport(s.copy(favorite = true)) }
+        else { haptics.select(); m.sport(s.id) { s -> s.copy(favorite = true) } }
     }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Top("Tes sports", "Choisis-en jusqu’à trois. Ils défilent sur l’écran Jour.")
@@ -195,7 +195,7 @@ private fun Hours(m: Model, d: Everything) {
     val p = d.profile; val span = (p.usualWakeMin - p.usualBedMin + 1440) % 1440; val r = Stats.sleepRange(p.age)
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Top("Tes nuits", "Tourne les deux poignées sur ton coucher et ton réveil habituels.")
-        SleepRing(p.usualBedMin, p.usualWakeMin, Modifier.fillMaxWidth().padding(horizontal = 14.dp), onChange = { a, b -> m.go { m.dao.put(p.copy(usualBedMin = a, usualWakeMin = b)) } }) {
+        SleepRing(p.usualBedMin, p.usualWakeMin, Modifier.fillMaxWidth().padding(horizontal = 14.dp), onChange = { a, b -> m.profile { p -> p.copy(usualBedMin = a, usualWakeMin = b) } }) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) { Rolling(F.hm(span), T.Head); Txt("${F.clock(p.usualBedMin)}  →  ${F.clock(p.usualWakeMin)}", T.Label) }
         }
         Note(if (span < r.first) "C’est moins que le repère de ton âge, ${r.first / 60} à ${r.last / 60} h. NIVAL te le montrera sans te juger." else "Dans la plage de ton âge, ${r.first / 60} à ${r.last / 60} h.", Modifier.padding(top = 12.dp, bottom = 16.dp))
@@ -209,7 +209,7 @@ private fun Cups(m: Model, d: Everything) {
         d.containers.sortedBy { it.position }.forEach { c ->
             Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Ic.of(c.icon), 30.dp, LocalTone.current.accent); Spacer(Modifier.width(16.dp)); Txt(c.name, T.Body, modifier = Modifier.weight(1f), maxLines = 1)
-                Stepper("${c.ml}", "ml", c.name.lowercase(), Modifier.width(188.dp), 54.dp, { m.go { m.dao.put(c.copy(ml = (c.ml - 10).coerceAtLeast(20))) } }) { m.go { m.dao.put(c.copy(ml = (c.ml + 10).coerceAtMost(2000))) } }
+                Stepper("${c.ml}", "ml", c.name.lowercase(), Modifier.width(188.dp), 54.dp, { m.vessel(c.id) { c -> c.copy(ml = (c.ml - 10).coerceAtLeast(20)) } }) { m.vessel(c.id) { c -> c.copy(ml = (c.ml + 10).coerceAtMost(2000)) } }
             }; Rule()
         }
         Note("Pas d’objectif imposé : la soif reste le meilleur guide. Tu peux ajouter un repère dans les réglages.", Modifier.padding(top = 14.dp, bottom = 16.dp))

@@ -9,6 +9,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 
 private val Context.store by preferencesDataStore("nival")
@@ -72,7 +74,9 @@ class Prefs(private val context: Context) {
 
     suspend fun now() = flow.first()
 
-    suspend fun update(change: (UserPreferences) -> UserPreferences) {
+    private val turn = Mutex()
+
+    suspend fun update(change: (UserPreferences) -> UserPreferences) = turn.withLock {
         val v = change(now())
         context.store.edit { p ->
             p[K.onboarded] = v.onboarded; p[K.haptics] = v.haptics; p[K.reduce] = v.reduceMotion

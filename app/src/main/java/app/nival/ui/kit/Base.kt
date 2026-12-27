@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.nival.ui.theme.C
 import app.nival.ui.theme.LocalHaptics
 import app.nival.ui.theme.LocalMotion
@@ -99,7 +100,7 @@ fun inkOf(tone: Tone): Brush = if (tone.dark) Brush.verticalGradient(listOf(Colo
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier, style: TextStyle = T.Title, maxLines: Int = 1) {
     val tone = LocalTone.current
-    BasicText(text, modifier.semantics { heading() }, style.copy(brush = inkOf(tone), shadow = glowOf(tone).copy(blurRadius = 26f)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    BasicText(text, modifier.semantics { heading() }, style.copy(brush = inkOf(tone)), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -114,7 +115,8 @@ fun Rolling(text: String, style: TextStyle, modifier: Modifier = Modifier, color
             // Compté depuis la droite : « 9,75 » → « 10,00 » garde les unités alignées.
             key(text.length - i) {
                 val col = color(i)
-                val s = (if (col != null) style.copy(color = col) else style.copy(brush = ink)).copy(shadow = glowOf(tone))
+                // Une ombre sous un texte en dégradé prendrait la teinte du dégradé : seul le texte uni a un halo.
+                val s = if (col != null) style.copy(color = col, shadow = glowOf(tone)) else style.copy(brush = ink)
                 if (motion.reduced || !c.isDigit()) BasicText(c.toString(), style = s, maxLines = 1, softWrap = false)
                 else AnimatedContent(c, transitionSpec = {
                     val d = if (up) 1 else -1
@@ -237,14 +239,17 @@ fun Toggle(on: Boolean, label: String, onChange: (Boolean) -> Unit) {
 
 /** « − 30 kg + » : appui bref, ou prolongé pour accélérer. */
 @Composable
-fun Stepper(value: String, unit: String, label: String, modifier: Modifier = Modifier, height: Dp = 60.dp, onMinus: () -> Unit, onPlus: () -> Unit) {
+fun Stepper(value: String, unit: String, label: String, modifier: Modifier = Modifier, height: Dp = 60.dp, tight: Boolean = false, onMinus: () -> Unit, onPlus: () -> Unit) {
     val tone = LocalTone.current
     Row(modifier.height(height).pane(height / 2).semantics { stateDescription = "$label $value $unit" }.padding(horizontal = 5.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        StepKey(Ic.Minus, "Diminuer $label", height - 14.dp, onMinus)
-        Row(Modifier.weight(1f), Arrangement.Center, Alignment.Bottom) {
+        val key = height - if (tight) 20.dp else 14.dp
+        StepKey(Ic.Minus, "Diminuer $label", key, onMinus)
+        if (tight) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Rolling(value, T.Num.copy(fontSize = 25.sp, lineHeight = 27.sp), color = { tone.text }); Txt(unit, T.Tiny.copy(lineHeight = 13.sp), tone.soft, maxLines = 1)
+        } else Row(Modifier.weight(1f), Arrangement.Center, Alignment.Bottom) {
             Rolling(value, T.Num, color = { tone.text }); if (unit.isNotEmpty()) Txt(" $unit", T.Item.copy(fontSize = T.Label.fontSize), tone.text, Modifier.padding(bottom = 4.dp), 1)
         }
-        StepKey(Ic.Plus, "Augmenter $label", height - 14.dp, onPlus)
+        StepKey(Ic.Plus, "Augmenter $label", key, onPlus)
     }
 }
 

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -73,13 +74,21 @@ private fun DrawScope.cover(img: ImageBitmap, shift: Offset = Offset.Zero, zoom:
     drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((size.width - w) / 2 + shift.x).roundToInt(), (shift.y - (h - img.height * f.k) / 2).roundToInt()), IntSize(w.roundToInt(), h.roundToInt()), alpha = alpha)
 }
 
+/** Quand le défilement remonte l'image, son bas se fond dans la couleur du lieu au lieu de montrer un bord. */
+private fun DrawScope.foot(color: Color, up: Float) {
+    if (up <= .5f) return
+    val end = size.height - up; val k = (up / 48.dp.toPx()).coerceAtMost(1f); val start = end - size.height * .34f
+    drawRect(Brush.verticalGradient(listOf(color.copy(alpha = 0f), color.copy(alpha = k)), start, end - 1f), Offset(0f, start), Size(size.width, end - start))
+    drawRect(color, Offset(0f, end - 1f), Size(size.width, up + 2f))
+}
+
 /** Paysage plein cadre. [shift] vient du défilement et de l'inclinaison ; [veil] l'embrume quand du texte passe dessus. */
 @Composable
 fun Landscape(res: Int, modifier: Modifier = Modifier, shift: () -> Offset = { Offset.Zero }, veil: () -> Float = { 0f }, fog: Color = Color(0xFFE6EBF5), mist: (() -> Float)? = null) {
     val img = art(res)
     Spacer(modifier.fillMaxSize().drawBehind {
         drawRect(fog)
-        if (img != null) cover(img, shift(), 1.035f)
+        if (img != null) { val at = shift(); cover(img, at, 1.035f); foot(fog, -at.y) }
         if (mist != null) {
             // Deux nappes de brume qui se croisent très lentement, devant les montagnes et derrière l'objet.
             val t = mist()
@@ -124,9 +133,11 @@ private fun pose(name: String) = when (name) {
 fun Stage(sports: List<Sport>, index: Int, time: () -> Float, tilt: () -> Offset, modifier: Modifier = Modifier, dark: Boolean = false, onPick: (Int) -> Unit) {
     if (sports.isEmpty()) return
     val h = LocalHaptics.current; val motion = LocalMotion.current; val scope = rememberCoroutineScope(); val n = sports.size
-    val off = remember { Animatable(0f) }; val now by rememberUpdatedState(index); val pick by rememberUpdatedState(onPick)
+    val off = remember { Animatable(0f) }; val pick by rememberUpdatedState(onPick)
+    // Le choix s'affiche tout de suite, sans attendre son enregistrement : l'ancien objet ne réapparaît jamais.
+    var now by remember(index, n) { mutableIntStateOf(index.coerceIn(0, n - 1)) }
     var width by remember { mutableFloatStateOf(1f) }
-    fun go(dir: Int, v: Float = 0f) { if (n < 2) return; scope.launch { off.animateTo(-dir.toFloat(), if (motion.reduced) tween(90) else spring(.86f, 260f), v); pick(((now + dir) % n + n) % n); off.snapTo(0f) } }
+    fun go(dir: Int, v: Float = 0f) { if (n < 2) return; scope.launch { off.animateTo(-dir.toFloat(), if (motion.reduced) tween(90) else spring(.86f, 260f), v); now = ((now + dir) % n + n) % n; pick(now); off.snapTo(0f) } }
     Box(modifier.semantics {
         contentDescription = "Sport : ${sports.getOrNull(now)?.name}"
         customActions = listOf(CustomAccessibilityAction("Sport suivant") { go(1); true }, CustomAccessibilityAction("Sport précédent") { go(-1); true })
@@ -136,8 +147,8 @@ fun Stage(sports: List<Sport>, index: Int, time: () -> Float, tilt: () -> Offset
     })) {
         val o = off.value; val next = if (o < 0) 1 else -1
         // L'entrant est dessiné derrière jusqu'à mi-course.
-        if (o != 0f && n > 1) { val s = sports[((index + next) % n + n) % n]; Piece(s.art, { (1 - abs(off.value)) }, { next.toFloat() }, time, tilt, dark) {} }
-        Piece(sports[index.coerceIn(0, n - 1)].art, { abs(off.value) }, { if (off.value < 0) -1f else 1f }, time, tilt, dark) { width = it }
+        if (o != 0f && n > 1) { val s = sports[((now + next) % n + n) % n]; Piece(s.art, { (1 - abs(off.value)) }, { next.toFloat() }, time, tilt, dark) {} }
+        Piece(sports[now].art, { abs(off.value) }, { if (off.value < 0) -1f else 1f }, time, tilt, dark) { width = it }
     }
 }
 
@@ -213,7 +224,7 @@ fun WaterScene(ml: Int, pours: Int, time: () -> Float, modifier: Modifier = Modi
         onDrawBehind {
             val s = shift()
             drawRect(Color(0xFFDCE4F1))
-            if (fit != null && bg != null) {
+            if (bg != null && fit != null) {
                 val dropX = fit.x(1080 * .62f); val end = fit.y(RIBBON_Y + 1080 * .19f); val y0 = fit.y(120f); val f = fall.value
                 val r = (12.dp.toPx() * (1f + .8f * merge.value)); val y = y0 + (end - y0) * f
                 drawContext.canvas.save(); drawContext.canvas.translate(0f, -s * .28f)
@@ -231,7 +242,7 @@ fun WaterScene(ml: Int, pours: Int, time: () -> Float, modifier: Modifier = Modi
                 }
                 drawContext.canvas.restore()
             }
-            val v = veil(); if (v > 0) drawRect(Color(0xFFE6EBF5).copy(alpha = v.coerceIn(0f, 1f)))
+            foot(Color(0xFFE6EBF5), s * .28f); val v = veil(); if (v > 0) drawRect(Color(0xFFE6EBF5).copy(alpha = v.coerceIn(0f, 1f)))
         }
     })
 }
@@ -260,7 +271,7 @@ fun LakeScene(time: () -> Float, modifier: Modifier = Modifier, shift: () -> Flo
                     drawImage(mo, IntOffset.Zero, IntSize(mo.width, mo.height), IntOffset(x.roundToInt(), y.roundToInt()), IntSize(w.roundToInt(), w.roundToInt()))
                 }
             }
-            val v = veil(); if (v > 0) drawRect(Color(0xFF2A1024).copy(alpha = v.coerceIn(0f, 1f)))
+            foot(Color(0xFF2A1024), s * .28f); val v = veil(); if (v > 0) drawRect(Color(0xFF2A1024).copy(alpha = v.coerceIn(0f, 1f)))
         }
     })
 }

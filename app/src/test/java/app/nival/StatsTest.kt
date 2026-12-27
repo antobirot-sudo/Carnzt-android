@@ -96,7 +96,7 @@ class StatsTest {
     @Test fun `la comparaison a quatorze jours demande des conditions comparables`() {
         val e = Seeds.exercises.first(); val d = LocalDate.of(2027, 1, 13)
         val f = Stats.fortnight(e, listOf(set(e.id, d.minusDays(14), 8, 42.5), set(e.id, d.minusDays(7), 9, 42.5), set(e.id, d, 11, 42.5)), z)!!
-        assertEquals("42,5 kg · 8 → 11 reps", f.headline()); assertEquals("3 répétitions supplémentaires", f.sentence()); assertEquals(14, f.daysApart)
+        assertEquals("42,5 kg · 8 → 11 reps", f.headline()); assertEquals("3 répétitions de plus", f.sentence()); assertEquals(14, f.daysApart)
         val g = Stats.fortnight(e, listOf(set(e.id, d.minusDays(14), 8, 40.0), set(e.id, d, 8, 42.5)), z)!!; assertFalse(g.sameLoad); assertEquals("+2,5 kg à répétitions égales", g.sentence())
         assertNull(Stats.fortnight(e, listOf(set(e.id, d.minusDays(14), 8, 40.0), set(e.id, d, 6, 45.0)), z)); assertNull(Stats.fortnight(e, listOf(set(e.id, d.minusDays(3), 8, 40.0), set(e.id, d, 9, 40.0)), z)); assertNull(Stats.fortnight(e, emptyList(), z))
     }

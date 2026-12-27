@@ -91,13 +91,13 @@ private val TYPES = mapOf(
 fun PlanSheet(m: Model, d: Everything, prefs: UserPreferences) {
     val s = d.sport(prefs.sportId) ?: return
     Head(s.name, "La séance proposée au démarrage.")
-    if (s.kind == SportKind.STRENGTH) { Txt("Programme", T.Small, LocalTone.current.soft); Chips(d.templates.map { it.name }, s.type) { m.saveSport(s.copy(type = it)) } }
-    else { var t by remember(s.id) { mutableStateOf(s.type) }; Field(t, "Type de séance", hint = "Endurance") { v -> t = v.take(24); if (v.isNotBlank()) m.saveSport(s.copy(type = v.take(24).trim())) }; Chips(TYPES[s.id] ?: listOf("Séance libre"), s.type) { t = it; m.saveSport(s.copy(type = it)) } }
+    if (s.kind == SportKind.STRENGTH) { Txt("Programme", T.Small, LocalTone.current.soft); Chips(d.templates.map { it.name }, s.type) { m.sport(s.id) { s -> s.copy(type = it) } } }
+    else { var t by remember(s.id) { mutableStateOf(s.type) }; Field(t, "Type de séance", hint = "Endurance") { v -> t = v.take(24); if (v.isNotBlank()) m.sport(s.id) { s -> s.copy(type = v.take(24).trim()) } }; Chips(TYPES[s.id] ?: listOf("Séance libre"), s.type) { t = it; m.sport(s.id) { s -> s.copy(type = it) } } }
     Gap(8.dp); Txt("Durée prévue", T.Small, LocalTone.current.soft); Gap(6.dp)
-    Stepper(F.dur(s.minutes), "", "la durée", Modifier.fillMaxWidth(), 68.dp, { m.saveSport(s.copy(minutes = (s.minutes - 5).coerceAtLeast(5))) }) { m.saveSport(s.copy(minutes = (s.minutes + 5).coerceAtMost(360))) }
+    Stepper(F.dur(s.minutes), "", "la durée", Modifier.fillMaxWidth(), 68.dp, { m.sport(s.id) { s -> s.copy(minutes = (s.minutes - 5).coerceAtLeast(5)) } }) { m.sport(s.id) { s -> s.copy(minutes = (s.minutes + 5).coerceAtMost(360)) } }
     if (s.minutes > 120) Note("Plus de deux heures : prévois des pauses, à boire et de quoi manger.", Modifier.padding(top = 6.dp))
     if (s.kind == SportKind.DISTANCE || s.kind == SportKind.SKI) {
-        Switch("Mesurer avec le GPS", s.gps, "Distance, allure, dénivelé et tracé. La position reste sur le téléphone.", Ic.Pin) { m.saveSport(s.copy(gps = it)) }
+        Switch("Mesurer avec le GPS", s.gps, "Distance, allure, dénivelé et tracé. La position reste sur le téléphone.", Ic.Pin) { m.sport(s.id) { s -> s.copy(gps = it) } }
         if (s.gps) { Rule(); Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Txt("Tour automatique", T.Body, modifier = Modifier.weight(1f)); Stepper(if (prefs.autoLapM == 0) "Non" else F.km(prefs.autoLapM.toDouble()).trimEnd('0').trimEnd(','), if (prefs.autoLapM == 0) "" else "km", "le tour", Modifier.width(186.dp), 54.dp, { m.set { it.copy(autoLapM = (it.autoLapM - 500).coerceAtLeast(0)) } }) { m.set { it.copy(autoLapM = (it.autoLapM + 500).coerceAtMost(10_000)) } } } }
     }
     Gap(16.dp); Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Soft("Changer de sport", Modifier.weight(1f), Ic.Run) { m.open(Sheet.Sports) }; Soft("Modifier", Modifier.weight(1f), Ic.Pencil) { m.open(Sheet.SportForm(s)) } }
@@ -109,7 +109,7 @@ fun SportsSheet(m: Model, d: Everything, prefs: UserPreferences) {
     d.sports.sortedBy { it.position }.forEach { s ->
         Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).height(70.dp).tap(s.name, depth = .012f) { m.pickSport(s.id); m.close() }, verticalAlignment = Alignment.CenterVertically) { Mini(s.art, Modifier.size(64.dp, 56.dp)); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Txt(s.name, T.Body, maxLines = 1); Txt("${s.type} · ${F.dur(s.minutes)}", T.Small, tone.soft, maxLines = 1) }; if (s.id == prefs.sportId) Icon(Ic.Check, 22.dp, tone.accent, stroke = 2f) }
-            Round(Ic.Heart, if (s.favorite) "Retirer des favoris" else "Ajouter aux favoris", plain = !s.favorite, size = 44.dp, icon = 22.dp, color = if (s.favorite) tone.accent else tone.soft.copy(alpha = .5f)) { m.saveSport(s.copy(favorite = !s.favorite)) }
+            Round(Ic.Heart, if (s.favorite) "Retirer des favoris" else "Ajouter aux favoris", plain = !s.favorite, size = 44.dp, icon = 22.dp, color = if (s.favorite) tone.accent else tone.soft.copy(alpha = .5f)) { m.sport(s.id) { s -> s.copy(favorite = !s.favorite) } }
         }; Rule()
     }
     Line("Créer un sport", icon = Ic.Plus, detail = "Nom, objet et champs au choix", onClick = { m.open(Sheet.SportForm(null)) })
@@ -243,12 +243,12 @@ fun NightForm(m: Model, d: Everything, s: Sheet.Night) {
 fun SleepGoal(m: Model, d: Everything) {
     val p = d.profile; val r = Stats.sleepRange(p.age); val ask = LocalAsk.current; val feel = d.feelings.firstOrNull { it.day == m.today.toString() } ?: app.nival.data.DailyFeeling(m.today.toString()); val rem = d.reminders.firstOrNull { it.id == "coucher" }
     Head("Mes horaires", "Coucher et réveil habituels. Ils servent de point de départ, sans rien imposer.")
-    SleepRing(p.usualBedMin, p.usualWakeMin, Modifier.fillMaxWidth().padding(horizontal = 14.dp), onChange = { a, b -> m.go { m.dao.put(p.copy(usualBedMin = a, usualWakeMin = b)) } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Rolling(F.hm((p.usualWakeMin - p.usualBedMin + 1440) % 1440), T.Head); Txt("${F.clock(p.usualBedMin)}  →  ${F.clock(p.usualWakeMin)}", T.Label) } }
+    SleepRing(p.usualBedMin, p.usualWakeMin, Modifier.fillMaxWidth().padding(horizontal = 14.dp), onChange = { a, b -> m.profile { p -> p.copy(usualBedMin = a, usualWakeMin = b) } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Rolling(F.hm((p.usualWakeMin - p.usualBedMin + 1440) % 1440), T.Head); Txt("${F.clock(p.usualBedMin)}  →  ${F.clock(p.usualWakeMin)}", T.Label) } }
     if ((p.usualWakeMin - p.usualBedMin + 1440) % 1440 < r.first) Note("Cela fait moins que le repère de ton âge, ${r.first / 60} à ${r.last / 60} h.", Modifier.padding(top = 6.dp))
-    Section("Ce soir"); Row(verticalAlignment = Alignment.CenterVertically) { Txt("Coucher prévu", T.Body, modifier = Modifier.weight(1f)); TimeWheel(feel.bedPlanMin ?: p.usualBedMin, "Coucher prévu") { v -> m.go { m.dao.put(feel.copy(bedPlanMin = v)) } } }
-    Section("Objectif de sommeil"); Stepper(F.hm(p.sleepGoalMin), "", "l’objectif", Modifier.fillMaxWidth(), 64.dp, { m.go { m.dao.put(p.copy(sleepGoalMin = (p.sleepGoalMin - 15).coerceAtLeast(r.first))) } }) { m.go { m.dao.put(p.copy(sleepGoalMin = (p.sleepGoalMin + 15).coerceAtMost(r.last))) } }
+    Section("Ce soir"); Row(verticalAlignment = Alignment.CenterVertically) { Txt("Coucher prévu", T.Body, modifier = Modifier.weight(1f)); TimeWheel(feel.bedPlanMin ?: p.usualBedMin, "Coucher prévu") { v -> m.feel(feel.day) { feel -> feel.copy(bedPlanMin = v) } } }
+    Section("Objectif de sommeil"); Stepper(F.hm(p.sleepGoalMin), "", "l’objectif", Modifier.fillMaxWidth(), 64.dp, { m.profile { p -> p.copy(sleepGoalMin = (p.sleepGoalMin - 15).coerceAtLeast(r.first)) } }) { m.profile { p -> p.copy(sleepGoalMin = (p.sleepGoalMin + 15).coerceAtMost(r.last)) } }
     Note("Repère à ton âge : ${r.first / 60} à ${r.last / 60} h (American Academy of Sleep Medicine). L’objectif reste dans cette plage.", Modifier.padding(top = 8.dp))
-    if (rem != null) { Section("Rappel du soir"); Switch("Préparer la nuit", rem.enabled, "À ${F.clock(rem.minute)}", Ic.Bell) { on -> if (on) ask(listOf(android.Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.go { m.dao.put(rem.copy(enabled = true)); m.planReminders() } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.go { m.dao.put(rem.copy(enabled = false)); m.planReminders() } }; if (rem.enabled) Box(Modifier.fillMaxWidth(), Alignment.Center) { TimeWheel(rem.minute, "Rappel") { v -> m.go { m.dao.put(rem.copy(minute = v)); m.planReminders() } } } }
+    if (rem != null) { Section("Rappel du soir"); Switch("Préparer la nuit", rem.enabled, "À ${F.clock(rem.minute)}", Ic.Bell) { on -> if (on) ask(listOf(android.Manifest.permission.POST_NOTIFICATIONS)) { g -> if (g.values.all { it }) m.reminder(rem.id) { rem -> rem.copy(enabled = true) } else m.say("Sans notifications, le rappel ne peut pas s’afficher.") } else m.reminder(rem.id) { rem -> rem.copy(enabled = false) } }; if (rem.enabled) Box(Modifier.fillMaxWidth(), Alignment.Center) { TimeWheel(rem.minute, "Rappel") { v -> m.reminder(rem.id) { rem -> rem.copy(minute = v) } } } }
 }
 
 // Musculation
@@ -297,7 +297,7 @@ fun ExerciseView(m: Model, d: Everything, id: Long) {
 @Composable
 fun ProgramsSheet(m: Model, d: Everything, prefs: UserPreferences) {
     val s = d.sports.firstOrNull { it.kind == SportKind.STRENGTH }; Head("Programmes")
-    d.templates.forEach { t -> val n = m.plan(t).size; Row(verticalAlignment = Alignment.CenterVertically) { Line(t.name, Modifier.weight(1f), if (t.name == s?.type) Ic.Check else Ic.Dumbbell, "$n exercices", onClick = { if (s != null && m.engine.live.value == null) { m.saveSport(s.copy(type = t.name)); m.close() } else m.say("Termine la séance en cours pour changer de programme.") }); Round(Ic.Pencil, "Modifier ${t.name}", plain = true, size = 44.dp, icon = 20.dp) { m.open(Sheet.ProgramForm(t)) } }; Rule() }
+    d.templates.forEach { t -> val n = m.plan(t).size; Row(verticalAlignment = Alignment.CenterVertically) { Line(t.name, Modifier.weight(1f), if (t.name == s?.type) Ic.Check else Ic.Dumbbell, "$n exercices", onClick = { if (s != null && m.engine.live.value == null) { m.sport(s.id) { s -> s.copy(type = t.name) }; m.close() } else m.say("Termine la séance en cours pour changer de programme.") }); Round(Ic.Pencil, "Modifier ${t.name}", plain = true, size = 44.dp, icon = 20.dp) { m.open(Sheet.ProgramForm(t)) } }; Rule() }
     Line("Créer un programme", icon = Ic.Plus, onClick = { m.open(Sheet.ProgramForm()) })
 }
 
@@ -316,7 +316,7 @@ fun ProgramForm(m: Model, d: Everything, e: WorkoutTemplate?) {
     }
     Line("Ajouter un exercice", icon = Ic.Plus, onClick = { adding = !adding }); if (adding) d.exercises.filter { x -> items.none { it.exerciseId == x.id } }.forEach { x -> ExerciseLine(m, d, x) { items += PlanItem(x.id, x.sets, x.reps, x.weightKg, x.restSec); m.haptics.select() }; Rule() }
     Gap(16.dp); Primary("Enregistrer", icon = Ic.Check, enabled = name.isNotBlank() && !taken && items.isNotEmpty()) {
-        val s = d.sports.firstOrNull { it.kind == SportKind.STRENGTH }; if (e != null && s != null && s.type == e.name) m.saveSport(s.copy(type = name.trim())); m.saveTemplate((e ?: WorkoutTemplate(name = "", position = d.templates.size + 1)).copy(name = name.trim()), items.toList()); m.haptics.confirm(); m.close()
+        val s = d.sports.firstOrNull { it.kind == SportKind.STRENGTH }; if (e != null && s != null && s.type == e.name) m.sport(s.id) { s -> s.copy(type = name.trim()) }; m.saveTemplate((e ?: WorkoutTemplate(name = "", position = d.templates.size + 1)).copy(name = name.trim()), items.toList()); m.haptics.confirm(); m.close()
     }
     if (e != null && d.templates.size > 1) Drop("Supprimer ce programme") { m.go { m.dao.remove(e) }; m.say("Programme supprimé") { m.go { m.dao.put(e) } }; m.close() }
 }

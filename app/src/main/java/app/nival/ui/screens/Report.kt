@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import app.nival.R
 import app.nival.data.Everything
@@ -52,9 +55,9 @@ import app.nival.ui.kit.pane
 import app.nival.ui.kit.tap
 import app.nival.ui.theme.LocalTone
 import app.nival.ui.theme.T
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
 
 /** Écart avec la période précédente, en mots. Nul quand il n'y a rien à comparer. */
 fun gap(now: Int, before: Int?, show: (Int) -> String): String? = before?.let { val x = now - it; if (x == 0) "Comme la période précédente" else "${if (x > 0) "+" else "−"}${show(abs(x))} par rapport à la période précédente" }
@@ -79,11 +82,12 @@ fun ReportPage(m: Model, d: Everything, scroll: ScrollState, active: Boolean) {
             if (x.span.to < today) Round(Ic.Next, "Période suivante", size = 40.dp, icon = 18.dp, plain = true) { move(1) }
         }
         Segments(Period.entries.map { it.label.replace(" jours", " j") }, p.ordinal, Modifier.padding(horizontal = 20.dp), 42.dp) { m.period = Period.entries[it] }
-        Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp, bottom = 14.dp).height(46.dp).pane(23.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        var reading by remember { mutableStateOf(false) }; val total by androidx.compose.animation.core.animateFloatAsState(if (reading) 0f else 1f, label = "total")
+        Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp, bottom = 14.dp).height(46.dp).graphicsLayer { alpha = total }.pane(23.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.Run, 26.dp, tone.accent); Spacer(Modifier.width(12.dp)); Rolling(x.sessions.toString(), T.Item); Txt(if (x.sessions > 1) " séances" else " séance", T.Item, tone.title)
             if (x.sportMin > 0) Txt("  ·  ${F.dur(x.sportMin)}", T.Label, tone.text)
         }
-        Bars(x.buckets.mapIndexed { i, b -> Point(b.label, x.sportByBucket[i]?.toDouble(), name(b)) }, MinuteSteps, { F.dur(it.toInt()) }, { F.dur(it.toInt()) }, Modifier.weight(1f).padding(horizontal = 20.dp), height = null, label = "Minutes de sport", missing = "Pas encore de séance")
+        Bars(x.buckets.mapIndexed { i, b -> Point(b.label, x.sportByBucket[i]?.toDouble(), name(b)) }, MinuteSteps, { F.dur(it.toInt()) }, { F.dur(it.toInt()) }, Modifier.weight(1f).padding(horizontal = 20.dp), height = null, label = "Minutes de sport", missing = "Pas encore de séance") { reading = it }
         Column(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) {
             if (x.activities.isEmpty()) Txt("Aucune séance sur cette période. Le repos fait partie de l’entraînement.", T.Label, tone.soft, Modifier.padding(vertical = 14.dp), glow = true)
             x.activities.take(3).forEachIndexed { i, a -> if (i > 0) Rule(); val s = d.sport(a.sportId); Act(Ic.of(s?.icon ?: "star"), s?.name ?: "Séance", F.dur(a.minutes)) }
@@ -99,8 +103,8 @@ fun ReportPage(m: Model, d: Everything, scroll: ScrollState, active: Boolean) {
         x.activities.forEach { a -> Rule(); val s = d.sport(a.sportId); Line(s?.name ?: "Séance", icon = Ic.of(s?.icon ?: "star"), detail = listOfNotNull("${a.sessions} ${if (a.sessions > 1) "séances" else "séance"}", a.distanceM?.let { "${F.km(it)} km" }, if (a.sportId == "velo") F.speed(a.activeWithDistance, a.distanceM)?.let { "$it km/h" } else F.pace(a.activeWithDistance, a.distanceM)?.takeIf { a.sportId != "natation" }?.let { "$it/km" }).joinToString(" · "), value = F.dur(a.minutes)) }
         if (d.profile.weekMinutesGoal > 0 && p == Period.WEEK) { Rule(); Line("Repère de la semaine", icon = Ic.Flag, detail = "Fixé par toi", value = "${x.sportMin} / ${d.profile.weekMinutesGoal} min") }
 
-        if (steps.isNotEmpty()) { Section("Sur 14 jours"); steps.forEach { Progress(it, Modifier.padding(vertical = 6.dp)) { m.open(Sheet.ExerciseView(it.exercise.id)) } } }
-        else if (d.sets.isNotEmpty()) { Section("Sur 14 jours"); Note("La comparaison apparaît quand un même exercice a été fait à environ deux semaines d’écart, avec la même charge ou le même nombre de répétitions.") }
+        if (steps.size > 1) { Section("Sur 14 jours"); steps.drop(1).forEach { Progress(it, Modifier.padding(vertical = 6.dp)) { m.open(Sheet.ExerciseView(it.exercise.id)) } } }
+        else if (steps.isEmpty() && d.sets.isNotEmpty()) { Section("Sur 14 jours"); Note("La comparaison apparaît quand un même exercice a été fait à environ deux semaines d’écart, avec la même charge ou le même nombre de répétitions.") }
 
         Section("Sommeil"); Gap(14.dp)
         val range = Stats.sleepRange(d.profile.age)

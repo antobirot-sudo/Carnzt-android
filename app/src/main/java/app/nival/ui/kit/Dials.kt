@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -82,10 +83,10 @@ fun RestDial(left: () -> Float, total: Long, urgency: () -> Float, modifier: Mod
                 }
             }
         }.drawWithCache {
-            val c = Offset(size.width / 2, size.height / 2); val r = size.width / 2 * .845f
+            val c = Offset(size.width / 2, size.height / 2); val r = size.width / 2 * .845f; val under = shade(Color(0x422A1B3A), 14.dp.toPx())
             onDrawBehind {
                 val u = urgency().coerceIn(0f, 1f); val ms = left(); val sweep = (ms / TURN_MS) * 360f
-                for (i in 1..6) drawCircle(Color(0xFF2A1B3A).copy(alpha = .022f), size.width / 2 + i * 2.dp.toPx(), c + Offset(0f, i * 1.8.dp.toPx()))
+                drawContext.canvas.nativeCanvas.drawCircle(c.x, c.y + 7.dp.toPx(), size.width / 2 * .97f, under)
                 if (dial != null) drawImage(dial, IntOffset.Zero, IntSize(dial.width, dial.height), IntOffset.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()))
                 else drawCircle(Color(0xFFF1EFF4), size.width / 2, c)
                 val shown = sweep % 360f; val laps = (sweep / 360f).toInt()

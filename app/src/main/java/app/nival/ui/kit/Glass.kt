@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
@@ -74,6 +76,9 @@ fun DrawScope.glassEdge(tone: Tone, radius: Float, strong: Float = 1f) {
     drawRoundRect(b, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(radius, radius), style = Stroke(w))
 }
 
+/** Ombre portée floue, préparée une fois puis redessinée sans calcul. */
+fun shade(color: Color, blur: Float) = android.graphics.Paint().apply { isAntiAlias = true; this.color = color.toArgb(); maskFilter = android.graphics.BlurMaskFilter(blur, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+
 /** Pastille ou panneau de verre fixe : peint sans relire le fond, donc gratuit au défilement. */
 @Composable
 fun Modifier.pane(radius: Dp, fill: Color? = null, shadow: Boolean = true): Modifier {
@@ -83,12 +88,9 @@ fun Modifier.pane(radius: Dp, fill: Color? = null, shadow: Boolean = true): Modi
         val base = fill ?: tone.fill
         val body = Brush.verticalGradient(listOf(base.copy(alpha = (base.alpha * 1.12f).coerceAtMost(1f)), base.copy(alpha = base.alpha * 0.80f)))
         val sheen = Brush.verticalGradient(0f to Color.White.copy(alpha = if (tone.dark) .07f else .30f), .45f to Color.Transparent, endY = size.height)
-        val soft = (if (tone.dark) Color.Black else Color(0xFF3A2A4A))
+        val under = if (shadow) shade(if (tone.dark) Color(0x40000000) else Color(0x243A2A4A), 7.dp.toPx()) else null; val drop = 3.dp.toPx()
         onDrawBehind {
-            if (shadow) for (i in 1..4) {
-                val g = i * 2.2f * density
-                drawRoundRect(soft.copy(alpha = if (tone.dark) .045f else .020f), Offset(-g / 2, g * .35f), Size(size.width + g, size.height + g * .8f), CornerRadius(r + g / 2, r + g / 2))
-            }
+            if (under != null) drawContext.canvas.nativeCanvas.drawRoundRect(0f, drop, size.width, size.height + drop, r, r, under)
             val c = CornerRadius(r, r)
             drawRoundRect(body, cornerRadius = c); drawRoundRect(sheen, cornerRadius = c)
             glassEdge(tone, r)
@@ -100,10 +102,11 @@ fun Modifier.pane(radius: Dp, fill: Color? = null, shadow: Boolean = true): Modi
 fun Modifier.bordeaux(radius: Dp = 100.dp, pressed: () -> Float = { 0f }): Modifier = drawWithCache {
     val r = radius.toPx().coerceAtMost(size.minDimension / 2); val c = CornerRadius(r, r)
     val body = Brush.verticalGradient(listOf(Color(0xFF8E1239), Color(0xFF6A0B2B), Color(0xFF5D0925)))
+    val under = shade(Color(0x594A0720), 10.dp.toPx()); val drop = 5.dp.toPx()
     val edge = Brush.verticalGradient(listOf(Color(0x80FFC9CE), Color(0x1AFFC9CE), Color(0x33FFC9CE)))
     onDrawBehind {
         val p = pressed()
-        for (i in 1..5) { val g = i * 2.6f * density * (1 - .5f * p); drawRoundRect(Color(0xFF4A0720).copy(alpha = .040f), Offset(-g / 2, g * .55f), Size(size.width + g, size.height + g * .6f), CornerRadius(r + g / 2, r + g / 2)) }
+        val fall = drop * (1f - .6f * p); drawContext.canvas.nativeCanvas.drawRoundRect(0f, fall, size.width, size.height + fall, r, r, under)
         drawRoundRect(body, cornerRadius = c)
         if (p > 0) drawRoundRect(Color(0xFFFFB7C2).copy(alpha = .10f * p), cornerRadius = c)
         val w = 1.dp.toPx(); drawRoundRect(edge, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), c, style = Stroke(w))

@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +22,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -117,7 +120,11 @@ fun AssistantSheet(m: Model, d: Everything, prefs: UserPreferences) {
         }
     }
 
-    Column(Modifier.fillMaxWidth().animateContentSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+    // Après chaque échange, la zone de saisie revient en vue.
+    val foot = remember { BringIntoViewRequester() }
+    LaunchedEffect(turns.size, busy, offer) { if (turns.isNotEmpty()) { withFrameNanos { }; withFrameNanos { }; foot.bringIntoView() } }
+
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         OrbSphere(Modifier.size(if (turns.isEmpty()) 132.dp else 76.dp), if (busy) .6f else level, true); Gap(14.dp)
         if (turns.isEmpty()) { Txt(if (listening) "Je t’écoute" else "Que veux-tu noter ou savoir ?", T.Item, tone.title, align = androidx.compose.ui.text.style.TextAlign.Center); Gap(12.dp) }
         turns.takeLast(12).forEach { t ->
@@ -138,7 +145,7 @@ fun AssistantSheet(m: Model, d: Everything, prefs: UserPreferences) {
         if (busy) Note("Le relais réfléchit…")
         if (turns.isEmpty()) listOf("Ajoute 250 ml d’eau", "J’ai dormi de 22 h à 6 h 30", "Fais le résumé de ma semaine", "Compare mes deux dernières semaines").forEach { s -> Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 48.dp).tap(s) { send(s) }.pane(24.dp, shadow = false).padding(horizontal = 18.dp, vertical = 13.dp)) { Txt("« $s »", T.Label) } }
         Gap(12.dp)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().bringIntoViewRequester(foot), verticalAlignment = Alignment.Bottom) {
             Field(text, "Ta demande", Modifier.weight(1f).testTag("demande"), hint = "Écris ici", onDone = { send(text) }) { text = it.take(300) }; Spacer(Modifier.width(8.dp))
             if (text.isBlank() && speech) Round(Ic.Mic, if (listening) "Arrêter d’écouter" else "Parler", size = 52.dp, color = if (listening) tone.accent else tone.title) { listen() } else Round(Ic.Send, "Envoyer", Modifier.testTag("envoyer"), 52.dp) { send(text) }
         }

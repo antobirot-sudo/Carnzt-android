@@ -8,7 +8,11 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.view.FrameMetrics
+import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -17,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.nival.engine.Cadence
 import app.nival.ui.App
 import app.nival.ui.Model
 import app.nival.ui.Sheet
@@ -36,6 +41,18 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) route(intent)
         val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         setContent { App(model, still, ::ask) }
+        if (!model.heavy) watch()
+    }
+
+    /** En qualité automatique, un téléphone qui peine passe au verre allégé au lieu de saccader. */
+    private fun watch() {
+        val pace = Cadence()
+        window.addOnFrameMetricsAvailableListener(object : Window.OnFrameMetricsAvailableListener {
+            override fun onFrameMetricsAvailable(w: Window, f: FrameMetrics, dropped: Int) {
+                if (f.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
+                if (pace.frame(f.getMetric(FrameMetrics.TOTAL_DURATION) / 1e6)) { model.heavy = true; w.removeOnFrameMetricsAvailableListener(this) }
+            }
+        }, Handler(Looper.getMainLooper()))
     }
 
     /** Demande une autorisation au moment où elle sert, et rend la réponse à celui qui l'a demandée. */

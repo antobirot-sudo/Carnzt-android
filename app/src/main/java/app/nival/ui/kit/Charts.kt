@@ -72,7 +72,7 @@ data class Point(val label: String, val value: Double?, val name: String = label
 @Composable
 fun Bars(
     points: List<Point>, steps: List<Double>, axis: (Double) -> String, exact: (Double) -> String, modifier: Modifier = Modifier, height: Dp? = 176.dp,
-    band: ClosedFloatingPointRange<Double>? = null, goal: Double? = null, curve: Boolean = false, floor: Double = 0.0, label: String = "Graphique", missing: String = "Pas de donnée",
+    band: ClosedFloatingPointRange<Double>? = null, goal: Double? = null, curve: Boolean = false, floor: Double = 0.0, label: String = "Graphique", missing: String = "Pas de donnée", onPick: (Boolean) -> Unit = {},
 ) {
     val tone = LocalTone.current; val h = LocalHaptics.current; val motion = LocalMotion.current; val tm = rememberTextMeasurer(); val list by rememberUpdatedState(points)
     val step = remember(points, steps) { niceStep(((points.maxOfOrNull { it.value ?: 0.0 } ?: 0.0).let { maxOf(it, goal ?: 0.0) } - floor).coerceAtLeast(steps.first()), steps) }
@@ -83,7 +83,7 @@ fun Bars(
         old = shown.ifEmpty { points.map { floor } }; oldTop = top; p.snapTo(if (motion.reduced) 1f else 0f); p.animateTo(1f, tween(520, easing = FastOutSlowInEasing)); shown = points.map { it.value ?: floor }
     }
     var pick by remember(points.size, points.firstOrNull()?.name) { mutableStateOf<Int?>(null) }
-    val left = 52.dp
+    val left = 52.dp; val told by rememberUpdatedState(onPick); LaunchedEffect(pick != null) { told(pick != null) }
     BoxWithConstraints(modifier.fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier).semantics { contentDescription = label + " : " + points.filter { it.value != null }.joinToString { "${it.name} ${exact(it.value!!)}" }.ifEmpty { missing } }) {
         val full = maxWidth
         Spacer(Modifier.fillMaxSize().pointerInput(points.size) {

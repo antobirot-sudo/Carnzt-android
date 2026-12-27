@@ -128,10 +128,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.Strength(m: Model, d:
         if (over) Txt("${item.sets} séries faites", T.Body, glow = true) else { Txt("Série ", T.Body, glow = true); Txt("${done + 1}", T.Item, tone.accent, Modifier.padding(horizontal = 3.dp)); Txt(" sur ${item.sets}", T.Body, glow = true) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Stepper(F.kg(kg), if (ex.bodyweight) "kg lest" else "kg", "la charge", Modifier.weight(1f), onMinus = { kg = (kg - ex.stepKg).coerceAtLeast(0.0) }) { kg = (kg + ex.stepKg).coerceAtMost(400.0) }
+        Stepper(F.kg(kg), if (ex.bodyweight) "kg lest" else "kg", "la charge", Modifier.weight(1f), tight = true, onMinus = { kg = (kg - ex.stepKg).coerceAtLeast(0.0) }) { kg = (kg + ex.stepKg).coerceAtMost(400.0) }
         Spacer(Modifier.width(9.dp)); Bar(34.dp); Spacer(Modifier.width(9.dp))
         val seconds = ex.name == "Gainage"
-        Stepper("$reps", if (seconds) "s" else "reps", if (seconds) "la durée" else "les répétitions", Modifier.weight(1f), onMinus = { reps = (reps - if (seconds) 5 else 1).coerceAtLeast(1) }) { reps = (reps + if (seconds) 5 else 1).coerceAtMost(999) }
+        Stepper("$reps", if (seconds) "s" else "reps", if (seconds) "la durée" else "les répétitions", Modifier.weight(1f), tight = true, onMinus = { reps = (reps - if (seconds) 5 else 1).coerceAtLeast(1) }) { reps = (reps + if (seconds) 5 else 1).coerceAtMost(999) }
     }
     Gap(14.dp)
     Box(Modifier.padding(horizontal = 24.dp)) {

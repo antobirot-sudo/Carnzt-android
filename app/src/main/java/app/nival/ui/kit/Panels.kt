@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,13 +71,13 @@ class PanelState { val open = Animatable(0f); var height by mutableFloatStateOf(
  * Panneau qui monte du bas : une plaque de verre épaisse. On le referme en le tirant, par le voile ou par Retour.
  */
 @Composable
-fun Panel(state: PanelState, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun Panel(state: PanelState, active: Boolean, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val tone = LocalTone.current; val motion = LocalMotion.current; val scope = rememberCoroutineScope(); val scroll = rememberScrollState(); val close by rememberUpdatedState(onClose)
     var leaving by remember { mutableStateOf(false) }
-    fun leave() { if (leaving) return; leaving = true; scope.launch { state.open.animateTo(0f, if (motion.reduced) tween(90) else spring(1f, 520f)); state.pull = 0f; close() } }
+    fun leave() { if (leaving || !active) return; leaving = true; scope.launch { state.open.animateTo(0f, if (motion.reduced) tween(90) else spring(1f, 520f)); state.pull = 0f; close() } }
     fun settle(v: Float) { if (state.pull > state.height * .28f || v > 1400f) leave() else scope.launch { val a = Animatable(state.pull); a.animateTo(0f, spring(.8f, 420f)) { state.pull = value } } }
-    LaunchedEffect(Unit) { state.pull = 0f; if (motion.reduced) state.open.snapTo(1f) else state.open.animateTo(1f, spring(.86f, 320f)) }
-    BackHandler { leave() }
+    LaunchedEffect(active) { if (!active) return@LaunchedEffect; leaving = false; state.pull = 0f; if (motion.reduced) state.open.snapTo(1f) else state.open.animateTo(1f, spring(.86f, 320f)) }
+    BackHandler(active) { leave() }
     val nested = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -120,14 +121,17 @@ fun Panel(state: PanelState, onClose: () -> Unit, content: @Composable ColumnSco
     }
 }
 
+/** Vrai tant que le panneau est demandé ; faux pendant sa sortie, où son contenu ne doit plus changer. */
+val LocalOpen = staticCompositionLocalOf { true }
+
 /** Message bref avec retour en arrière possible. */
 data class Toast(val text: String, val undo: (() -> Unit)? = null, val id: Long = System.nanoTime())
 
 @Composable
 fun ToastHost(toast: Toast?, modifier: Modifier = Modifier, onGone: (Toast) -> Unit) {
-    var shown by remember { mutableStateOf<Toast?>(null) }; val p = remember { Animatable(0f) }; val gone by rememberUpdatedState(onGone); val motion = LocalMotion.current
+    var shown by remember { mutableStateOf<Toast?>(null) }; val p = remember { Animatable(0f) }; val gone by rememberUpdatedState(onGone); val motion = LocalMotion.current; val reach = androidx.compose.ui.platform.LocalAccessibilityManager.current
     LaunchedEffect(toast) {
-        if (toast != null) { shown = toast; p.animateTo(1f, if (motion.reduced) tween(80) else spring(.72f, 380f)); kotlinx.coroutines.delay(if (toast.undo != null) 5200 else 2600); p.animateTo(0f, tween(180)); gone(toast) }
+        if (toast != null) { shown = toast; p.animateTo(1f, if (motion.reduced) tween(80) else spring(.72f, 380f)); val rest = if (toast.undo != null) 5200L else 2600L; kotlinx.coroutines.delay(reach?.calculateRecommendedTimeoutMillis(rest, containsText = true, containsControls = toast.undo != null) ?: rest); p.animateTo(0f, tween(180)); gone(toast) }
         else if (shown != null) { p.animateTo(0f, tween(140)); shown = null }
     }
     val t = shown ?: return; if (p.value <= .001f && toast == null) return
