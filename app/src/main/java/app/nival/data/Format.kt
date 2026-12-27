@@ -26,6 +26,8 @@ fun LocalDateTime.ms(zone: ZoneId = ZoneId.systemDefault()): Long = atZone(zone)
 
 /** Mise en forme française unique pour toute l'application. */
 object F {
+    /** « 1 série », « 3 séries ». */
+    fun many(n: Int, word: String) = "$n $word${if (n > 1) "s" else ""}"
     private const val NB = "\u202F"
 
     fun hm(minutes: Int): String {

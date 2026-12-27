@@ -13,6 +13,10 @@ adb install -r $(find apks -name 'app-debug.apk'); adb install -r $(find apks -n
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
 adb logcat -c
 (timeout 900 "$(which -a adb | head -1)" logcat > shots/direct.txt 2>&1 &)
+if [[ "$GROUPE" == *t03* ]]; then
+  # Une vraie course vue par le GPS de l'émulateur : 3 m par seconde vers le nord.
+  (for i in $(seq 1 700); do timeout 5 "$(which -a adb | head -1)" emu geo fix 2.3522 "$(awk -v i=$i 'BEGIN{printf "%.6f", 48.8566+i*0.000027}')" 40 >/dev/null 2>&1; sleep 1; done) &
+fi
 L=""; for t in $GROUPE; do L="$L,app.nival.TourTest#$t"; done
 DELAI=800 adb shell am instrument -w -r -e class "${L#,}" app.nival.test/androidx.test.runner.AndroidJUnitRunner > shots/tests.txt 2>&1
 adb pull /sdcard/Android/data/app.nival/files/shots/. shots/ || true

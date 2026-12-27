@@ -85,9 +85,9 @@ fun PrivacySheet(m: Model, d: Everything, prefs: UserPreferences) {
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u -> if (u != null) m.go { write(u) { m.app.backup.csv() } } }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) m.go {
         runCatching { val t = withContext(Dispatchers.IO) { c.contentResolver.openInputStream(u)!!.use { it.readBytes().decodeToString() } }; m.app.backup.merge(t) }
-            .fold({ r -> m.haptics.confirm(); m.say("${r.added} éléments ajoutés, ${r.skipped} déjà présents") }, { e -> m.haptics.error(); m.say(if (e is IllegalArgumentException && e !is kotlinx.serialization.SerializationException) e.message ?: "Fichier refusé" else "Ce fichier n’est pas une sauvegarde NIVAL.") })
+            .fold({ r -> m.haptics.confirm(); m.say("Ajoutés : ${r.added}. Déjà présents : ${r.skipped}.") }, { e -> m.haptics.error(); m.say(if (e is IllegalArgumentException && e !is kotlinx.serialization.SerializationException) e.message ?: "Fichier refusé" else "Ce fichier n’est pas une sauvegarde NIVAL.") })
     } }
-    fun import() { busy = true; m.go { runCatching { health.pull(m.repo) }.fold({ r -> m.say("${r.added} éléments importés, ${r.skipped} ignorés (déjà notés)") }, { m.say("Health Connect n’a pas répondu.") }); busy = false } }
+    fun import() { busy = true; m.go { runCatching { health.pull(m.repo) }.fold({ r -> m.say("Importés : ${r.added}. Déjà notés : ${r.skipped}.") }, { m.say("Health Connect n’a pas répondu.") }); busy = false } }
     val consent = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { got -> linked = got.isNotEmpty(); if (got.isNotEmpty()) import() else m.say("Aucun accès donné. Rien n’a été lu.") }
 
     Head("Mes données", "Tout reste sur ce téléphone. NIVAL n’a ni compte, ni serveur, ni mesure d’audience.")

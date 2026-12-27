@@ -141,11 +141,12 @@ class SessionService : Service() {
         return b.build()
     }
 
+    private val climb = Climb()
     private val listener = object : LocationListener {
         override fun onLocationChanged(p: Location) {
             val l = engine.live.value ?: return
             if (!l.ticker.running || p.accuracy > 25f) return
-            if (l.segment != lastSegment) { last = null; lastSegment = l.segment }
+            if (l.segment != lastSegment) { last = null; lastSegment = l.segment; climb.reset() }
             val before = last
             val alt = if (p.hasAltitude()) p.altitude else null
             if (before == null) { last = p; engine.point(p.latitude, p.longitude, alt, p.accuracy); return }
@@ -153,8 +154,7 @@ class SessionService : Service() {
             // Immobile, le signal tremble : on attend un déplacement supérieur à son incertitude.
             if (d < maxOf(4f, p.accuracy * 0.35f) || dt <= 0) return
             if (d / dt > 40) { last = p; return }
-            val climb = if (alt != null && before.hasAltitude()) (alt - before.altitude).takeIf { it > 1.5 } ?: 0.0 else 0.0
-            engine.move(d.toDouble(), climb, alt); engine.point(p.latitude, p.longitude, alt, p.accuracy); last = p
+            engine.move(d.toDouble(), alt?.let(climb::add) ?: 0.0, alt); engine.point(p.latitude, p.longitude, alt, p.accuracy); last = p
         }
         @Deprecated("Requis avant Android 11") override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
         override fun onProviderEnabled(provider: String) {}

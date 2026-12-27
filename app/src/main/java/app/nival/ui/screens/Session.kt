@@ -293,7 +293,7 @@ fun SummaryScreen(m: Model, d: Everything, first: Workout) {
             Gap(16.dp); app.nival.ui.kit.Brand(); Gap(10.dp); Title("Bien joué"); Gap(150.dp)
             Row(Modifier.fillMaxWidth().heightIn(min = 84.dp).pane(26.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(50.dp).pane(25.dp), Alignment.Center) { Icon(Ic.Check, 26.dp, C.Ivory, stroke = 2f) }; Spacer(Modifier.width(18.dp))
-                Column { Txt("${sport?.name ?: "Séance"} · ${w.type}", T.Action, maxLines = 1); Txt(listOfNotNull(w.distanceM?.let { "${F.km(it)} km" }, F.dur(Stats.minutes(w)), sets.takeIf { it > 0 }?.let { "$it séries" }, F.pace(w.activeMs, w.distanceM)?.takeIf { sport?.kind == SportKind.DISTANCE && w.sportId != "velo" }?.let { "$it/km" }).joinToString(" · "), T.Label, tone.soft) }
+                Column { Txt("${sport?.name ?: "Séance"} · ${w.type}", T.Action, maxLines = 1); Txt(listOfNotNull(w.distanceM?.let { "${F.km(it)} km" }, F.dur(Stats.minutes(w)), sets.takeIf { it > 0 }?.let { F.many(it, "série") }, F.pace(w.activeMs, w.distanceM)?.takeIf { sport?.kind == SportKind.DISTANCE && w.sportId != "velo" }?.let { "$it/km" }).joinToString(" · "), T.Label, tone.soft) }
             }
             if (asks) { Gap(18.dp); Field(km, "Distance parcourue (facultatif)", hint = "6,2 km", number = true) { km = it } }
             Gap(26.dp); Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Txt("Effort ressenti", T.Action); Txt(effort?.let { "$it/10" } ?: "—", T.Action) }

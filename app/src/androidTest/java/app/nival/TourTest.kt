@@ -84,7 +84,7 @@ class TourTest {
     }
 
     private fun pause(ms: Long) = SystemClock.sleep(ms)
-    private fun until(what: String, ok: suspend () -> Boolean) { repeat(40) { if (runBlocking { ok() }) return; pause(200) }; shot("echec-attente"); throw AssertionError(what) }
+    private fun until(what: String, ok: suspend () -> Boolean) { repeat(150) { if (runBlocking { ok() }) return; pause(200) }; shot("echec-attente"); throw AssertionError(what) }
     private fun shot(name: String) { d.takeScreenshot(File(dir, "$name.png")) }
     private fun look(text: String): UiObject2? { inst.uiAutomation.clearCache(); return d.findObject(By.desc(text)) ?: d.findObject(By.text(text)) ?: d.findObject(By.descContains(text)) ?: d.findObject(By.textContains(text)) }
     private fun has(text: String) = look(text) != null
@@ -140,7 +140,7 @@ class TourTest {
     @Test fun t03_course() {
         d.executeShellCommand("appops set com.android.shell android:mock_location allow"); listOf("FINE", "COARSE").forEach { inst.uiAutomation.grantRuntimePermission("app.nival", "android.permission.ACCESS_${it}_LOCATION") }
         launch(); slide(1f); pause(1800); assertNotNull(app.engine.live.value); shot("30-chrono"); pause(3000); shot("31-chrono-suite")
-        tap("Noter un tour"); shot("32-tour"); assertEquals(1, app.engine.live.value!!.laps.size)
+        until("Le GPS mesure la distance") { (app.engine.live.value?.distance ?: 0.0) > 12 }; pause(1500); shot("31b-gps"); tap("Noter un tour"); shot("32-tour"); assertEquals(1, app.engine.live.value!!.laps.size)
         tap(res("pause")); val t = app.engine.live.value!!.ticker; assertTrue(!t.running); shot("33-pause"); pause(2500); assertEquals(t.at(app.engine.now()), app.engine.live.value!!.ticker.at(app.engine.now()))
         d.pressHome(); pause(800); launch(); shot("34-reprise"); assertNotNull(app.engine.live.value); tap("Reprendre"); pause(1200); if (!has("Mettre en pause")) tap(res("pause")); assertTrue(app.engine.live.value!!.ticker.running)
         tap("Verrouiller"); shot("35-verrou"); long(find("Maintenir pour déverrouiller"), 1400); tap("Voir le tracé"); shot("36-trace"); d.click(d.displayWidth / 2, d.displayHeight / 12); pause(700)

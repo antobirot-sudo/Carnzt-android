@@ -218,7 +218,7 @@ fun NightForm(m: Model, d: Everything, s: Sheet.Night) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Txt("Qualité", T.Body); Txt(q?.let { QUALITY[it - 1] } ?: "Non renseignée", T.Label, tone.soft) }; Scale(q, 5, "Qualité") { q = it }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Txt("Énergie au réveil", T.Body); Txt(en?.let { ENERGY[it - 1] } ?: "Non renseignée", T.Label, tone.soft) }; Scale(en, 5, "Énergie") { en = it }
     if (!nap) {
-        @Composable fun row(t: String, v: String, u: String, a: () -> Unit, b: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Txt(t, T.Body, modifier = Modifier.weight(1f)); Stepper(v, u, t.lowercase(), Modifier.width(176.dp), 52.dp, a, b) }
+        @Composable fun row(t: String, v: String, u: String, a: () -> Unit, b: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Txt(t, T.Body, modifier = Modifier.weight(1f)); Stepper(v, u, t.lowercase(), Modifier.width(176.dp), 52.dp, a, onPlus = b) }
         row("Endormissement", "$fall", "min", { fall = (fall - 5).coerceAtLeast(0) }) { fall = (fall + 5).coerceAtMost(180) }
         row("Réveils", ups?.toString() ?: "—", "", { ups = ups?.let { if (it == 0) null else it - 1 } }) { ups = (ups ?: -1) + 1 }
         row("Temps éveillé", "$awake", "min", { awake = (awake - 5).coerceAtLeast(0) }) { awake = (awake + 5).coerceAtMost(300) }
@@ -265,7 +265,7 @@ fun ExercisesSheet(m: Model, d: Everything) {
 @Composable
 fun ExerciseForm(m: Model, d: Everything, e: Exercise?) {
     var x by remember { mutableStateOf(e ?: Exercise(name = "", muscle = "Autre", art = "halteres", custom = true)) }; val taken = d.exercises.any { it.id != x.id && it.name.equals(x.name.trim(), true) }
-    @Composable fun row(t: String, v: String, u: String, a: () -> Unit, b: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Txt(t, T.Body, modifier = Modifier.weight(1f)); Stepper(v, u, t.lowercase(), Modifier.width(190.dp), 54.dp, a, b) }
+    @Composable fun row(t: String, v: String, u: String, a: () -> Unit, b: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Txt(t, T.Body, modifier = Modifier.weight(1f)); Stepper(v, u, t.lowercase(), Modifier.width(190.dp), 54.dp, a, onPlus = b) }
     Head(if (e == null) "Nouvel exercice" else "Modifier l’exercice"); Field(x.name, "Nom", hint = "Développé incliné", error = if (taken) "Cet exercice existe déjà." else null) { x = x.copy(name = it.take(32)) }
     Chips(listOf("Pectoraux", "Dos", "Épaules", "Bras", "Jambes", "Chaîne postérieure", "Abdominaux", "Autre"), x.muscle) { x = x.copy(muscle = it) }
     Chips(Art.names.map { it.second }, Art.names.firstOrNull { it.first == x.art }?.second) { p -> x = x.copy(art = Art.names.first { it.second == p }.first) }; Mini(x.art, Modifier.fillMaxWidth().height(110.dp))
@@ -288,7 +288,7 @@ fun ExerciseView(m: Model, d: Everything, id: Long) {
         Note(when (k) { 0 -> "Meilleure charge de chaque séance."; 1 -> "Répétitions à la meilleure charge."; else -> "Volume : charge × répétitions, additionné sur la séance." }, Modifier.padding(top = 8.dp)); if (f != null) { Gap(10.dp); Progress(f) {} }
         d.records.firstOrNull { it.scope == "ex:$id" }?.let { r -> Line("Record", icon = Ic.Medal, detail = F.relative(r.at.date(), m.today), value = r.detail); Rule() }
         val recent = h.count { it.date > m.today.minusDays(28) }; Line("Régularité", icon = Ic.Calendar, detail = "Sur les quatre dernières semaines", value = "$recent ${if (recent > 1) "séances" else "séance"}"); Rule()
-        Section("Séances"); h.asReversed().take(10).forEach { x -> Line(F.relative(x.date, m.today), detail = "${x.sets} séries", value = setText(e, x.topReps, x.topKg)); Rule() }
+        Section("Séances"); h.asReversed().take(10).forEach { x -> Line(F.relative(x.date, m.today), detail = F.many(x.sets, "série"), value = setText(e, x.topReps, x.topKg)); Rule() }
         Note("NIVAL montre ce que tu as fait et ne conseille jamais d’augmenter la charge. La technique et l’absence de douleur passent d’abord.", Modifier.padding(top = 10.dp))
     }
     Gap(16.dp); Soft("Modifier l’exercice", Modifier.fillMaxWidth(), Ic.Pencil, color = tone.title) { m.open(Sheet.ExerciseForm(e)) }
@@ -309,7 +309,7 @@ fun ProgramForm(m: Model, d: Everything, e: WorkoutTemplate?) {
         val x = d.exercises.firstOrNull { it.id == p.exerciseId } ?: return@forEachIndexed
         Line(x.name, detail = "${p.sets} × ${p.reps}${if (p.weightKg > 0) " · ${F.kg(p.weightKg)} kg" else ""} · repos ${F.chrono(p.restSec * 1000L)}", chevron = open != i, onClick = { open = if (open == i) -1 else i })
         if (open == i) Column(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stepper("${p.sets}", "séries", "les séries", Modifier.weight(1f), 54.dp, { items[i] = p.copy(sets = (p.sets - 1).coerceAtLeast(1)) }) { items[i] = p.copy(sets = (p.sets + 1).coerceAtMost(12)) }; Stepper("${p.reps}", "reps", "les répétitions", Modifier.weight(1f), 54.dp, { items[i] = p.copy(reps = (p.reps - 1).coerceAtLeast(1)) }) { items[i] = p.copy(reps = p.reps + 1) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stepper("${p.sets}", if (p.sets > 1) "séries" else "série", "les séries", Modifier.weight(1f), 54.dp, { items[i] = p.copy(sets = (p.sets - 1).coerceAtLeast(1)) }) { items[i] = p.copy(sets = (p.sets + 1).coerceAtMost(12)) }; Stepper("${p.reps}", "reps", "les répétitions", Modifier.weight(1f), 54.dp, { items[i] = p.copy(reps = (p.reps - 1).coerceAtLeast(1)) }) { items[i] = p.copy(reps = p.reps + 1) } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stepper(F.kg(p.weightKg), "kg", "la charge", Modifier.weight(1f), 54.dp, { items[i] = p.copy(weightKg = (p.weightKg - x.stepKg).coerceAtLeast(0.0)) }) { items[i] = p.copy(weightKg = p.weightKg + x.stepKg) }; Stepper(F.chrono(p.restSec * 1000L), "", "le repos", Modifier.weight(1f), 54.dp, { items[i] = p.copy(restSec = (p.restSec - 15).coerceAtLeast(0)) }) { items[i] = p.copy(restSec = (p.restSec + 15).coerceAtMost(600)) } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Soft("Monter", Modifier.weight(1f), enabled = i > 0) { items.add(i - 1, items.removeAt(i)); open = i - 1 }; Soft("Descendre", Modifier.weight(1f), enabled = i < items.lastIndex) { items.add(i + 1, items.removeAt(i)); open = i + 1 }; Soft("Retirer", Modifier.weight(1f)) { items.removeAt(i); open = -1 } }
         }; Rule()

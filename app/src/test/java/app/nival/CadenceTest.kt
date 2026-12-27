@@ -1,6 +1,7 @@
 package app.nival
 
 import app.nival.engine.Cadence
+import app.nival.engine.Climb
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -16,5 +17,13 @@ class CadenceTest {
 
     @Test fun `un retard durable allege une seule fois`() {
         val c = Cadence(); assertEquals(1, run(c, 2_000) { 48.0 }); assertFalse(c.frame(48.0))
+    }
+
+    @Test fun `une altitude qui tremble ne cree pas de denivele`() {
+        val c = Climb(); val r = java.util.Random(3); assertEquals(0.0, (0 until 600).sumOf { c.add(200 + (r.nextDouble() - .5) * 6) }, .001)
+    }
+
+    @Test fun `une vraie montee de cent metres est comptee`() {
+        val c = Climb(); val r = java.util.Random(3); assertEquals(100.0, (0..600).sumOf { c.add(200 + minOf(it, 500) / 5.0 + (r.nextDouble() - .5) * 4) }, 6.0)
     }
 }
