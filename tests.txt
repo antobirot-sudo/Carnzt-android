@@ -1,0 +1,61 @@
+++ which -a adb
+++ head -1
++ timeout 800 /usr/local/lib/android/sdk/platform-tools/adb shell am instrument -w -r -e class app.nival.TourTest#t02_jour,app.nival.TourTest#t03_course app.nival.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+app.nival.TourTest:
+INSTRUMENTATION_STATUS: test=t02_jour
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t02_jour
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t03_course
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Introuvable : pause
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t03_course(TourTest.kt:141)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t03_course(app.nival.TourTest):
+java.lang.AssertionError: Introuvable : pause
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t03_course(TourTest.kt:141)
+
+INSTRUMENTATION_STATUS: test=t03_course
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 758.432
+There was 1 failure:
+1) t03_course(app.nival.TourTest)
+java.lang.AssertionError: Introuvable : pause
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t03_course(TourTest.kt:141)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
