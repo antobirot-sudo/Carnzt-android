@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nival.LiveTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T15:10:57.603Z" hostname="runnervmee2he" time="0.065">
+  <properties/>
+  <testcase name="changer l'heure du telephone ne change pas le chrono" classname="app.nival.LiveTest" time="0.0"/>
+  <testcase name="boire davantage ne grossit pas l'eau sans fin" classname="app.nival.LiveTest" time="0.002"/>
+  <testcase name="un glissement incomplet ne demarre rien" classname="app.nival.LiveTest" time="0.002"/>
+  <testcase name="apres un redemarrage l'horloge murale prend le relais" classname="app.nival.LiveTest" time="0.0"/>
+  <testcase name="le chrono exclut les pauses" classname="app.nival.LiveTest" time="0.0"/>
+  <testcase name="le fractionne enchaine ses phases" classname="app.nival.LiveTest" time="0.001"/>
+  <testcase name="la seance en cours survit a la fermeture" classname="app.nival.LiveTest" time="0.058"/>
+  <testcase name="le repos finit pile et se rallonge" classname="app.nival.LiveTest" time="0.001"/>
+  <testcase name="le rappel suit les jours choisis" classname="app.nival.LiveTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

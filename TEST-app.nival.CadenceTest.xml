@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nival.CadenceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T15:10:57.584Z" hostname="runnervmee2he" time="0.016">
+  <properties/>
+  <testcase name="un telephone fluide garde le verre complet" classname="app.nival.CadenceTest" time="0.007"/>
+  <testcase name="un retard durable allege une seule fois" classname="app.nival.CadenceTest" time="0.001"/>
+  <testcase name="une vraie montee de cent metres est comptee" classname="app.nival.CadenceTest" time="0.001"/>
+  <testcase name="une altitude qui tremble ne cree pas de denivele" classname="app.nival.CadenceTest" time="0.0"/>
+  <testcase name="une saccade longue mais isolee ne suffit pas" classname="app.nival.CadenceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

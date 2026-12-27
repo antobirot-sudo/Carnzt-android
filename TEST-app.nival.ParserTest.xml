@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nival.ParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T15:10:57.670Z" hostname="runnervmee2he" time="0.054">
+  <properties/>
+  <testcase name="le relais n'accepte qu'une adresse chiffree" classname="app.nival.ParserTest" time="0.01"/>
+  <testcase name="une demande impossible n'enregistre rien" classname="app.nival.ParserTest" time="0.03"/>
+  <testcase name="les phrases du cahier des charges sont comprises" classname="app.nival.ParserTest" time="0.006"/>
+  <testcase name="les variantes courantes aussi" classname="app.nival.ParserTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
