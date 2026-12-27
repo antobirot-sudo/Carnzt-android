@@ -1,0 +1,64 @@
+++ head -1
+++ which -a adb
++ timeout 800 /usr/local/lib/android/sdk/platform-tools/adb shell am instrument -w -r -e class app.nival.TourTest#t08_bilan,app.nival.TourTest#t09_assistant app.nival.test/androidx.test.runner.AndroidJUnitRunner
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+app.nival.TourTest:
+INSTRUMENTATION_STATUS: test=t08_bilan
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t08_bilan
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t09_assistant
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.nival.TourTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Introuvable : demande
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t09_assistant$say(TourTest.kt:186)
+	at app.nival.TourTest.t09_assistant(TourTest.kt:188)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t09_assistant(app.nival.TourTest):
+java.lang.AssertionError: Introuvable : demande
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t09_assistant$say(TourTest.kt:186)
+	at app.nival.TourTest.t09_assistant(TourTest.kt:188)
+
+INSTRUMENTATION_STATUS: test=t09_assistant
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 237.942
+There was 1 failure:
+1) t09_assistant(app.nival.TourTest)
+java.lang.AssertionError: Introuvable : demande
+	at app.nival.TourTest.find(TourTest.kt:88)
+	at app.nival.TourTest.find$default(TourTest.kt:85)
+	at app.nival.TourTest.res(TourTest.kt:92)
+	at app.nival.TourTest.t09_assistant$say(TourTest.kt:186)
+	at app.nival.TourTest.t09_assistant(TourTest.kt:188)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
