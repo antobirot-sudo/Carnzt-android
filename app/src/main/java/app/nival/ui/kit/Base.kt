@@ -158,7 +158,7 @@ fun Primary(text: String, modifier: Modifier = Modifier, icon: Ic? = null, enabl
 /** Action secondaire en verre. */
 @Composable
 fun Soft(text: String, modifier: Modifier = Modifier, icon: Ic? = null, enabled: Boolean = true, color: Color = LocalTone.current.title, height: Dp = 48.dp, onClick: () -> Unit) {
-    Row(modifier.height(height).graphicsLayer { alpha = if (enabled) 1f else .45f }.tap(text, enabled, onClick = onClick).pane(height / 2).padding(horizontal = 18.dp), Arrangement.Center, Alignment.CenterVertically) {
+    Row(modifier.height(height).graphicsLayer { alpha = if (enabled) 1f else .45f }.tap(text, enabled, onClick = onClick).pane(height / 2, if (LocalTone.current.dark) Color(0xA84A2740) else null).padding(horizontal = 18.dp), Arrangement.Center, Alignment.CenterVertically) {
         if (icon != null) { Icon(icon, 20.dp, color); Spacer(Modifier.width(10.dp)) }
         Txt(text, T.Label, color, maxLines = 1)
     }
@@ -239,7 +239,7 @@ fun Toggle(on: Boolean, label: String, onChange: (Boolean) -> Unit) {
 
 /** « − 30 kg + » : appui bref, ou prolongé pour accélérer. */
 @Composable
-fun Stepper(value: String, unit: String, label: String, modifier: Modifier = Modifier, height: Dp = 60.dp, tight: Boolean = false, onMinus: () -> Unit, onPlus: () -> Unit) {
+fun Stepper(value: String, unit: String, label: String, modifier: Modifier = Modifier, height: Dp = 60.dp, onMinus: () -> Unit, tight: Boolean = false, onPlus: () -> Unit) {
     val tone = LocalTone.current
     Row(modifier.height(height).pane(height / 2).semantics { stateDescription = "$label $value $unit" }.padding(horizontal = 5.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val key = height - if (tight) 20.dp else 14.dp

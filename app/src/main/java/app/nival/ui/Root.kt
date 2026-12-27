@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -323,6 +324,6 @@ fun Header(m: Model, title: String, sub: String?, icon: Ic, label: String, onSub
             Brand(Modifier.weight(1f)); Orb(Modifier.size(44.dp)) { m.open(Sheet.Assistant) }; Spacer(Modifier.width(6.dp)); Round(icon, label, Modifier, 48.dp, 27.dp, plain = true, onClick = onIcon)
         }
         Title(title, Modifier.padding(top = 2.dp))
-        if (sub != null) Txt(sub, T.Caps, LocalTone.current.soft, Modifier.padding(top = 6.dp).then(if (onSub != null) Modifier.tap(onClick = onSub) else Modifier), 1, glow = true)
+        if (sub != null) Txt(sub, T.Caps, LocalTone.current.text, Modifier.padding(top = 6.dp).then(if (onSub != null) Modifier.tap(onClick = onSub) else Modifier), 1, glow = true)
     }
 }

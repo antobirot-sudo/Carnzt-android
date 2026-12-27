@@ -110,7 +110,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Strength(m: Model, d:
     var kg by remember(ex.id, live?.uid) { mutableStateOf(prior?.weightKg ?: past?.weightKg ?: item.weightKg) }; var reps by remember(ex.id, live?.uid) { mutableStateOf(prior?.reps ?: past?.reps ?: item.reps) }
 
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (live == null) Txt("${template?.name ?: ""} · ${plan.size} exercices", T.Label, tone.soft, Modifier.tap("Choisir un programme") { m.open(Sheet.Programs) }.padding(vertical = 8.dp), 1, glow = true)
+        if (live == null) Txt("${template?.name ?: ""} · ${plan.size} exercices", T.Label, tone.text, Modifier.tap("Choisir un programme") { m.open(Sheet.Programs) }.padding(vertical = 8.dp), 1, glow = true)
         else {
             val t by elapsed(m, live.ticker); Txt("${live.type} · ${F.chrono(t)}", T.Label.copy(fontFeatureSettings = "tnum"), tone.soft, Modifier.weight(1f), 1, glow = true)
             Round(if (live.ticker.running) Ic.Pause else Ic.Play, if (live.ticker.running) "Mettre en pause" else "Reprendre", size = 40.dp, icon = 20.dp) { if (live.ticker.running) m.engine.pause() else m.engine.resume() }
