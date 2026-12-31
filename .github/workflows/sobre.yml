@@ -1,0 +1,22 @@
+name: Sobre
+on:
+  push: { branches: [sobre] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q aapt apksigner zipalign android-sdk-platform-23 dalvik-exchange
+      - name: Clé de signature des applis déjà installées
+        run: |
+          git fetch -q --depth 1 origin main
+          git show FETCH_HEAD:carnet-debug.keystore > "$RUNNER_TEMP/cle.keystore"
+      - name: Compiler
+        run: KEYSTORE="$RUNNER_TEMP/cle.keystore" VER=${{ github.run_number }} bash build.sh
+      - name: Publier l'APK
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "sobre-1.0.${{ github.run_number }}" Sobre.apk --target sobre --title "Sobre 1.0.${{ github.run_number }}" --notes "Télécharge Sobre.apk depuis ton téléphone, puis ouvre-le pour l'installer." --latest=false
