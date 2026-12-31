@@ -23,10 +23,15 @@ final class Ui {
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
     static Typeface font(Context c, String name, int weight) {
+        // Typeface.Builder (API 26) appelé par réflexion : le SDK de compilation est plus ancien
         try {
-            return new Typeface.Builder(c.getAssets(), name + ".ttf")
-                    .setFontVariationSettings("'wght' " + weight).build();
-        } catch (RuntimeException e) { return Typeface.DEFAULT; }
+            Class<?> k = Class.forName("android.graphics.Typeface$Builder");
+            Object o = k.getConstructor(android.content.res.AssetManager.class, String.class)
+                    .newInstance(c.getAssets(), name + ".ttf");
+            k.getMethod("setFontVariationSettings", String.class).invoke(o, "'wght' " + weight);
+            Typeface t = (Typeface) k.getMethod("build").invoke(o);
+            return t != null ? t : Typeface.DEFAULT;
+        } catch (Exception e) { return Typeface.DEFAULT; }
     }
     static Typeface serif(Context c) { return font(c, "fraunces", 400); }
     static Typeface italic(Context c) { return font(c, "fraunces_italic", 400); }
