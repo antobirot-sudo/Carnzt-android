@@ -15,8 +15,43 @@ jobs:
         run: |
           git fetch -q --depth 1 origin main
           git show FETCH_HEAD:carnet-debug.keystore > "$RUNNER_TEMP/cle.keystore"
+      - name: Polices (Fraunces, Inter)
+        run: |
+          mkdir -p assets
+          base="https://github.com/google/fonts/raw/main/ofl"
+          curl -fsSL --retry 4 -o assets/fraunces.ttf "$base/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf"
+          curl -fsSL --retry 4 -o assets/fraunces_italic.ttf "$base/fraunces/Fraunces-Italic%5BSOFT,WONK,opsz,wght%5D.ttf"
+          curl -fsSL --retry 4 -o assets/inter.ttf "$base/inter/Inter%5Bopsz,wght%5D.ttf"
       - name: Compiler
         run: KEYSTORE="$RUNNER_TEMP/cle.keystore" VER=${{ github.run_number }} bash build.sh
       - name: Publier l'APK
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "sobre-1.0.${{ github.run_number }}" Sobre.apk --target sobre --title "Sobre 1.0.${{ github.run_number }}" --notes "Télécharge Sobre.apk depuis ton téléphone, puis ouvre-le pour l'installer." --latest=false
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: Sobre.apk }
+
+  ecrans:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
+          script: bash ecrans.sh
+      - name: Publier les captures
+        if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q -b sobre-ecrans && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ${{ github.run_number }}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sobre-ecrans

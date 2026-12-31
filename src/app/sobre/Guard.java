@@ -12,9 +12,6 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -29,8 +26,7 @@ public class Guard extends AccessibilityService {
     private View overlay;
     private int overlayKind = NONE;
     private Rect overlayRect = new Rect();
-    private TextView waitText;
-    private Button bonusButton;
+    private Screens.Limit limit;
     private boolean fromDm = false;   // dernier écran vu = messagerie
     private boolean inReel = false;
     private int reelIndex = -1;
@@ -170,59 +166,31 @@ public class Guard extends AccessibilityService {
         Rect r = new Rect(0, a.bottom + Ui.dp(this, 12), getResources().getDisplayMetrics().widthPixels, b.top);
         if (r.height() <= 0 || (overlayKind == EXPLORE && r.equals(overlayRect))) return;
         hide();
-        LinearLayout l = Ui.column(this);
-        Ui.text(this, l, "Pas d'Explorer.", 24, Ui.ICE);
-        Ui.text(this, l, "Cherche ce que tu es venu chercher.", 16, 0xFFFFFFFF);
         overlayRect = r;
-        show(l, EXPLORE, r);
+        show(Screens.explore(this), EXPLORE, r);
     }
 
     private void showLimit() {
         if (overlayKind != LIMIT) {
             hide();
-            LinearLayout l = Ui.column(this);
-            Ui.text(this, l, "Temps écoulé.", 30, Ui.ICE);
-            Ui.text(this, l, "Seuls les messages restent jusqu'à demain.", 16, 0xFFFFFFFF);
-            waitText = Ui.text(this, l, "", 16, 0xFFFFFFFF);
-            Ui.button(this, l, "Aller aux messages", true, new View.OnClickListener() {
+            limit = new Screens.Limit(this, new View.OnClickListener() {
                 public void onClick(View v) { toMessages(); }
-            });
-            Ui.button(this, l, "Fermer Instagram", false, new View.OnClickListener() {
+            }, new View.OnClickListener() {
                 public void onClick(View v) { hide(); performGlobalAction(GLOBAL_ACTION_HOME); }
-            });
-            bonusButton = Ui.button(this, l, "", false, new View.OnClickListener() {
+            }, new View.OnClickListener() {
                 public void onClick(View v) {
                     if (!day.waiting()) day.startWait();
                     else if (day.waitLeft() == 0) { day.takeBonus(); hide(); return; }
                     refresh();
                 }
             });
-            show(l, LIMIT, null);
+            show(limit.view, LIMIT, null);
         }
         refresh();
     }
 
     private void refresh() {
-        if (day.bonusTaken()) {
-            waitText.setText("Ta rallonge du jour est utilisée.");
-            bonusButton.setVisibility(View.GONE);
-            return;
-        }
-        bonusButton.setVisibility(View.VISIBLE);
-        if (!day.waiting()) {
-            waitText.setText("Je te le déconseille : 5 minutes de plus ne t'apporteront rien.");
-            bonusButton.setText("Demander +5 min (5 min d'attente)");
-            bonusButton.setEnabled(true);
-        } else if (day.waitLeft() > 0) {
-            int s = day.waitLeft();
-            waitText.setText("Je te le déconseille. Pose le téléphone, l'envie va passer.");
-            bonusButton.setText(String.format("Attends %d:%02d", s / 60, s % 60));
-            bonusButton.setEnabled(false);
-        } else {
-            waitText.setText("Dernière fois que je te le dis : tu ferais mieux de fermer.");
-            bonusButton.setText("Prendre quand même +5 min");
-            bonusButton.setEnabled(true);
-        }
+        limit.update(day.bonusTaken(), day.waiting(), day.waitLeft());
     }
 
     private void toMessages() {

@@ -8,20 +8,40 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class Main extends Activity {
     @Override protected void onResume() {
         super.onResume();
-        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        boolean on = s != null && s.contains(getPackageName() + "/");
+        // Aperçus visuels : aucun effet sur le compteur
+        String preview = getIntent().getStringExtra("apercu");
+        if ("explorer".equals(preview)) { setContentView(Screens.explore(this)); return; }
+        if (preview != null) {
+            Screens.Limit s = new Screens.Limit(this, null, null, null);
+            s.update(false, "attente".equals(preview), 187);
+            setContentView(s.view);
+            return;
+        }
+
+        String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        boolean on = enabled != null && enabled.contains(getPackageName() + "/");
         Day d = new Day(this);
+        int left = Math.max(0, d.allowed() - d.used());
+
         LinearLayout l = Ui.column(this);
-        Ui.text(this, l, "Sobre", 34, Ui.ICE);
-        Ui.text(this, l, on ? "Actif" : "Inactif : active-moi", 18, 0xFFFFFFFF);
-        Ui.text(this, l, (d.used() / 60) + " / " + (d.allowed() / 60) + " min aujourd'hui", 24, 0xFFFFFFFF);
-        Ui.text(this, l, "Sans Reels ni Explorer. 30 min par jour, une rallonge de 5 min.\nRègles fixes.", 14, Ui.ICE);
-        if (!on) Ui.button(this, l, "Ouvrir l'accessibilité", true, new View.OnClickListener() {
+        Ui.text(this, l, "Sobre", 40, Ui.INK, Ui.italic(this));
+        TextView status = Ui.text(this, l, on ? "●  Actif" : "●  Inactif", 13, on ? 0xFF4F7A52 : Ui.TERRA, Ui.sans(this, 600));
+        status.setPadding(0, 0, 0, 0);
+        Ring ring = new Ring(this);
+        ring.set(left / (float) d.allowed(), String.valueOf((left + 59) / 60), "minutes restantes");
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 236), Ui.dp(this, 236));
+        p.topMargin = p.bottomMargin = Ui.dp(this, 16);
+        l.addView(ring, p);
+        Ui.card(this, l, "Reels et Explorer", "Bloqués. Un seul reel reçu en message.");
+        Ui.card(this, l, "30 minutes par jour", "Les messages ne comptent pas.");
+        Ui.card(this, l, "Une rallonge de 5 min", "Après 5 min d'attente, une fois.");
+        if (!on) Ui.button(this, l, "Activer Sobre", true, new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         });
         Ui.button(this, l, "Copier le diagnostic", false, new View.OnClickListener() {
@@ -31,6 +51,6 @@ public class Main extends Activity {
                 Toast.makeText(Main.this, "Copié", Toast.LENGTH_SHORT).show();
             }
         });
-        setContentView(l);
+        setContentView(Ui.page(this, l));
     }
 }
