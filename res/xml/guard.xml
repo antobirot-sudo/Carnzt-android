@@ -5,5 +5,5 @@
   android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
   android:canRetrieveWindowContent="true"
   android:notificationTimeout="50"
-  android:packageNames="com.instagram.android"
+  android:packageNames="com.instagram.android,com.google.android.youtube,com.android.chrome,com.sec.android.app.sbrowser,com.brave.browser,com.microsoft.emmx,org.mozilla.firefox"
   android:description="@string/desc"/>

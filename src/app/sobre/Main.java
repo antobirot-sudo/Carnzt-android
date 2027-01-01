@@ -38,8 +38,8 @@ public class Main extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 236), Ui.dp(this, 236));
         p.topMargin = p.bottomMargin = Ui.dp(this, 16);
         l.addView(ring, p);
-        Ui.card(this, l, "Reels et Explorer", "Bloqués. Un seul reel reçu en message.");
-        Ui.card(this, l, "30 minutes par jour", "Les messages ne comptent pas.");
+        Ui.card(this, l, "Reels, Shorts, Explorer", "Bloqués, appli et web. Un reel reçu en DM.");
+        Ui.card(this, l, "30 min d'Instagram par jour", "Les messages ne comptent pas.");
         Ui.card(this, l, "Une rallonge de 5 min", "Après 5 min d'attente, une fois.");
         if (!on) Ui.button(this, l, "Activer Sobre", true, new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }

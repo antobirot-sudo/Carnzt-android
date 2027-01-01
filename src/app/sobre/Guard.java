@@ -1,11 +1,14 @@
 package app.sobre;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -18,6 +21,15 @@ import java.util.Set;
 
 public class Guard extends AccessibilityService {
     private static final String IG = "com.instagram.android";
+    private static final String YT = "com.google.android.youtube";
+    /** Navigateurs surveillés : paquet et identifiant de la barre d'adresse. */
+    private static final String[][] BROWSERS = {
+        {"com.android.chrome", "url_bar"},
+        {"com.sec.android.app.sbrowser", "location_bar_edit_text"},
+        {"com.brave.browser", "url_bar"},
+        {"com.microsoft.emmx", "url_bar"},
+        {"org.mozilla.firefox", "mozac_browser_toolbar_url_view"},
+    };
     private static final int NONE = 0, EXPLORE = 1, LIMIT = 2;
 
     private final Handler handler = new Handler();
@@ -31,6 +43,9 @@ public class Guard extends AccessibilityService {
     private boolean inReel = false;
     private int reelIndex = -1;
     private long reelSince, lastBack, lastDump;
+    private String limitFor = "";      // appli visée par l'écran de limite
+    private String webPackage = "";    // dernier navigateur lu
+    private int webKind = Web.OTHER;
 
     private final Runnable clock = new Runnable() {
         public void run() {
@@ -50,35 +65,108 @@ public class Guard extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (day == null) return;
-        AccessibilityNodeInfo root = instagram();
+        AccessibilityNodeInfo root = watched();
         if (root == null) return;
-        if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED && inReel) swipe(e);
-        check(root);
+        if (is(root, IG) && e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED && inReel) swipe(e);
+        route(root);
     }
 
-    private AccessibilityNodeInfo instagram() {
+    private void route(AccessibilityNodeInfo root) {
+        if (is(root, IG)) check(root);
+        else {
+            inReel = false;
+            if (is(root, YT)) youtube(root); else web(root);
+        }
+    }
+
+    private static String[] browser(CharSequence pkg) {
+        for (String[] b : BROWSERS) if (b[0].contentEquals(pkg)) return b;
+        return null;
+    }
+    private static boolean isWatched(AccessibilityNodeInfo n) {
+        if (n == null || n.getPackageName() == null) return false;
+        CharSequence p = n.getPackageName();
+        return IG.contentEquals(p) || YT.contentEquals(p) || browser(p) != null;
+    }
+
+    /** L'écran d'une appli surveillée, ou null. */
+    private AccessibilityNodeInfo watched() {
         AccessibilityNodeInfo r = getRootInActiveWindow();
-        if (is(r, IG)) return r;
+        if (isWatched(r)) return r;
         // Toucher notre écran de blocage le rend "actif" : on regarde alors dessous
         if (is(r, getPackageName())) {
             for (AccessibilityWindowInfo w : getWindows()) {
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                 AccessibilityNodeInfo n = w.getRoot();
-                return is(n, IG) ? n : null;
+                return isWatched(n) ? n : null;
             }
         }
         return null;
+    }
+    private AccessibilityNodeInfo instagram() {
+        AccessibilityNodeInfo r = watched();
+        return r != null && is(r, IG) ? r : null;
     }
     private static boolean is(AccessibilityNodeInfo n, String pkg) {
         return n != null && n.getPackageName() != null && pkg.contentEquals(n.getPackageName());
     }
 
     private void tick() {
-        AccessibilityNodeInfo root = instagram();
+        AccessibilityNodeInfo root = watched();
         boolean on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
         if (root == null || !on) { hide(); return; }
-        if (!isDm(root) && !day.over()) day.tick();
-        check(root);
+        route(root);
+        // Le temps compte sur Instagram (appli et web), hors messages
+        boolean counts = is(root, IG) ? !isDm(root)
+                : webPackage.contentEquals(root.getPackageName()) && webKind == Web.INSTAGRAM;
+        if (counts && !day.over()) day.tick();
+    }
+
+    /** YouTube : le lecteur de Shorts renvoie en arrière. */
+    private void youtube(AccessibilityNodeInfo root) {
+        hide();
+        dump(root);
+        for (String id : new String[] {"reel_recycler", "reel_player_page_container", "reel_watch_player"}) {
+            List<AccessibilityNodeInfo> l = root.findAccessibilityNodeInfosByViewId(YT + ":id/" + id);
+            if (l == null) continue;
+            for (AccessibilityNodeInfo n : l) if (n.isVisibleToUser()) { goBack("shorts"); return; }
+        }
+    }
+
+    /** Navigateur : Shorts, Reels et Explorer en version web, et limite Instagram. */
+    private void web(AccessibilityNodeInfo root) {
+        String pkg = root.getPackageName().toString();
+        String[] b = browser(pkg);
+        if (b == null) return;
+        AccessibilityNodeInfo bar = null;
+        List<AccessibilityNodeInfo> l = root.findAccessibilityNodeInfosByViewId(pkg + ":id/" + b[1]);
+        if (l != null && !l.isEmpty()) bar = l.get(0);
+        if (bar != null && bar.isFocused()) { hide(); return; } // en train de taper
+        boolean read = bar != null && bar.getText() != null;
+        if (read) { webPackage = pkg; webKind = Web.kind(bar.getText().toString()); }
+        else if (!pkg.equals(webPackage)) { hide(); return; } // barre masquée : on garde le dernier état
+        if (webKind == Web.BLOCKED) {
+            hide();
+            if (read) goBack("web");
+        } else if (webKind == Web.INSTAGRAM && day.over()) showLimit(pkg);
+        else hide();
+    }
+
+    private void goBack(String why) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastBack < 900) return;
+        lastBack = now;
+        Log.i("Sobre", "bloque " + why);
+        performGlobalAction(GLOBAL_ACTION_BACK);
+    }
+
+    private void open(String pkg, String url) {
+        hide();
+        webKind = Web.OTHER;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) { performGlobalAction(GLOBAL_ACTION_HOME); }
     }
 
     private AccessibilityNodeInfo find(AccessibilityNodeInfo root, String... ids) {
@@ -117,7 +205,7 @@ public class Guard extends AccessibilityService {
                 || selected(find(root, "profile_tab")))) fromDm = false;
 
         // Limite du jour : seule la messagerie reste
-        if (!dm && day.over()) { showLimit(); inReel = false; return; }
+        if (!dm && day.over()) { showLimit(IG); inReel = false; return; }
         if (overlayKind == LIMIT) hide();
 
         if (reel) {
@@ -170,13 +258,20 @@ public class Guard extends AccessibilityService {
         show(Screens.explore(this), EXPLORE, r);
     }
 
-    private void showLimit() {
-        if (overlayKind != LIMIT) {
+    private void showLimit(final String pkg) {
+        if (overlayKind != LIMIT || !pkg.equals(limitFor)) {
             hide();
+            limitFor = pkg;
+            final boolean app = IG.equals(pkg);
             limit = new Screens.Limit(this, new View.OnClickListener() {
-                public void onClick(View v) { toMessages(); }
+                public void onClick(View v) {
+                    if (app) toMessages(); else open(pkg, "https://www.instagram.com/direct/inbox/");
+                }
             }, new View.OnClickListener() {
-                public void onClick(View v) { hide(); performGlobalAction(GLOBAL_ACTION_HOME); }
+                public void onClick(View v) {
+                    if (app) { hide(); performGlobalAction(GLOBAL_ACTION_HOME); }
+                    else open(pkg, "https://www.google.com/");
+                }
             }, new View.OnClickListener() {
                 public void onClick(View v) {
                     if (!day.waiting()) day.startWait();
@@ -227,7 +322,7 @@ public class Guard extends AccessibilityService {
         lastDump = now;
         Set<String> ids = new LinkedHashSet<String>();
         walk(root, ids, 0);
-        String line = (isReel(root) ? "REEL " : isDm(root) ? "DM " : "AUTRE ") + ids;
+        String line = root.getPackageName() + " " + (isReel(root) ? "REEL " : isDm(root) ? "DM " : "AUTRE ") + ids;
         android.content.SharedPreferences p = getSharedPreferences("diag", MODE_PRIVATE);
         String all = line + "\n\n" + p.getString("log", "");
         p.edit().putString("log", all.substring(0, Math.min(all.length(), 12000))).apply();
