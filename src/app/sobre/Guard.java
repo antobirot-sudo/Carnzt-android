@@ -34,6 +34,7 @@ public class Guard extends AccessibilityService {
 
     private final Handler handler = new Handler();
     private Day day;
+    private Store store;
     private WindowManager wm;
     private View overlay;
     private int overlayKind = NONE;
@@ -56,6 +57,7 @@ public class Guard extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         day = new Day(this);
+        store = new Store(this);
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         handler.removeCallbacks(clock);
         handler.post(clock);
@@ -72,6 +74,12 @@ public class Guard extends AccessibilityService {
     }
 
     private void route(AccessibilityNodeInfo root) {
+        if (store.free()) {   // jour d'événement : rien n'est bloqué
+            hide();
+            inReel = false;
+            if (!is(root, IG) && !is(root, YT)) readBar(root);
+            return;
+        }
         if (is(root, IG)) check(root);
         else {
             inReel = false;
@@ -112,6 +120,7 @@ public class Guard extends AccessibilityService {
     }
 
     private void tick() {
+        store.seen();
         AccessibilityNodeInfo root = watched();
         boolean on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
         if (root == null || !on) { hide(); return; }
@@ -119,7 +128,9 @@ public class Guard extends AccessibilityService {
         // Le temps compte sur Instagram (appli et web), hors messages
         boolean counts = is(root, IG) ? !isDm(root)
                 : webPackage.contentEquals(root.getPackageName()) && webKind == Web.INSTAGRAM;
-        if (counts && !day.over()) day.tick();
+        if (is(root, IG) && !counts) store.add("dm");
+        if (counts) store.add("ig");
+        if (counts && !store.free() && !day.over()) day.tick();
     }
 
     /** YouTube : le lecteur de Shorts renvoie en arrière. */
@@ -133,22 +144,30 @@ public class Guard extends AccessibilityService {
         }
     }
 
-    /** Navigateur : Shorts, Reels et Explorer en version web, et limite Instagram. */
-    private void web(AccessibilityNodeInfo root) {
+    /** Lit l'adresse : 1 lue, 0 barre masquée (dernier état gardé), -1 inconnue ou en cours de saisie. */
+    private int readBar(AccessibilityNodeInfo root) {
         String pkg = root.getPackageName().toString();
         String[] b = browser(pkg);
-        if (b == null) return;
-        AccessibilityNodeInfo bar = null;
+        if (b == null) return -1;
         List<AccessibilityNodeInfo> l = root.findAccessibilityNodeInfosByViewId(pkg + ":id/" + b[1]);
-        if (l != null && !l.isEmpty()) bar = l.get(0);
-        if (bar != null && bar.isFocused()) { hide(); return; } // en train de taper
-        boolean read = bar != null && bar.getText() != null;
-        if (read) { webPackage = pkg; webKind = Web.kind(bar.getText().toString()); }
-        else if (!pkg.equals(webPackage)) { hide(); return; } // barre masquée : on garde le dernier état
+        AccessibilityNodeInfo bar = l == null || l.isEmpty() ? null : l.get(0);
+        if (bar != null && bar.isFocused()) return -1;
+        if (bar != null && bar.getText() != null) {
+            webPackage = pkg;
+            webKind = Web.kind(bar.getText().toString());
+            return 1;
+        }
+        return pkg.equals(webPackage) ? 0 : -1;
+    }
+
+    /** Navigateur : Shorts, Reels et Explorer en version web, et limite Instagram. */
+    private void web(AccessibilityNodeInfo root) {
+        int read = readBar(root);
+        if (read < 0) { hide(); return; }
         if (webKind == Web.BLOCKED) {
             hide();
-            if (read) goBack("web");
-        } else if (webKind == Web.INSTAGRAM && day.over()) showLimit(pkg);
+            if (read == 1) goBack("web");
+        } else if (webKind == Web.INSTAGRAM && day.over()) showLimit(root.getPackageName().toString());
         else hide();
     }
 
@@ -157,6 +176,7 @@ public class Guard extends AccessibilityService {
         if (now - lastBack < 900) return;
         lastBack = now;
         Log.i("Sobre", "bloque " + why);
+        store.add("block");
         performGlobalAction(GLOBAL_ACTION_BACK);
     }
 
@@ -231,6 +251,7 @@ public class Guard extends AccessibilityService {
         long now = SystemClock.uptimeMillis();
         if (now - lastBack < 900) return;
         lastBack = now;
+        store.add("block");
         // Depuis l'onglet Reels, on revient à l'accueil ; sinon, retour
         if (root != null && selected(find(root, "clips_tab"))) {
             AccessibilityNodeInfo home = find(root, "feed_tab");
@@ -254,6 +275,7 @@ public class Guard extends AccessibilityService {
         Rect r = new Rect(0, a.bottom + Ui.dp(this, 12), getResources().getDisplayMetrics().widthPixels, b.top);
         if (r.height() <= 0 || (overlayKind == EXPLORE && r.equals(overlayRect))) return;
         hide();
+        if (overlayKind != EXPLORE) store.add("block");
         overlayRect = r;
         show(Screens.explore(this), EXPLORE, r);
     }
@@ -275,7 +297,7 @@ public class Guard extends AccessibilityService {
             }, new View.OnClickListener() {
                 public void onClick(View v) {
                     if (!day.waiting()) day.startWait();
-                    else if (day.waitLeft() == 0) { day.takeBonus(); hide(); return; }
+                    else if (day.waitLeft() == 0) { day.takeBonus(); store.add("bonus"); hide(); return; }
                     refresh();
                 }
             });
